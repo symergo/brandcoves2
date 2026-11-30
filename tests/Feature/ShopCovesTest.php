@@ -59,7 +59,8 @@ class ShopCovesTest extends TestCase
                 // No tag held for amazon.de yet: untagged.
                 ->where('shops.1.url', 'https://www.amazon.de/')
                 ->where('shops.2.name', 'Amazon.nl')
-                ->where('shops.2.url', 'https://www.amazon.nl/?tag=giftcoves-21')
+                // No tag for amazon.nl since 2026-11-30 (owner): untagged.
+                ->where('shops.2.url', 'https://www.amazon.nl/')
                 ->where('shops.3.name', 'Coolblue')
             );
 

@@ -11,14 +11,16 @@ use Tests\TestCase;
 
 class AmazonSearchLinkTest extends TestCase
 {
+    /** amazon.nl carries no tag since 2026-11-30 (owner): the link stays, untagged. */
     #[Test]
-    public function it_sends_the_netherlands_to_amazon_nl(): void
+    public function it_sends_the_netherlands_to_amazon_nl_untagged(): void
     {
         $link = AmazonSearchLink::for(Market::NlNl, 'koptelefoon');
 
         $this->assertNotNull($link);
         $this->assertSame('www.amazon.nl', $link->host);
-        $this->assertSame('https://www.amazon.nl/s?k=koptelefoon&tag=giftcoves-21', $link->url);
+        $this->assertSame('https://www.amazon.nl/s?k=koptelefoon', $link->url);
+        $this->assertSame('https://www.amazon.nl/', $link->homeUrl);
         $this->assertTrue($link->hasTerm);
     }
 
@@ -74,6 +76,9 @@ class AmazonSearchLinkTest extends TestCase
     #[Test]
     public function an_empty_term_lands_on_the_tagged_storefront(): void
     {
+        // A tag set here: nl-nl has none of its own since 2026-11-30.
+        config()->set('giftcoves.amazon_search.markets.nl-nl.tag', 'giftcoves-21');
+
         $link = AmazonSearchLink::for(Market::NlNl, '   ');
 
         $this->assertNotNull($link);
@@ -92,6 +97,8 @@ class AmazonSearchLinkTest extends TestCase
     #[Test]
     public function it_encodes_a_term_that_would_otherwise_break_the_url(): void
     {
+        config()->set('giftcoves.amazon_search.markets.nl-nl.tag', 'giftcoves-21');
+
         $link = AmazonSearchLink::for(Market::NlNl, 'Procter & Gamble héél');
 
         $this->assertNotNull($link);

@@ -31,10 +31,17 @@ never request it, so nothing is fetched, parsed or stored. The whole feature is 
 
 | Market | Storefront | Tag | Env override |
 |---|---|---|---|
-| `nl-nl` | `www.amazon.nl` | `giftcoves-21` | `AMAZON_TAG_NL` |
+| `nl-nl` | `www.amazon.nl` | none since 2026-11-30 (was `giftcoves-21`) | `AMAZON_TAG_NL` |
 | `be-nl` | `www.amazon.com.be` | `giftcoves05-21` | `AMAZON_TAG_BE` |
 | `be-fr` | `www.amazon.com.be` | `giftcoves05-21` | `AMAZON_TAG_BE` |
 | `en`, `es` | — | — | no link |
+
+**amazon.nl untagged (owner, 2026-11-30: "Remove amazon tag for amazon.nl").** The default in
+`config/giftcoves.php` is now empty and neither Coolify nor the admin held a value, so every amazon.nl
+link (search hand-off, the amazon.nl entry on the shops pages, `[[amazon:]]` and shop links in Coves)
+goes out without `tag=` and earns nothing; the Amazon event banner on nl-nl shows nothing, since it
+requires a tag. To bring a tag back: `AMAZON_TAG_NL` in Coolify or Admin › Shop and affiliate keys,
+no code change.
 
 `AmazonLocale::primaryFor()` sends Belgian visitors to **`amazon.nl`**, because it is the deeper
 catalogue and a Belgian shopper is usually better served by it. This table sends them to

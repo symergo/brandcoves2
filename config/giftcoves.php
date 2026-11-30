@@ -597,7 +597,13 @@ return [
          * show no link at all rather than an untracked one.
          */
         'markets' => [
-            'nl-nl' => ['host' => 'www.amazon.nl', 'tag' => env('AMAZON_TAG_NL', 'giftcoves-21')],
+            /*
+             * nl-nl: no tag since 2026-11-30 (owner: "Remove amazon tag for amazon.nl"; it was
+             * giftcoves-21). The links stay and go out untagged, so they earn nothing, and the
+             * Amazon event banner on nl-nl shows nothing (AmazonEvent needs a tag). A tag can come
+             * back through AMAZON_TAG_NL or the admin's Affiliate settings without a deploy.
+             */
+            'nl-nl' => ['host' => 'www.amazon.nl', 'tag' => env('AMAZON_TAG_NL', '')],
             'be-nl' => ['host' => 'www.amazon.com.be', 'tag' => env('AMAZON_TAG_BE', 'giftcoves05-21')],
             'be-fr' => ['host' => 'www.amazon.com.be', 'tag' => env('AMAZON_TAG_BE', 'giftcoves05-21')],
             /*

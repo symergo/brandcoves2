@@ -31,6 +31,11 @@ class AmazonEventTest extends TestCase
     {
         $now = $this->at('2026-10-06 12:00');
 
+        // nl-nl has no tag since 2026-11-30 (owner), and an event without a tag shows nothing.
+        $this->assertNull(AmazonEvent::current(Market::NlNl, $now));
+
+        config(['giftcoves.amazon_search.markets.nl-nl.tag' => 'giftcoves-21']);
+        Cache::flush();
         $nl = AmazonEvent::current(Market::NlNl, $now);
         $this->assertSame('https://www.amazon.nl/primebigdealdays?tag=giftcoves-21', $nl['url']);
         $this->assertStringEndsWith('/NL_Live.gif', $nl['image']);

@@ -32,9 +32,10 @@ class AmazonSearchCtaTest extends TestCase
             ->assertOk()
             ->assertInertia(fn ($page) => $page
                 ->where('amazonSearch.host', 'www.amazon.nl')
-                ->where('amazonSearch.url', 'https://www.amazon.nl/s?k=koptelefoon&tag=giftcoves-21')
-                // Amazon's mark in the banner opens the storefront's front page, tagged too (2026-11-22)
-                ->where('amazonSearch.home', 'https://www.amazon.nl/?tag=giftcoves-21')
+                // amazon.nl untagged since 2026-11-30 (owner); be-nl below keeps its tag
+                ->where('amazonSearch.url', 'https://www.amazon.nl/s?k=koptelefoon')
+                // Amazon's mark in the banner opens the storefront's front page (2026-11-22)
+                ->where('amazonSearch.home', 'https://www.amazon.nl/')
             );
 
         $this->get('/be-nl/search?q=koptelefoon')
@@ -59,17 +60,20 @@ class AmazonSearchCtaTest extends TestCase
          * Amazon link since the CTA shipped, and the terms page it would
          * otherwise rely on exists in English and Dutch only.
          */
-        foreach (['nl-nl', 'be-nl', 'be-fr'] as $market) {
+        foreach (['be-nl', 'be-fr'] as $market) {
             $this->get("/{$market}")
                 ->assertOk()
                 ->assertInertia(fn ($page) => $page->where('amazonAssociate', true));
         }
 
-        // No tag, no Amazon link anywhere, so nothing to disclose. A statement
-        // about links that are not on the page is boilerplate, not a notice.
-        $this->get('/en')
-            ->assertOk()
-            ->assertInertia(fn ($page) => $page->where('amazonAssociate', false));
+        // No tag, nothing earned, so nothing to disclose: "we earn" would not be
+        // true. en links to amazon.de untagged; nl-nl to amazon.nl untagged since
+        // 2026-11-30 (owner).
+        foreach (['en', 'nl-nl'] as $market) {
+            $this->get("/{$market}")
+                ->assertOk()
+                ->assertInertia(fn ($page) => $page->where('amazonAssociate', false));
+        }
     }
 
     #[Test]
