@@ -34,6 +34,10 @@ class AmazonSearchLinkTest extends TestCase
     #[Test]
     public function it_sends_both_belgian_markets_to_amazon_com_be(): void
     {
+        // A tag set here: Belgium has none of its own since 2026-11-30 (owner).
+        config()->set('giftcoves.amazon_search.markets.be-nl.tag', 'giftcoves05-21');
+        config()->set('giftcoves.amazon_search.markets.be-fr.tag', 'giftcoves05-21');
+
         foreach ([Market::BeNl, Market::BeFr] as $market) {
             $link = AmazonSearchLink::for($market, 'casque');
 

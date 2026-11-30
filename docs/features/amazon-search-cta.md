@@ -32,8 +32,8 @@ never request it, so nothing is fetched, parsed or stored. The whole feature is 
 | Market | Storefront | Tag | Env override |
 |---|---|---|---|
 | `nl-nl` | `www.amazon.nl` | none since 2026-11-30 (was `giftcoves-21`) | `AMAZON_TAG_NL` |
-| `be-nl` | `www.amazon.com.be` | `giftcoves05-21` | `AMAZON_TAG_BE` |
-| `be-fr` | `www.amazon.com.be` | `giftcoves05-21` | `AMAZON_TAG_BE` |
+| `be-nl` | `www.amazon.com.be` | none since 2026-11-30 (was `giftcoves05-21`) | `AMAZON_TAG_BE` |
+| `be-fr` | `www.amazon.com.be` | none since 2026-11-30 (was `giftcoves05-21`) | `AMAZON_TAG_BE` |
 | `en`, `es` | — | — | no link |
 
 **amazon.nl untagged (owner, 2026-11-30: "Remove amazon tag for amazon.nl").** The default in
@@ -42,6 +42,11 @@ link (search hand-off, the amazon.nl entry on the shops pages, `[[amazon:]]` and
 goes out without `tag=` and earns nothing; the Amazon event banner on nl-nl shows nothing, since it
 requires a tag. To bring a tag back: `AMAZON_TAG_NL` in Coolify or Admin › Shop and affiliate keys,
 no code change.
+
+**amazon.com.be untagged too (owner, 2026-11-30: "Also remove belgian associate tag").** Same
+change for be-nl and be-fr (`AMAZON_TAG_BE`). Since then no market carries an Amazon tag: every
+Amazon link on the site is untagged, the footer's Amazon Associates statement shows on no market
+(`amazonAssociate` is false everywhere), and no Amazon event banner shows. The links themselves stay.
 
 `AmazonLocale::primaryFor()` sends Belgian visitors to **`amazon.nl`**, because it is the deeper
 catalogue and a Belgian shopper is usually better served by it. This table sends them to
