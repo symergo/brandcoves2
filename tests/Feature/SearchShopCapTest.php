@@ -80,17 +80,16 @@ class SearchShopCapTest extends TestCase
                 ->where('results.empty', false)
                 ->where('results.currentPage', 1)
                 ->where('results.hasMore', true)
-                // Twenty boxes, the Amazon card one of them (2026-11-07).
-                ->whereNot('amazonSearch', null)
-                ->has('results.items', 19));
+                // Twenty products: the Amazon search card left the grid (2026-12-04).
+                ->has('results.items', 20));
 
         $this->get('/be-nl/search?q=koptelefoon&page=2')
             ->assertOk()
             ->assertInertia(fn ($page) => $page
                 ->where('results.hasMore', false)
-                ->has('results.items', 6));
+                ->has('results.items', 5));
 
-        // The by-store view has no Amazon card, and its grid pages by twenty.
+        // The by-store view pages by twenty too.
         $this->get('/be-nl/search?q=koptelefoon&view=store&page=2')
             ->assertOk()
             ->assertInertia(fn ($page) => $page->has('results.items', 5));

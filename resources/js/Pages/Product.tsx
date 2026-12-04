@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react'
 import type { SharedProps } from '../types'
 import { formatBudget, formatPrice } from '../types'
 import { useTranslations } from '../useTranslations'
-import AmazonSearchCta, { type AmazonSearch } from '../Components/AmazonSearchCta'
 import Badge from '../Components/Badge'
 import { buttonClasses } from '../Components/Button'
 import RecentlyViewed from '../Components/RecentlyViewed'
@@ -67,11 +66,6 @@ interface Props {
         pages?: { label: string; url: string }[]
     }
     alert: AlertState
-    /**
-     * The tagged Amazon search for this product's barcode. Null when the group
-     * has no EAN, or the market has no Associates tag — see AmazonSearchLink.
-     */
-    amazonSearch: AmazonSearch | null
     /** The same product on Amazon by its matched ASIN, shown among the offers without a price. */
     amazonLink?: { url: string; host: string; icon: string; title: string } | null
     /**
@@ -119,7 +113,7 @@ function reportClick(offer: Offer): void {
     }
 }
 
-export default function Product({ product, offers, giftTags, alert, amazonSearch, amazonLink, description, signals }: Props) {
+export default function Product({ product, offers, giftTags, alert, amazonLink, description, signals }: Props) {
     const { market, seoTitle, canonical } = usePage<SharedProps>().props
     const { t, n } = useTranslations()
     // Which picture's resized address failed, not a flag: Inertia keeps this
@@ -401,28 +395,6 @@ export default function Product({ product, offers, giftTags, alert, amazonSearch
                         <p className="mt-6 text-xs text-ink-soft">
                             {t('product.barcode')}: <code>{product.ean}</code>
                         </p>
-                    )}
-
-                    {/*
-                      Directly under the barcode, because the barcode is what it
-                      searches for — and because this belongs below the offer
-                      table's own context, not above it. Placed among the buy
-                      buttons it would compete with the shops we actually
-                      carry, which are the ones a click here should be worth
-                      less than.
-                    */}
-                    {amazonSearch && (
-                        <div className="mt-6">
-                            <AmazonSearchCta
-                                link={amazonSearch}
-                                label={t('product.amazon_search')}
-                                detail={
-                                    product.ean
-                                        ? t('product.amazon_search_barcode', { ean: product.ean })
-                                        : null
-                                }
-                            />
-                        </div>
                     )}
                 </div>
             </div>

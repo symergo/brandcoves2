@@ -231,36 +231,20 @@ class CoveMarkupTest extends TestCase
     }
 
     #[Test]
-    public function an_amazon_token_becomes_a_tagged_link_in_a_market_that_has_a_tag(): void
+    public function an_amazon_token_keeps_its_words_and_loses_its_link(): void
     {
+        // No Amazon search links in articles since 2026-12-04 (owner), tag or no tag.
         config()->set('giftcoves.amazon_search.markets', [
             'be-nl' => ['host' => 'www.amazon.com.be', 'tag' => 'giftcoves05-21'],
         ]);
 
         $result = $this->render('Kijk ook even [[amazon:draadloze koptelefoon|op Amazon]].');
 
-        $this->assertStringContainsString('https://www.amazon.com.be/s?', $result['html']);
-        $this->assertStringContainsString('tag=giftcoves05-21', $result['html']);
-        $this->assertStringContainsString('>op Amazon</a>', $result['html']);
-        $this->assertSame(1, $result['links']);
-    }
-
-    #[Test]
-    public function an_amazon_link_is_marked_sponsored(): void
-    {
-        /*
-         * An affiliate link a search engine cannot tell from an editorial one
-         * is the kind of thing that costs a site its rankings. `nofollow`
-         * alone no longer says what this is.
-         */
-        config()->set('giftcoves.amazon_search.markets', [
-            'be-nl' => ['host' => 'www.amazon.com.be', 'tag' => 'giftcoves05-21'],
-        ]);
-
-        $html = $this->render('[[amazon:koptelefoon]]')['html'];
-
-        $this->assertStringContainsString('rel="sponsored nofollow noopener"', $html);
-        $this->assertStringContainsString('target="_blank"', $html);
+        $this->assertStringNotContainsString('<a', $result['html']);
+        $this->assertStringNotContainsString('amazon.', $result['html']);
+        $this->assertStringContainsString('Kijk ook even op Amazon.', $result['html']);
+        $this->assertSame(0, $result['links']);
+        $this->assertSame([], $result['rejected']);
     }
 
     #[Test]

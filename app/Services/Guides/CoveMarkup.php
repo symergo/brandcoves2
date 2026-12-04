@@ -33,7 +33,7 @@ use App\Support\SearchUrl;
  *     [[product:1234|Sony XM5]]   → /{market}/p/1234/slug
  *     [[guide:beste-koptelefoons]] → /{market}/guides/beste-koptelefoons
  *     [[page:gift-whisperer]]     → /{market}/gift
- *     [[amazon:koptelefoon]]      → the market's Amazon storefront, tagged
+ *     [[amazon:koptelefoon]]      → plain text since 2026-12-04 (was an Amazon search link)
  *
  * `guide` and `page` are what make an article part of a site rather than a leaf.
  * `guide` is allowlisted like everything else — it points at a row that has to
@@ -50,6 +50,9 @@ use App\Support\SearchUrl;
  * *destinations*.
  *
  * ## The one token that leaves the site
+ *
+ * **Since 2026-12-04 the `amazon` token renders as its plain label** (owner: "verwijder de
+ * algemene amazon zoeklinks"); the history below explains why it once linked.
  *
  * `amazon` is the exception to every sentence above, and the differences are
  * the point.
@@ -326,13 +329,22 @@ class CoveMarkup
                     ? html_entity_decode($m[3], ENT_QUOTES)
                     : $this->fallbackLabel($kind, $value, $allowed);
 
+                /*
+                 * No Amazon search links in articles any more (owner, 2026-12-04: "verwijder de
+                 * algemene amazon zoeklinks"): the token keeps its words and loses its link. Not
+                 * counted as rejected: it is a choice, not a writer's mistake. Linking to an
+                 * Amazon page that is not a search still works through [[shop:]].
+                 */
+                if ($kind === 'amazon') {
+                    return e($label);
+                }
+
                 $href = match ($kind) {
                     'brand' => $this->brand($value, $allowed['brands'] ?? [], $base, $brandUrls),
                     'search' => $this->search($value, $allowed['searches'] ?? [], $market),
                     'product' => $this->product($value, $allowed['products'] ?? [], $base),
                     'guide' => $this->guide($value, $allowed['guides'] ?? [], $base),
                     'page' => $this->page($value, $base),
-                    'amazon' => $this->amazon($value, $market),
                     'source' => self::source($value),
                     'shop' => self::shop($value, $market),
                     default => null,
@@ -346,20 +358,6 @@ class CoveMarkup
                 }
 
                 $links++;
-
-                /*
-                 * The only destination here that is not ours, and the only one
-                 * we are paid for. Both facts have to be in the markup:
-                 * `sponsored` because it is an affiliate link, and a new tab
-                 * because it is a price check rather than an exit.
-                 */
-                if ($kind === 'amazon') {
-                    return sprintf(
-                        '<a href="%s" rel="sponsored nofollow noopener" target="_blank">%s</a>',
-                        e($href),
-                        e($label),
-                    );
-                }
 
                 /*
                  * A source: a government page, a regulator, a consumer
@@ -1077,33 +1075,6 @@ class CoveMarkup
         // The market home page is the base with nothing after it, and
         // `/be-nl/` with a trailing slash is a different URL to `/be-nl`.
         return $path === '' ? $base : $base.'/'.$path;
-    }
-
-    /**
-     * Amazon's own storefront for this market, searched for this term, tagged.
-     *
-     * Not allowlisted per article, for the same reason `page` is not: the set
-     * of valid destinations is config, not content. But where `page` fails open
-     * into our own site, this one fails *closed* — {@see AmazonSearchLink::for}
-     * returns null for a market with no Associates tag, and null here means the
-     * phrase renders as plain text.
-     *
-     * That is what implements "Amazon links in `nl-nl`, `be-nl` and `be-fr`
-     * only" without a market list in this file, in the content, or in anybody's
-     * memory. Issue a tag for a fourth market and its articles start linking;
-     * revoke one and they stop. The alternative — writing the rule into each
-     * article — would mean the English edition of a piece silently carrying a
-     * Dutch tag, which earns nothing and is invisible when it happens.
-     *
-     * The term is the search, so an article writes what the reader would type:
-     * `[[amazon:draadloze koptelefoon|zoek op Amazon]]`. Deep links to an ASIN
-     * are deliberately not offered — invariant 6 is that we do not mirror
-     * Amazon's catalogue, and a hand-written ASIN in an article is a product
-     * claim with no price, no stock and nothing to re-check it.
-     */
-    private function amazon(string $value, Market $market): ?string
-    {
-        return AmazonSearchLink::for($market, $value)?->url;
     }
 
     /**

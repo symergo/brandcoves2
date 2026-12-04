@@ -1,11 +1,20 @@
 ---
 name: The Amazon search hand-off
 area: Search / Affiliate
-status: Active
+status: Removed (2026-12-04)
 date_added: 2026-08-30
 ---
 
 # The Amazon search hand-off
+
+**Removed on 2026-12-04 (owner: "verwijder de algemene amazon zoeklinks").** No page offers an Amazon
+search any more: the banner above the results, the card in the grid and the button on an empty page (search and
+brand pages), and the barcode search under a product are gone, and the search grid holds 20 products again (no
+slot kept for the card). The `[[amazon:term|label]]` token in Coves now renders its label as plain text (51
+articles carried it, e.g. the Black Friday on Amazon pages). What stays: Amazon's own product cards and column
+(`amazon`, by ASIN), the "Bekijk op Amazon" row on a product page (`amazonLink`), the Amazon storefronts on the
+shops page and `[[shop:]]` links to Amazon. `SearchController`/`BrandController` still send `amazonSearch`, but
+the pages only use its host and icon for those product cards. The text below is the history.
 
 One link, in the search page's toolbar and on every product page with a barcode: **run this same search on
 Amazon**. Tagged, so the click is attributed.

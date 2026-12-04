@@ -6,11 +6,9 @@ import { type BlockPayload } from '../Components/Parts'
 import { type GroupCard } from '../Components/ProductCard'
 import { PLACEHOLDER_AFTER, SearchStatus, SkeletonGrid, useElapsed } from '../Components/SearchWait'
 import SearchLanding, { type Landing } from '../Components/SearchLanding'
-import AmazonSearchCta, { type AmazonSearch } from '../Components/AmazonSearchCta'
+import { type AmazonSearch } from '../Components/AmazonSearchCta'
 import { AMAZON_SHOP as AMAZON, mixWithAmazon, type AmazonItem } from '../Components/AmazonProductCard'
 import {
-    AmazonBanner,
-    amazonCardAfter,
     FilterChips,
     FilterPanel,
     FiltersMenu,
@@ -202,16 +200,6 @@ export default function Search({
     const base = `/${market.key}/search`
 
     useRestoredView(filters, view, go)
-
-    /*
-     * "Search <term> on Amazon too". The server sends no link at all when the
-     * URL carries no term (SearchController), so there is always a term to
-     * quote by the time this renders.
-     */
-    const amazonLabel = t('search.amazon_search', { term: q })
-
-    // Which tile the Amazon card takes (amazonCardAfter()).
-    const amazonAfter = amazonCardAfter(q, results.items.length)
 
     const chips = useFilterChips({ filters, facets, go, market, amazonShop, tagFilters })
 
@@ -472,7 +460,6 @@ export default function Search({
                       button below the "nothing found" text, and a gift search
                       gets no Amazon link from the server at all.
                     */}
-                    {amazonSearch && !results.empty && !placeholders && <AmazonBanner link={amazonSearch} term={q} />}
 
                     {placeholders ? (
                         <>
@@ -519,11 +506,6 @@ export default function Search({
                               want to fiddle with switches still deserves the
                               way out.
                             */}
-                            {amazonSearch && (
-                                <div className="mx-auto mt-6 max-w-sm text-left">
-                                    <AmazonSearchCta link={amazonSearch} label={amazonLabel} />
-                                </div>
-                            )}
                         </div>
                     ) : view === 'store' && lanes ? (
                         /*
@@ -553,7 +535,6 @@ export default function Search({
                             entries={mixed}
                             amazonHost={amazonHost}
                             brandUrl={(g) => (g.brand ? (brandLinks[g.brand.toLowerCase()] ?? null) : null)}
-                            amazonCard={amazonSearch ? { link: amazonSearch, label: amazonLabel, after: amazonAfter } : null}
                         />
                     )}
 

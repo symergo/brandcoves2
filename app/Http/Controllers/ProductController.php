@@ -20,7 +20,6 @@ use App\Services\Catalogue\ProductTitle;
 use App\Services\Gift\GiftLandingLinks;
 use App\Services\Images\ImageProxy;
 use App\Services\Images\ShopImageSizes;
-use App\Services\Search\AmazonSearchLink;
 use App\Services\Seo\Alternates;
 use App\Services\Seo\BrandLinker;
 use App\Services\Seo\Indexing;
@@ -160,25 +159,6 @@ class ProductController extends Controller
             // next. See ProductSignals and docs/features/product-signals.md.
             'signals' => app(ProductSignals::class)->for($productGroup, $current),
             'alert' => $this->alertState($productGroup),
-
-            /*
-             * "Search this barcode on Amazon too".
-             *
-             * The EAN, not the title, because it is the only string that means
-             * the *same product* on the other side. A title search returns the
-             * accessories, the refill and the previous generation; a barcode
-             * either finds this exact item or finds nothing, and finding
-             * nothing is a truthful answer.
-             *
-             * So this is null on a group identified by a folded title rather
-             * than a barcode — the same condition that hides `ean` above. That
-             * is a large share of the catalogue, and the right behaviour: a
-             * link that quietly searches for something else is worse than no
-             * link.
-             */
-            'amazonSearch' => $productGroup->identity_kind?->value === 'ean'
-                ? AmazonSearchLink::for($current->get(), $productGroup->identity_key)?->toArray()
-                : null,
 
             /*
              * "Bekijk op Amazon" (2026-11-23): the same product on Amazon, by its

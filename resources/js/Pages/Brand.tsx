@@ -8,13 +8,11 @@ import { type GroupCard } from '../Components/ProductCard'
 import { PLACEHOLDER_AFTER, SearchStatus, SkeletonGrid, useElapsed } from '../Components/SearchWait'
 import type { SharedProps } from '../types'
 import { useTranslations } from '../useTranslations'
-import AmazonSearchCta, { type AmazonSearch } from '../Components/AmazonSearchCta'
+import { type AmazonSearch } from '../Components/AmazonSearchCta'
 import { AMAZON_SHOP, mixWithAmazon, type AmazonItem } from '../Components/AmazonProductCard'
 import StoreLanes, { type Lane, useHiddenShops, useLiveLanes } from '../Components/StoreLanes'
 import WatchSearch, { type WatchState } from '../Components/WatchSearch'
 import {
-    AmazonBanner,
-    amazonCardAfter,
     FilterChips,
     FilterPanel,
     FiltersMenu,
@@ -180,12 +178,9 @@ export default function Brand({
     const amazonHost = amazonShop ?? (amazonSearch ? amazonSearch.host.replace(/^www\./, '') : '')
     const mixed = useMemo(() => mixWithAmazon<GroupCard>(amazonOnly ? [] : results.items, amazon ?? []), [results, amazon, amazonOnly])
 
-    // What the Amazon link is labelled with, and what the server searched for: the
-    // brand plus the words narrowing the page. Kept in step with BrandController by
-    // construction: same two pieces, same order.
+
+    // The brand plus the words narrowing the page: what the watch button follows.
     const brandTerm = [brand.name, ...q.split(' ').filter(Boolean)].join(' ')
-    const amazonLabel = t('search.amazon_search', { term: brandTerm })
-    const amazonAfter = amazonCardAfter(brandTerm, results.items.length)
 
     const chips = useFilterChips({ filters, facets, go, market, amazonShop, withBrands: false })
     // The by-store view leaves shops out of the chips: its columns are the same state.
@@ -300,8 +295,6 @@ export default function Brand({
 
                 <FilterChips chips={shownChips} clearHref={q ? `${base}?q=${encodeURIComponent(q)}` : base} />
 
-                {amazonSearch && !results.empty && !placeholders && <AmazonBanner link={amazonSearch} term={brandTerm} />}
-
                 {placeholders ? (
                     <SkeletonGrid />
                 ) : results.empty ? (
@@ -311,13 +304,6 @@ export default function Brand({
                         {/* The editor's advice under the line above. Shown even on a
                             noindex sub-search, because it is for the reader. */}
                         <PageBlocks blocks={emptyCopy} className="mx-auto mt-2 max-w-xl" />
-
-                        {/* The dead end is where this link is worth most. */}
-                        {amazonSearch && (
-                            <div className="mx-auto mt-6 max-w-sm text-left">
-                                <AmazonSearchCta link={amazonSearch} label={amazonLabel} />
-                            </div>
-                        )}
                     </div>
                 ) : view === 'store' && lanes ? (
                     <StoreLanes lanes={lanes} hidden={hiddenShops} hide={hideShop} showAll={showAllShops} amazon={amazon} amazonSearch={amazonSearch} />
@@ -327,7 +313,6 @@ export default function Brand({
                     <ResultGrid
                         entries={mixed}
                         amazonHost={amazonHost}
-                        amazonCard={amazonSearch ? { link: amazonSearch, label: amazonLabel, after: amazonAfter } : null}
                     />
                 )}
 

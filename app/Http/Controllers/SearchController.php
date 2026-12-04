@@ -222,12 +222,8 @@ class SearchController extends Controller
             ? AmazonSearchLink::for($current->get(), $query->term)?->toArray()
             : null;
 
-        /*
-         * Twenty boxes a page, the ads included (owner, 2026-11-07): when the
-         * grid carries the Amazon card, the page holds one product fewer. The
-         * by-store view has no such card and pages by lanes, not by this.
-         */
-        $perPage = (int) config('giftcoves.search.per_page') - ($amazonSearch !== null && $query->view === 'grid' ? 1 : 0);
+        // The Amazon search card left the grid (owner, 2026-12-04), so no slot is held back for it.
+        $perPage = (int) config('giftcoves.search.per_page');
 
         $result = $landing === null && $gift === null
             ? $search->search($searchQuery, askShops: $askShops, deferThin: $askShops && ! Crawlers::isSearchEngine($request->userAgent()), perPage: $perPage)

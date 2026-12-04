@@ -156,11 +156,11 @@ class AmazonSearchCtaTest extends TestCase
             );
     }
 
+    /** The product page no longer offers an Amazon search for its barcode (owner, 2026-12-04). */
     #[Test]
-    public function the_product_page_searches_the_barcode(): void
+    public function the_product_page_has_no_amazon_search(): void
     {
-        // A tag set here: be-nl has none of its own since 2026-11-30.
-        config(['giftcoves.amazon_search.markets.be-nl.tag' => 'giftcoves05-21', 'giftcoves.amazon_search.markets.be-fr.tag' => 'giftcoves05-21']);
+        config(['giftcoves.amazon_search.markets.be-nl.tag' => 'giftcoves05-21']);
 
         $group = ProductGroup::factory()->create([
             'market' => Market::BeNl,
@@ -170,27 +170,6 @@ class AmazonSearchCtaTest extends TestCase
 
         $this->get("/be-nl/p/{$group->id}/{$group->slug}")
             ->assertOk()
-            ->assertInertia(fn ($page) => $page
-                ->where('amazonSearch.url', 'https://www.amazon.com.be/s?k=8712345678901&tag=giftcoves05-21')
-            );
-    }
-
-    /**
-     * A group identified by a folded title has no barcode, and a title search
-     * on Amazon returns the accessories and the previous generation rather than
-     * this product. No link is the truthful answer.
-     */
-    #[Test]
-    public function a_product_without_a_barcode_gets_no_link(): void
-    {
-        $group = ProductGroup::factory()->create([
-            'market' => Market::BeNl,
-            'identity_kind' => IdentityKind::Title,
-            'identity_key' => 'sony|wh 1000xm5 draadloze koptelefoon',
-        ]);
-
-        $this->get("/be-nl/p/{$group->id}/{$group->slug}")
-            ->assertOk()
-            ->assertInertia(fn ($page) => $page->where('amazonSearch', null));
+            ->assertInertia(fn ($page) => $page->missing('amazonSearch'));
     }
 }
