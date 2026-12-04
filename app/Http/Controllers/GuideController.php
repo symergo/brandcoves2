@@ -52,6 +52,13 @@ class GuideController extends Controller
             ->where('market', $current->value())
             ->articles()
             ->where('status', PublishStatus::Published->value)
+            /*
+             * Most recently checked first (owner, 2026-12-04), the date each
+             * card now shows. Never checked goes last, newest first among those.
+             * Was newest published first, which kept a September article that
+             * was rechecked this week below everything published since.
+             */
+            ->orderByRaw('last_checked_at desc nulls last')
             ->orderByDesc('published_at')
             ->limit(60)
             /*
@@ -59,7 +66,7 @@ class GuideController extends Controller
              * article's body, FAQ and stored prose included, for sixty cards
              * that print a title and a line.
              */
-            ->get(['id', 'kind', 'slug', 'theme_title', 'theme_blurb', 'scene', 'published_at'])
+            ->get(['id', 'kind', 'slug', 'theme_title', 'theme_blurb', 'scene', 'published_at', 'last_checked_at'])
             ->map(fn (DailyPickSet $guide) => [
                 'title' => $guide->theme_title,
                 // A card blurb, not an article: tokens flattened to their
@@ -80,6 +87,8 @@ class GuideController extends Controller
                 'scene' => ($guide->scene ?? CoveScene::defaultFor($guide->kind))->value,
                 'url' => $current->url($guide->kind->path((string) $guide->slug, $current->get())),
                 'publishedAt' => $guide->published_at?->toDateString(),
+                // The same date the article itself shows as "Gecontroleerd op".
+                'updatedAt' => $guide->last_checked_at?->toDateString(),
             ]);
 
         app(PageMeta::class)->set(
