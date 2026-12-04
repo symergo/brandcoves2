@@ -116,7 +116,7 @@ email attached, so it collides with both.
 | **"Previously €X" / discount badge** | ❌ not shown | ✅ | `ProductGrouper::recomputeAggregates()` takes `previous_price` from trackable sources only |
 | **Price-drop alerts** | ❌ | ✅ | `allowsPriceAlerts()` — the alert button is not offered |
 | **Back-in-stock alerts** | ❌ | ✅ | Same. Availability is pricing data under the 24-hour rule |
-| **Wishlists** | ⚠️ decision only | ✅ | Store the ASIN; re-fetch title, price and image at render |
+| **Wishlists** | ⚠️ decision only | ✅ | Store the ASIN; title and image at render from `amazon_products` (since 2026-12-04, see amazon-links.md), never a price |
 | **Wishlist daily refresh** | ❌ no email | ✅ | Refresh is fine; notifying by email is not |
 | **Daily Picks** | ⚠️ decision only | ✅ | Already designed this way: persist the ASIN plus scoring metadata, re-fetch live, hide on failure |
 | **Daily Picks email digest** | ❌ exclude | ✅ | Digest must contain no Amazon items at all |

@@ -1327,7 +1327,7 @@ class SecretSantaController extends Controller
                 'id' => $item->id,
                 'token' => $list->share_token,
                 'title' => $item->displayTitle(),
-                'image' => $item->snapshot_image_url,
+                'image' => $item->imageUrl(),
                 'price' => $item->group?->min_price ?? $item->snapshot_price,
                 'live' => $item->rendersLive(),
                 'url' => $item->group === null

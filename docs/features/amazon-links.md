@@ -127,3 +127,26 @@ every barcode lookup costs one, so the daily caps should follow the plan bought,
 
 Price filters, "discounted only" and sorting still leave Amazon mixed in: the owner chose "mixed by
 relevance everywhere" on 2026-11-23. Amazon's cards carry no price, so a price filter cannot judge them.
+
+## On a list (2026-12-04)
+
+Owner: "maak het ook mogelijk om amazon producten op lijst te bewaren". Amazon's product cards
+(`AmazonProductCard`: search, brand pages, Cove picks) carry the same Save button as ours, top right
+of the picture. The save goes through the existing live-offer path (`source=amazon`,
+`external_id=ASIN`, `ItemSaver::saveExternal()`), which stores the ASIN and nothing else: the item's
+title column holds "Amazon", no picture, no price.
+
+On every list page the item is drawn from `amazon_products` by its ASIN
+(`WishlistItem::amazonProduct()`): `productTitle()` uses its title, `imageUrl()` its picture
+(Amazon's own address), and `externalUrl()`/`trackedExternalUrl()` give the product's page on the
+list market's storefront with that storefront's tag (`AmazonSearchLink::productUrl()`), never through
+a redirector. The list card marks any amazon.* link `rel="sponsored"`. No price is shown, so no price
+alert, price history or "cheapest" applies to these items.
+
+**The risk, as with the search section:** this widens invariant 6 (Amazon content now shows on lists,
+which people share). It reads only what `amazon_products` already holds for the search section, the
+same ASIN Data API content, not PA-API. If PA-API access arrives, both should move to it. An item
+whose ASIN has no row in `amazon_products` shows as "Amazon" with no picture, still linking to the
+product. The Save button cannot show "Bewaard" for these items (the saved state is tracked by product
+group), the toast confirms the save, as for a live bol result.
+

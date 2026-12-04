@@ -70,7 +70,7 @@ final class GiftHistory
                 year: ($sent ? $item->marked_sent_at : $item->claimed_at)?->year,
                 brand: $item->group?->brand,
                 category: $item->group?->category,
-                image: $item->group?->image_url ?? $item->snapshot_image_url,
+                image: $item->group?->image_url ?? $item->imageUrl(),
                 url: $item->productPath(),
                 itemId: (int) $item->id,
             );

@@ -233,8 +233,9 @@ These are the rules the product depends on. Breaking one is a bug even when test
    since 2026-09-14, what an imported page said about the product (description, image URL, barcode).
    **Never a price or availability** — the owner's decision rather than a flag, since
    `allowsPriceStorage()` is true for every source: there is no column, and the import refuses one.
-   No Amazon connector exists; showing an Amazon product would need a live fetch at render that
-   hides the item when it fails. Read [docs/features/amazon-compliance.md](../docs/features/amazon-compliance.md)
+   No Amazon connector exists. Exception by the owner's decision (2026-12-04): an Amazon product can
+   be saved on a list; the item stores only the ASIN and is drawn from `amazon_products` at render
+   (docs/features/amazon-links.md, "On a list"). Read [docs/features/amazon-compliance.md](../docs/features/amazon-compliance.md)
    before widening any of this.
 
 7. **Prices are integer cents.** Floats accumulate error across the min and previous-price

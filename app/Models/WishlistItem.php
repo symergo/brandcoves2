@@ -6,8 +6,10 @@ namespace App\Models;
 
 use App\Enums\Source;
 use App\Services\Affiliate\MerchantLinks;
+use App\Services\Amazon\AmazonMatches;
 use App\Services\Images\ImageStore;
 use App\Services\PageReading\LinkRouter;
+use App\Services\Search\AmazonSearchLink;
 use App\Services\Wishlist\ItemLinker;
 use App\Support\SearchUrl;
 use Database\Factories\WishlistItemFactory;
@@ -76,6 +78,49 @@ class WishlistItem extends Model
     public function group(): BelongsTo
     {
         return $this->belongsTo(ProductGroup::class, 'group_id');
+    }
+
+    /**
+     * The Amazon product an Amazon item names (owner, 2026-12-04: "maak het ook mogelijk om
+     * amazon producten op lijst te bewaren"). The item itself holds only the ASIN
+     * (`external_id`, see ItemSaver::saveExternal()); its title and picture come from
+     * `amazon_products`, where the search section already keeps them (no price anywhere).
+     *
+     * @return BelongsTo<AmazonProduct, $this>
+     */
+    public function amazonProduct(): BelongsTo
+    {
+        return $this->belongsTo(AmazonProduct::class, 'external_id', 'asin');
+    }
+
+    private function amazonRow(): ?AmazonProduct
+    {
+        return $this->source === Source::Amazon && filled($this->external_id) ? $this->amazonProduct : null;
+    }
+
+    /**
+     * The picture to show: the saved one, else an Amazon item's picture from
+     * `amazon_products` (Amazon's own address, shown as it is).
+     */
+    public function imageUrl(): ?string
+    {
+        return $this->snapshot_image_url ?? $this->amazonRow()?->image_url;
+    }
+
+    /**
+     * An Amazon item's product page on the list's storefront, with that storefront's
+     * tag; null for any other item or a market without an Amazon storefront.
+     */
+    public function amazonUrl(): ?string
+    {
+        if ($this->source !== Source::Amazon || blank($this->external_id)) {
+            return null;
+        }
+
+        $market = $this->wishlist?->market;
+        $storefront = $market === null ? null : app(AmazonMatches::class)->storefront($market);
+
+        return $storefront === null ? null : AmazonSearchLink::productUrl($market, $storefront, (string) $this->external_id);
     }
 
     /**
@@ -189,6 +234,11 @@ class WishlistItem extends Model
      */
     public function externalUrl(): ?string
     {
+        // A saved Amazon product links to its page on Amazon (2026-12-04).
+        if ($this->source === Source::Amazon) {
+            return $this->amazonUrl();
+        }
+
         if ($this->source !== Source::Manual) {
             return null;
         }
@@ -223,6 +273,11 @@ class WishlistItem extends Model
     public function trackedExternalUrl(): ?string
     {
         $url = $this->externalUrl();
+
+        // Already tagged, and Amazon links go out as they are (never through a redirector).
+        if ($this->source === Source::Amazon) {
+            return $url;
+        }
 
         return $url === null ? null : MerchantLinks::wrap($url);
     }
@@ -305,7 +360,8 @@ class WishlistItem extends Model
     /** The product's own name, or what was saved: what a renamed item goes back to. */
     public function productTitle(): string
     {
-        return $this->group?->displayTitle() ?? (string) $this->snapshot_title;
+        return $this->group?->displayTitle()
+            ?? (filled($this->amazonRow()?->classified_title) ? (string) $this->amazonRow()?->classified_title : (string) $this->snapshot_title);
     }
 
     public function isClaimed(): bool

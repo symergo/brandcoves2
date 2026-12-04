@@ -538,7 +538,7 @@ class SharedListController extends Controller
             'items' => $items->map(fn (WishlistItem $item) => [
                 'id' => $item->id,
                 'title' => $item->displayTitle(),
-                'image' => $item->snapshot_image_url,
+                'image' => $item->imageUrl(),
                 'price' => $item->group?->min_price ?? $item->snapshot_price,
                 'note' => $item->note,
                 'url' => $item->productPath(),

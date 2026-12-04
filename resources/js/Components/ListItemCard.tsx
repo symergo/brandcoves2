@@ -32,6 +32,21 @@ import { useTranslations } from '../useTranslations'
  * `children` (under the card) rather than being flattened into a prop soup that
  * pretends they are one control with many faces.
  */
+/**
+ * `sponsored` when the link earns: an affiliate address other than the shop's own, or an
+ * Amazon product saved from Amazon's cards (2026-12-04), whose link is the storefront's own.
+ */
+function outboundRel(externalUrl: string, buyUrl: string | null): string {
+    let amazon = false
+    try {
+        amazon = /(^|\.)amazon\.[a-z.]+$/.test(new URL(externalUrl).hostname)
+    } catch {
+        amazon = false
+    }
+
+    return (buyUrl && buyUrl !== externalUrl) || amazon ? 'sponsored nofollow noopener noreferrer' : 'nofollow noopener noreferrer'
+}
+
 export default function ListItemCard({
     title,
     image,
@@ -159,7 +174,7 @@ export default function ListItemCard({
                             <a
                                 href={buyUrl ?? externalUrl}
                                 target="_blank"
-                                rel={buyUrl && buyUrl !== externalUrl ? 'sponsored nofollow noopener noreferrer' : 'nofollow noopener noreferrer'}
+                                rel={outboundRel(externalUrl, buyUrl)}
                                 tabIndex={-1}
                                 aria-hidden
                                 className={box}
@@ -202,7 +217,7 @@ export default function ListItemCard({
                         <a
                             href={buyUrl ?? externalUrl}
                             target="_blank"
-                            rel={buyUrl && buyUrl !== externalUrl ? 'sponsored nofollow noopener noreferrer' : 'nofollow noopener noreferrer'}
+                            rel={outboundRel(externalUrl, buyUrl)}
                             className="line-clamp-3 text-sm font-medium hover:underline lg:text-base"
                         >
                             {title}

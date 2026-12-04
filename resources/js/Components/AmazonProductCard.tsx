@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslations } from '../useTranslations'
+import SaveToList from './SaveToList'
 
 /** One of Amazon's own products for a search (App\Services\Amazon\AmazonSearch). */
 export interface AmazonItem {
@@ -45,8 +46,9 @@ export function mixWithAmazon<T>(ours: T[], theirs: AmazonItem[]): ({ kind: 'our
  * title, and the line where our cards show the price and the shop. That line says
  * where instead of how much: Amazon's price may not be shown without Amazon's own
  * API. The whole card is one plain anchor to the tagged product page (never our
- * redirector, Amazon's rule), sponsored, in a new tab. No save button: an Amazon
- * product is not in our catalogue, so there is nothing to save it as.
+ * redirector, Amazon's rule), sponsored, in a new tab. Since 2026-12-04 (owner) it has
+ * the Save button too: the list keeps only the ASIN, and shows the title and picture
+ * from `amazon_products` (WishlistItem::amazonProduct()).
  *
  * The picture is Amazon's own address, shown as it is; our image proxy refuses
  * Amazon. A picture that fails leaves the cream square rather than a broken glyph.
@@ -69,6 +71,11 @@ export default function AmazonProductCard({ item, host }: { item: AmazonItem; ho
                         onError={() => setBroken(true)}
                     />
                 )}
+
+                {/* Top right of the picture, as on our own cards; above the card's link. */}
+                <div className="absolute top-2 right-2 z-20">
+                    <SaveToList source="amazon" externalId={item.asin} title={item.title} imageUrl={item.image} compact />
+                </div>
             </div>
 
             <div className="flex flex-1 flex-col p-4">

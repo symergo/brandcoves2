@@ -103,7 +103,7 @@ final class ListFromMailController extends Controller
                     ->map(fn (WishlistItem $item): array => [
                         'id' => $item->id,
                         'title' => $item->displayTitle(),
-                        'image' => $item->group?->image_url ?? $item->snapshot_image_url,
+                        'image' => $item->group?->image_url ?? $item->imageUrl(),
                         // The live price, as the owner's own page shows it; null without a product.
                         'price' => $item->group?->min_price,
                         'inStock' => $item->group?->in_stock,

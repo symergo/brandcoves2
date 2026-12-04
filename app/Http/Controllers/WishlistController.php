@@ -812,7 +812,7 @@ class WishlistController extends Controller
                     ->map(fn (WishlistItem $item) => [
                         'id' => $item->id,
                         'title' => $item->displayTitle(),
-                        'image' => $item->snapshot_image_url,
+                        'image' => $item->imageUrl(),
                         'price' => $item->snapshot_price,
                         'note' => $item->note,
                         'from' => $item->suggestedBy?->name,
@@ -922,7 +922,7 @@ class WishlistController extends Controller
                     'title' => $item->displayTitle(),
                     // What a renamed product goes back to (custom_title, 2026-11-07).
                     'productTitle' => $item->productTitle(),
-                    'image' => $item->snapshot_image_url,
+                    'image' => $item->imageUrl(),
                     'price' => $item->snapshot_price,
                     'note' => $item->note,
                     'groupId' => $item->group_id,
@@ -1401,7 +1401,7 @@ class WishlistController extends Controller
                 'groupId' => $item->group_id,
                 'listTitle' => $list->displayTitle(),
                 'title' => $item->displayTitle(),
-                'image' => $item->snapshot_image_url,
+                'image' => $item->imageUrl(),
                 'price' => $item->group?->min_price ?? $item->snapshot_price,
                 'note' => $item->note,
                 'live' => $item->rendersLive(),
