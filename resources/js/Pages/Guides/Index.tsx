@@ -1,6 +1,5 @@
-import { Head, Link, usePage } from '@inertiajs/react'
+import { Head, Link } from '@inertiajs/react'
 import SceneIllustration, { type SceneKey } from '../../Components/SceneIllustration'
-import { formatDay, type SharedProps } from '../../types'
 import { useTranslations } from '../../useTranslations'
 
 interface Props {
@@ -11,8 +10,6 @@ interface Props {
         scene: SceneKey
         url: string
         publishedAt: string | null
-        /** When it was last checked; the shelf is sorted on it, newest first. */
-        updatedAt: string | null
     }[]
 }
 
@@ -33,7 +30,6 @@ interface Props {
  */
 export default function GuidesIndex({ guides }: Props) {
     const { t } = useTranslations()
-    const { market } = usePage<SharedProps>().props
 
     return (
         <>
@@ -65,16 +61,6 @@ export default function GuidesIndex({ guides }: Props) {
 
                             {guide.intro && (
                                 <p className="mt-2 line-clamp-3 text-sm text-ink-soft">{guide.intro}</p>
-                            )}
-
-                            {guide.updatedAt && (
-                                <p className="mt-auto pt-3 text-xs text-ink-soft">
-                                    <time dateTime={guide.updatedAt}>
-                                        {t('guides.updated', {
-                                            date: formatDay(guide.updatedAt, market, { year: 'auto' }),
-                                        })}
-                                    </time>
-                                </p>
                             )}
                         </li>
                     ))}
