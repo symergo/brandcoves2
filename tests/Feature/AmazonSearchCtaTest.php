@@ -32,7 +32,7 @@ class AmazonSearchCtaTest extends TestCase
             ->assertOk()
             ->assertInertia(fn ($page) => $page
                 ->where('amazonSearch.host', 'www.amazon.nl')
-                // amazon.nl untagged since 2026-11-30 (owner); be-nl below keeps its tag
+                // amazon.nl untagged since 2026-11-30 (owner), amazon.com.be too (below)
                 ->where('amazonSearch.url', 'https://www.amazon.nl/s?k=koptelefoon')
                 // Amazon's mark in the banner opens the storefront's front page (2026-11-22)
                 ->where('amazonSearch.home', 'https://www.amazon.nl/')
@@ -42,6 +42,15 @@ class AmazonSearchCtaTest extends TestCase
             ->assertOk()
             ->assertInertia(fn ($page) => $page
                 ->where('amazonSearch.host', 'www.amazon.com.be')
+                ->where('amazonSearch.url', 'https://www.amazon.com.be/s?k=koptelefoon')
+                ->where('amazonSearch.home', 'https://www.amazon.com.be/')
+            );
+
+        // A tag set again (Coolify or the admin) goes on both links.
+        config(['giftcoves.amazon_search.markets.be-nl.tag' => 'giftcoves05-21', 'giftcoves.amazon_search.markets.be-fr.tag' => 'giftcoves05-21']);
+        $this->get('/be-nl/search?q=koptelefoon')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
                 ->where('amazonSearch.url', 'https://www.amazon.com.be/s?k=koptelefoon&tag=giftcoves05-21')
                 ->where('amazonSearch.home', 'https://www.amazon.com.be/?tag=giftcoves05-21')
             );
@@ -60,19 +69,21 @@ class AmazonSearchCtaTest extends TestCase
          * Amazon link since the CTA shipped, and the terms page it would
          * otherwise rely on exists in English and Dutch only.
          */
+        // No tag, nothing earned, so nothing to disclose: "we earn" would not be
+        // true. en links to amazon.de untagged; nl-nl, be-nl and be-fr to amazon.nl
+        // and amazon.com.be untagged since 2026-11-30 (owner).
+        foreach (['en', 'nl-nl', 'be-nl', 'be-fr'] as $market) {
+            $this->get("/{$market}")
+                ->assertOk()
+                ->assertInertia(fn ($page) => $page->where('amazonAssociate', false));
+        }
+
+        // With a tag set again, the disclosure comes back on both Belgian markets.
+        config(['giftcoves.amazon_search.markets.be-nl.tag' => 'giftcoves05-21', 'giftcoves.amazon_search.markets.be-fr.tag' => 'giftcoves05-21']);
         foreach (['be-nl', 'be-fr'] as $market) {
             $this->get("/{$market}")
                 ->assertOk()
                 ->assertInertia(fn ($page) => $page->where('amazonAssociate', true));
-        }
-
-        // No tag, nothing earned, so nothing to disclose: "we earn" would not be
-        // true. en links to amazon.de untagged; nl-nl to amazon.nl untagged since
-        // 2026-11-30 (owner).
-        foreach (['en', 'nl-nl'] as $market) {
-            $this->get("/{$market}")
-                ->assertOk()
-                ->assertInertia(fn ($page) => $page->where('amazonAssociate', false));
         }
     }
 
@@ -119,6 +130,9 @@ class AmazonSearchCtaTest extends TestCase
     #[Test]
     public function the_brand_page_searches_the_brand_and_its_narrowing_terms(): void
     {
+        // A tag set here: be-nl has none of its own since 2026-11-30.
+        config(['giftcoves.amazon_search.markets.be-nl.tag' => 'giftcoves05-21', 'giftcoves.amazon_search.markets.be-fr.tag' => 'giftcoves05-21']);
+
         BrandStat::query()->create([
             'market' => Market::BeNl->value,
             'brand' => 'Aurex',
@@ -145,6 +159,9 @@ class AmazonSearchCtaTest extends TestCase
     #[Test]
     public function the_product_page_searches_the_barcode(): void
     {
+        // A tag set here: be-nl has none of its own since 2026-11-30.
+        config(['giftcoves.amazon_search.markets.be-nl.tag' => 'giftcoves05-21', 'giftcoves.amazon_search.markets.be-fr.tag' => 'giftcoves05-21']);
+
         $group = ProductGroup::factory()->create([
             'market' => Market::BeNl,
             'identity_kind' => IdentityKind::Ean,

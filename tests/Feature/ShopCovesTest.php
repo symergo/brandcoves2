@@ -53,7 +53,8 @@ class ShopCovesTest extends TestCase
                 ->has('shops', 4)
                 // Name order, with ours.
                 ->where('shops.0.name', 'Amazon.com.be')
-                ->where('shops.0.url', 'https://www.amazon.com.be/?tag=giftcoves05-21')
+                // No tag for amazon.com.be since 2026-11-30 (owner): untagged.
+                ->where('shops.0.url', 'https://www.amazon.com.be/')
                 ->where('shops.0.external', true)
                 ->where('shops.1.name', 'Amazon.de')
                 // No tag held for amazon.de yet: untagged.

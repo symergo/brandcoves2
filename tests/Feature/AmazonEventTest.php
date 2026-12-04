@@ -40,6 +40,10 @@ class AmazonEventTest extends TestCase
         $this->assertSame('https://www.amazon.nl/primebigdealdays?tag=giftcoves-21', $nl['url']);
         $this->assertStringEndsWith('/NL_Live.gif', $nl['image']);
 
+        // Belgium too has no tag since 2026-11-30 (owner); with one set, each store gets its own.
+        $this->assertNull(AmazonEvent::current(Market::BeNl, $now));
+        config(['giftcoves.amazon_search.markets.be-nl.tag' => 'giftcoves05-21', 'giftcoves.amazon_search.markets.be-fr.tag' => 'giftcoves05-21']);
+        Cache::flush();
         $beNl = AmazonEvent::current(Market::BeNl, $now);
         $this->assertSame('https://www.amazon.com.be/joursprime?language=nl_BE&tag=giftcoves05-21', $beNl['url']);
         $this->assertStringEndsWith('/NL_Live.gif', $beNl['image']);
@@ -52,6 +56,9 @@ class AmazonEventTest extends TestCase
     #[Test]
     public function only_while_it_runs_and_only_where_there_is_a_tag(): void
     {
+        // No market has a tag of its own since 2026-11-30 (owner): one set here.
+        config(['giftcoves.amazon_search.markets.be-nl.tag' => 'giftcoves05-21', 'giftcoves.amazon_search.markets.be-fr.tag' => 'giftcoves05-21']);
+
         $this->assertNull(AmazonEvent::current(Market::BeNl, $this->at('2026-10-05 23:59')));
         $this->assertNotNull(AmazonEvent::current(Market::BeNl, $this->at('2026-10-06 00:00')));
         $this->assertNotNull(AmazonEvent::current(Market::BeNl, $this->at('2026-10-07 23:59')));
@@ -64,6 +71,7 @@ class AmazonEventTest extends TestCase
     #[Test]
     public function the_home_page_carries_it_in_the_markets_language(): void
     {
+        config(['giftcoves.amazon_search.markets.be-nl.tag' => 'giftcoves05-21', 'giftcoves.amazon_search.markets.be-fr.tag' => 'giftcoves05-21']);
         Cache::flush();
         $this->travelTo($this->at('2026-10-06 12:00'));
 
