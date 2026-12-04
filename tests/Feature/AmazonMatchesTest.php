@@ -107,9 +107,6 @@ class AmazonMatchesTest extends TestCase
     #[Test]
     public function a_matched_product_links_to_amazon_without_a_price_on_its_page_and_its_search_card(): void
     {
-        // A tag set here: be-nl has none of its own since 2026-11-30.
-        config(['giftcoves.amazon_search.markets.be-nl.tag' => 'giftcoves05-21', 'giftcoves.amazon_search.markets.be-fr.tag' => 'giftcoves05-21']);
-
         Queue::fake();
         $group = $this->group(Market::BeNl, '5702017583518', 'Technic racewagen');
         DB::table('amazon_matches')->insert(['storefront' => 'amazon.com.be', 'gtin' => '5702017583518', 'asin' => 'B0CFVYBW3L', 'checked_at' => now()]);

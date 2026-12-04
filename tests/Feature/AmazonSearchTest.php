@@ -55,9 +55,6 @@ class AmazonSearchTest extends TestCase
     #[Test]
     public function the_follow_up_shows_amazons_products_without_a_price_and_without_the_ads(): void
     {
-        // A tag set here: be-nl has none of its own since 2026-11-30.
-        config(['giftcoves.amazon_search.markets.be-nl.tag' => 'giftcoves05-21', 'giftcoves.amazon_search.markets.be-fr.tag' => 'giftcoves05-21']);
-
         Http::fake(['api.asindataapi.com/*' => Http::response([
             'request_info' => ['success' => true],
             'search_results' => [

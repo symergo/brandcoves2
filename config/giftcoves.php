@@ -604,15 +604,8 @@ return [
              * back through AMAZON_TAG_NL or the admin's Affiliate settings without a deploy.
              */
             'nl-nl' => ['host' => 'www.amazon.nl', 'tag' => env('AMAZON_TAG_NL', '')],
-            /*
-             * be-nl and be-fr: no tag since 2026-11-30 as well (owner: "Also remove belgian
-             * associate tag"; it was giftcoves05-21). Same effect as nl-nl above, so since then
-             * no market carries an Amazon tag: every Amazon link goes out untagged, the footer's
-             * Associates line shows nowhere and no Amazon event banner shows. AMAZON_TAG_BE or the
-             * admin's Affiliate settings bring it back without a deploy.
-             */
-            'be-nl' => ['host' => 'www.amazon.com.be', 'tag' => env('AMAZON_TAG_BE', '')],
-            'be-fr' => ['host' => 'www.amazon.com.be', 'tag' => env('AMAZON_TAG_BE', '')],
+            'be-nl' => ['host' => 'www.amazon.com.be', 'tag' => env('AMAZON_TAG_BE', 'giftcoves05-21')],
+            'be-fr' => ['host' => 'www.amazon.com.be', 'tag' => env('AMAZON_TAG_BE', 'giftcoves05-21')],
             /*
              * en on amazon.de in English (owner, 2026-11-25: "use for en also the en
              * version of amazon.de and amazon.fr", then "Use without tag. I'll add them
