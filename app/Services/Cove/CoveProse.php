@@ -63,8 +63,11 @@ use Throwable;
  */
 final class CoveProse
 {
-    /** Bump when the rendered output changes; see the class comment. */
-    public const VERSION = 3;
+    /**
+     * Bump when the rendered output changes; see the class comment. 4: the `[[amazon:]]`
+     * token renders as plain text (2026-12-04).
+     */
+    public const VERSION = 4;
 
     /**
      * A day, for a Cove whose stored prose is missing or out of date.
