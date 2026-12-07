@@ -53,6 +53,13 @@ class SearchService
      */
     private const FUZZY_AFTER_SHOPS_BELOW = 6;
 
+    /**
+     * How many offers the capped word count reads per product it counts:
+     * 600 offers for the 24 of `search.fuzzy_below`. A margin for products
+     * sold by many shops, see wordMatchCount() (2026-12-07).
+     */
+    private const OFFERS_PER_COUNTED_PRODUCT = 25;
+
     /** @var array<string, bool> needsFuzzy() per market and term, for this request */
     private array $fuzzy = [];
 
@@ -553,7 +560,7 @@ class SearchService
      * written title both ways. Everything `applyTextMatch()` unions except the
      * fuzzy title match. A fresh builder on every call.
      */
-    private function wordMatch(SearchQuery $query): QueryBuilder
+    private function wordMatch(SearchQuery $query, ?int $offerLimit = null): QueryBuilder
     {
         $term = $query->term;
         $market = $query->market->value;
@@ -591,6 +598,18 @@ class SearchService
                 'search_vector @@ websearch_to_tsquery(bc_text_config(?), ?)',
                 [$market, $term],
             );
+
+        // Only for a count that stops at a cap (wordMatchCount()). A UNION has
+        // to read every row of every branch before it can stop at the outer
+        // LIMIT, and a common word matches offers in every market: "usb" hits
+        // 166,000 offers, each read from the 11 GB table only to be thrown out
+        // for its market. On production (2026-12-07) "USB" (nl-nl) took 25.6 s
+        // and "Pop" (be-fr) over 30 s, past the 20 s web ceiling, so the
+        // search failed. With this branch stopped at a few hundred offers in
+        // the market: 0.15 s and 1.0 s, and the same count.
+        if ($offerLimit !== null) {
+            $byText->limit($offerLimit);
+        }
 
         /*
          * The written title, both ways (2026-09-14).
@@ -630,8 +649,13 @@ class SearchService
     {
         $key = $query->market->value."\0".$query->term."\0".$cap;
 
+        // The offers branch stops at OFFERS_PER_COUNTED_PRODUCT offers per product
+        // counted (see wordMatch()). Several offers can share a product, so
+        // the margin is wide: the count only comes out low if those offers
+        // fall on fewer than $cap products, and then the cost is a fuzzy match
+        // or a shop fetch that was not needed, not a wrong result.
         return $this->wordCounts[$key] ??= DB::query()
-            ->fromSub($this->wordMatch($query)->limit($cap), 'm')
+            ->fromSub($this->wordMatch($query, $cap * self::OFFERS_PER_COUNTED_PRODUCT)->limit($cap), 'm')
             ->count();
     }
 

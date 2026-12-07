@@ -153,6 +153,39 @@ class SearchTest extends TestCase
     }
 
     /**
+     * The capped word count stops reading offers early (2026-12-07).
+     *
+     * A UNION reads every row of its branches before the outer LIMIT applies,
+     * so without a limit on the offers branch a common word ("USB", "Pop")
+     * read every matching offer in every market and the search hit the 20 s
+     * web ceiling on production. The count's offers branch carries its own
+     * LIMIT; the results query does not (it ranks all of them).
+     */
+    #[Test]
+    public function the_capped_word_count_limits_the_offers_branch(): void
+    {
+        $this->productsSharingAWord();
+
+        $sql = [];
+        DB::listen(function ($q) use (&$sql) {
+            if (str_contains($q->sql, 'search_vector @@')) {
+                $sql[] = $q->sql;
+            }
+        });
+
+        $this->search(['q' => 'gizmo'])->assertOk();
+
+        $counts = array_filter($sql, fn (string $s): bool => str_starts_with($s, 'select count(*)'));
+        $this->assertNotEmpty($counts);
+        foreach ($counts as $s) {
+            // 25 offers per product counted: "... limit 500) union ... limit 20) as m".
+            $this->assertMatchesRegularExpression('/search_vector @@ .*? limit (\d+)\) union .* limit (\d+)\) as "m"$/s', $s);
+            preg_match('/search_vector @@ .*? limit (\d+)\) union .* limit (\d+)\) as "m"$/s', $s, $m);
+            $this->assertSame((int) $m[2] * 25, (int) $m[1]);
+        }
+    }
+
+    /**
      * Facets are cached, and the key is narrow enough to be honest.
      *
      * They are computed from market, term and in-stock only — ignoring the active

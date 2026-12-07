@@ -109,6 +109,16 @@ ranked last anyway. The fuzzy match on the *written* title (`display_title`) alw
 few rows and costs ~30 ms. Guarded by
 `SearchTest::the_fuzzy_match_joins_only_when_the_words_find_too_little`.
 
+**The count stops reading offers early (2026-12-07).** That count is a UNION, and a UNION reads every
+row of its branches before the outer LIMIT applies. A common word matches offers in every market
+("usb": 166,000 offers in the 11 GB `products` table), and each was fetched only to be dropped for its
+market. On production "USB" (nl-nl) took 25.6 s and "Pop" (be-fr) over 30 s, past the 20 s web
+ceiling, so those searches failed. The count's offers branch now has its own LIMIT of 25 offers per
+product counted (600 for a page of 24): 0.15 s and 1.0 s, same count. The margin covers products sold
+by many shops; if it is ever too small, the count comes out low and the cost is an unneeded fuzzy
+match or shop fetch, never a wrong result. The results query keeps reading every match, because it
+ranks them. Guarded by `SearchTest::the_capped_word_count_limits_the_offers_branch`.
+
 ## Why the text predicate is shaped the way it is
 
 **Rewritten 2026-08-16.** Search on staging measured **13–21s per query**; it is now well under a
