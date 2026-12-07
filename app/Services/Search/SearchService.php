@@ -546,7 +546,7 @@ class SearchService
             ->where('market', $market)
             ->whereRaw('? <% title', [$term]);
 
-        $match = $this->wordMatch($query);
+        $match = $this->wordMatch($query, self::offerScanLimit());
 
         if ($this->needsFuzzy($query)) {
             $match->union($byTitle);
@@ -599,14 +599,18 @@ class SearchService
                 [$market, $term],
             );
 
-        // Only for a count that stops at a cap (wordMatchCount()). A UNION has
-        // to read every row of every branch before it can stop at the outer
-        // LIMIT, and a common word matches offers in every market: "usb" hits
-        // 166,000 offers, each read from the 11 GB table only to be thrown out
-        // for its market. On production (2026-12-07) "USB" (nl-nl) took 25.6 s
-        // and "Pop" (be-fr) over 30 s, past the 20 s web ceiling, so the
-        // search failed. With this branch stopped at a few hundred offers in
-        // the market: 0.15 s and 1.0 s, and the same count.
+        // How many matching offers in the market are read, at most. A UNION
+        // has to read every row of every branch before it can stop at the
+        // outer LIMIT, and a common word matches offers in every market:
+        // "usb" hits 166,000 offers, each read from the 11 GB table only to be
+        // thrown out for its market. On production (2026-12-07) "USB" (nl-nl)
+        // and "Pop" took 25 s to over 30 s, past the 20 s web ceiling, so the
+        // search failed. The capped count (wordMatchCount()) stops at a few
+        // hundred offers; the results at `search.offer_scan_limit` (3,000:
+        // "Pop" read them in 1.4 s in be-fr, 7.8 s cold in nl-nl). Only a word
+        // that common is affected: it is then ranked from the first 3,000
+        // matching offers the index hands back rather than from all of them,
+        // which still fills far more pages than anybody reads (owner's OK).
         if ($offerLimit !== null) {
             $byText->limit($offerLimit);
         }
@@ -655,8 +659,14 @@ class SearchService
         // fall on fewer than $cap products, and then the cost is a fuzzy match
         // or a shop fetch that was not needed, not a wrong result.
         return $this->wordCounts[$key] ??= DB::query()
-            ->fromSub($this->wordMatch($query, $cap * self::OFFERS_PER_COUNTED_PRODUCT)->limit($cap), 'm')
+            ->fromSub($this->wordMatch($query, min($cap * self::OFFERS_PER_COUNTED_PRODUCT, self::offerScanLimit()))->limit($cap), 'm')
             ->count();
+    }
+
+    /** At most this many matching offers are read per search; see wordMatch(). */
+    private static function offerScanLimit(): int
+    {
+        return max(1, (int) config('giftcoves.search.offer_scan_limit', 3000));
     }
 
     /**

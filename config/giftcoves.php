@@ -288,6 +288,15 @@ return [
         'results_scan_limit' => 3000,
 
         /*
+         * How many matching offers in the market a search reads, at most
+         * (2026-12-07). A common word ("pop", "usb") matched so many offers in
+         * every market that reading them all passed the 20 s web ceiling. Such
+         * a word is ranked from the first this-many offers the index returns.
+         * See SearchService::wordMatch().
+         */
+        'offer_scan_limit' => (int) env('SEARCH_OFFER_SCAN_LIMIT', 3000),
+
+        /*
          * The public "what people search for" page.
          *
          * It replaced the related-search chips, removed for cost on 2026-09-05 —

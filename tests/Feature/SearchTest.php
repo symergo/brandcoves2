@@ -181,7 +181,14 @@ class SearchTest extends TestCase
             // 25 offers per product counted: "... limit 500) union ... limit 20) as m".
             $this->assertMatchesRegularExpression('/search_vector @@ .*? limit (\d+)\) union .* limit (\d+)\) as "m"$/s', $s);
             preg_match('/search_vector @@ .*? limit (\d+)\) union .* limit (\d+)\) as "m"$/s', $s, $m);
-            $this->assertSame((int) $m[2] * 25, (int) $m[1]);
+            $this->assertSame(min((int) $m[2] * 25, 3000), (int) $m[1]);
+        }
+
+        // The results read at most `search.offer_scan_limit` offers too.
+        $results = array_filter($sql, fn (string $s): bool => str_contains($s, 'as "shop"'));
+        $this->assertNotEmpty($results);
+        foreach ($results as $s) {
+            $this->assertMatchesRegularExpression('/search_vector @@ websearch_to_tsquery\(bc_text_config\(\?\), \?\) limit 3000\) union/', $s);
         }
     }
 

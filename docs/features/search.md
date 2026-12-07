@@ -116,8 +116,15 @@ market. On production "USB" (nl-nl) took 25.6 s and "Pop" (be-fr) over 30 s, pas
 ceiling, so those searches failed. The count's offers branch now has its own LIMIT of 25 offers per
 product counted (600 for a page of 24): 0.15 s and 1.0 s, same count. The margin covers products sold
 by many shops; if it is ever too small, the count comes out low and the cost is an unneeded fuzzy
-match or shop fetch, never a wrong result. The results query keeps reading every match, because it
-ranks them. Guarded by `SearchTest::the_capped_word_count_limits_the_offers_branch`.
+match or shop fetch, never a wrong result.
+
+The results (and the filter counts, which read the same match) stop too, at `search.offer_scan_limit`
+(3,000 offers in the market; owner's OK, 2026-12-07). With only the count capped, "Pop" still failed on
+production: its result list read every offer with the word before ranking them. 3,000 offers were
+read in 1.4 s in be-fr and 7.8 s cold in nl-nl, where fewer of the word's offers are in the market. The
+cost: a word that common is ranked from the first 3,000 matching offers the index returns, not from
+all of them; that still fills far more pages than anybody reads, and ordinary terms match fewer offers
+than the cap and are unchanged. Guarded by `SearchTest::the_capped_word_count_limits_the_offers_branch`.
 
 ## Why the text predicate is shaped the way it is
 
