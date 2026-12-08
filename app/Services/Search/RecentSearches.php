@@ -45,6 +45,17 @@ final class RecentSearches
 
     private const IMAGES_PER_TERM = 4;
 
+    /**
+     * The longest search address the band links to, path and query each.
+     *
+     * Cloudflare challenges every search page whose path or query is longer
+     * than 40 characters, from any country (the giftcoves.com custom rules,
+     * 2026-11-29: a residential-proxy crawler searched with long product
+     * titles). A card linking there sends a visitor through a challenge for a
+     * term that was most likely that crawler's in the first place.
+     */
+    private const MAX_URL_PART = 40;
+
     public function __construct(private readonly SearchService $search) {}
 
     /**
@@ -85,6 +96,8 @@ final class RecentSearches
             ->pluck('query')
             ->map(fn (string $q) => SearchLog::normalise($q))
             ->filter(fn (string $q) => $q !== '')
+            // Before the take, so a long term makes room for the next one.
+            ->filter(fn (string $q) => self::fitsUnchallenged(SearchUrl::for($market, $q)))
             ->unique()
             ->take(self::TERMS);
 
@@ -156,6 +169,15 @@ final class RecentSearches
             ->map(fn (ProductGroup $group) => (string) $group->image_url)
             ->values()
             ->all();
+    }
+
+    /** Whether Cloudflare's long-term rule leaves this search address alone (MAX_URL_PART). */
+    private static function fitsUnchallenged(string $url): bool
+    {
+        $path = (string) parse_url($url, PHP_URL_PATH);
+        $query = (string) parse_url($url, PHP_URL_QUERY);
+
+        return strlen($path) <= self::MAX_URL_PART && strlen($query) <= self::MAX_URL_PART;
     }
 
     private function key(Market $market): string

@@ -136,11 +136,40 @@ function updateCanonical(canonical: unknown): void {
     document.querySelector<HTMLMetaElement>('meta[property="og:url"]')?.setAttribute('content', canonical)
 }
 
+/*
+  The address of the GET visit in flight, for the challenge fallback below:
+  Inertia's httpException event carries the response but not the URL asked for.
+*/
+let visitingUrl: string | null = null
+
 // The page a visit leaves, for the feedback form's "which page" (previousPath.ts).
 router.on('start', (event) => {
+    visitingUrl = event.detail.visit.method === 'get' ? event.detail.visit.url.href : null
+
     if (event.detail.visit.method === 'get') {
         rememberLeaving(window.location.pathname)
     }
+})
+
+/*
+  A Cloudflare challenge answers an Inertia visit with its own HTML page
+  (403, `cf-mitigated: challenge`). Inertia would show that page in its error
+  dialog, where the challenge cannot be solved, so the click seems to do
+  nothing. Load the address as a normal page instead: the visitor sees the
+  challenge, passes it, and lands on what they clicked. Search pages with long
+  terms are challenged for everyone (the giftcoves.com custom rules), so this
+  is a normal path, not an edge case. GET only: a form post must not be
+  repeated as a GET.
+*/
+router.on('httpException', (event) => {
+    const { response } = event.detail
+
+    if (visitingUrl === null || response.headers['x-inertia'] !== undefined || response.headers['cf-mitigated'] !== 'challenge') {
+        return
+    }
+
+    event.preventDefault()
+    window.location.href = visitingUrl
 })
 
 router.on('navigate', (event) => {

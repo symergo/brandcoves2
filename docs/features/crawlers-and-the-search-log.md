@@ -246,3 +246,18 @@ The crawler keeps the addresses it collected, so a Cloudflare rule on giftcoves.
 pages for visitors outside Belgium and the Netherlands, verified bots excepted (owner, same day).
 
 Test: `PlaceholderFunctionTest::narrower_search_links_stop_at_the_chips_four_words`.
+
+## Challenged search pages and Inertia clicks (2026-12-08)
+
+The 2026-11-29 rule challenges search pages with a path or query over 40 characters for everyone. The
+owner clicked a recent-search card on /be-nl/search and nothing happened: all three cards were long
+product titles, the Inertia visit got Cloudflare's 403 challenge page (`cf-mitigated: challenge`), and
+Inertia put that page in its error dialog, where it cannot be solved. Two fixes:
+
+- `resources/js/app.tsx`: on an `httpException` for a GET visit whose response is a Cloudflare challenge,
+  load the address as a normal page instead, so the visitor sees the challenge and lands where they clicked.
+  This also covers long terms typed in the search box.
+- `RecentSearches::refresh()` leaves out terms whose search address is longer than 40 characters
+  (`MAX_URL_PART`), before taking three, so the band never links into the challenge.
+
+Test: `RecentSearchesTest::a_term_whose_address_cloudflare_challenges_is_left_out`.
