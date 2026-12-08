@@ -248,6 +248,25 @@ class ListPriceWatchTest extends TestCase
     }
 
     #[Test]
+    public function the_mail_speaks_the_owners_preferred_market(): void
+    {
+        // preferred_market is an enum cast; reading it as a string threw and
+        // stopped the whole pass (staging, 2026-12-08).
+        Mail::fake();
+        $user = $this->user();
+        $user->forceFill(['preferred_market' => Market::BeFr])->save();
+        $group = $this->group();
+        $offer = $this->offer($group, Source::Awin, 32999);
+        $this->watchedList($user, [$group], 10);
+
+        $offer->update(['price' => 29000]);
+        $this->runDigest();
+
+        Mail::assertQueued(ListPriceDigestMail::class, fn (ListPriceDigestMail $mail): bool => $mail->market === Market::BeFr);
+        $this->assertNotNull($user->fresh()->list_digest_on);
+    }
+
+    #[Test]
     public function a_smaller_drop_is_not_reported(): void
     {
         Mail::fake();

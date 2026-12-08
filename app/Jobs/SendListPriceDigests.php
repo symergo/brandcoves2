@@ -108,7 +108,11 @@ class SendListPriceDigests implements ShouldBeUnique, ShouldQueue
      */
     private function digestFor(User $owner, Collection $owned, ListPriceWatch $watch, int &$lists, int &$reported, int &$mails): void
     {
-        $market = Market::tryFrom((string) $owner->preferred_market) ?? $owned->first()->market;
+        // `preferred_market` is cast to the Market enum on User. It was once
+        // read as `(string)`, which throws on an enum: the first owner with a
+        // preferred market stopped the whole morning's pass (2026-12-08).
+        $preferred = $owner->preferred_market;
+        $market = $preferred instanceof Market ? $preferred : $owned->first()->market;
         $language = $market->language();
         $sections = [];
 
