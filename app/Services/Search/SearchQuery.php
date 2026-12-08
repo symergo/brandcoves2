@@ -105,7 +105,7 @@ final readonly class SearchQuery
      *
      * The log feeds the guide topic queue and the popular-searches page, and
      * on 2026-09-08 five in six of its rows were crawler steps through search
-     * links. Two tests, and a request must pass both:
+     * links. Three tests, and a request must pass all of them:
      *
      * - The user agent does not name a crawler. A name match; nobody spoofs
      *   Googlebot to stay out of a statistics table.
@@ -114,6 +114,13 @@ final readonly class SearchQuery
      *   announce itself fails here instead. The cost is a person's very first
      *   search after landing from elsewhere, which is not a pattern yet; every
      *   search after it counts.
+     * - The search was made inside the site: an Inertia visit (the search box,
+     *   a link or a filter on a page already open), not a page load of a search
+     *   address. Since 2026-12-07 a crawler keeps cookies and passes
+     *   Cloudflare's challenge, and loads tens of thousands of /zoek/<words>
+     *   addresses a day, each one a page load (owner, 2026-12-08). The cost is
+     *   a search page opened from Google or a shared link: that is a landing,
+     *   not something typed here.
      *
      * Asked for as "a crawler cannot trigger a pill addition": the length rule
      * on SearchLog stops the long strings, this stops the short ones.
@@ -121,7 +128,10 @@ final readonly class SearchQuery
     private static function fromAPerson(Request $request): bool
     {
         return ! Crawlers::looksLikeOne($request->userAgent())
-            && $request->cookies->has((string) config('session.cookie'));
+            && $request->cookies->has((string) config('session.cookie'))
+            && $request->header('X-Inertia') === 'true'
+            // A prefetch is a guess at a click, not a search.
+            && $request->header('Purpose') !== 'prefetch';
     }
 
     public static function fromRequest(Request $request, Market $market): self

@@ -345,8 +345,11 @@ class SearchThinLiveTest extends TestCase
     {
         $this->fakeBol([$this->bolProduct()]);
 
-        // A person: the log wants the session cookie a crawler never carries.
+        // A person: the log wants the session cookie a crawler never carries,
+        // and a search typed on a page already open (an Inertia visit).
         $this->withCookie((string) config('session.cookie'), 'a-visitor');
+        $version = (string) $this->get('/be-nl/search')->viewData('page')['version'];
+        $this->get('/be-nl/search?q=tuinkabouter', ['X-Inertia' => 'true', 'X-Inertia-Version' => $version])->assertOk();
         $this->followUp('/be-nl/search?q=tuinkabouter');
 
         $this->assertSame(1, (int) SearchLog::query()->where('query', 'tuinkabouter')->sum('search_count'));

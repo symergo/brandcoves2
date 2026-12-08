@@ -85,11 +85,28 @@ class SearchLogTest extends TestCase
     public function a_browser_search_is_logged(): void
     {
         $this->withCookie((string) config('session.cookie'), 'a-visitor-who-has-been-here-before')
-            ->withHeader('User-Agent', 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1')
-            ->get('/en/search?q=headphones')
+            ->withHeader('User-Agent', 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1');
+
+        // Typed in the search box of a page already open: an Inertia visit.
+        $version = (string) $this->get('/en/search')->viewData('page')['version'];
+        $this->get('/en/search?q=headphones', ['X-Inertia' => 'true', 'X-Inertia-Version' => $version])
             ->assertOk();
 
         $this->assertDatabaseHas('search_log', ['query' => 'headphones', 'market' => 'en']);
+    }
+
+    #[Test]
+    public function a_page_load_of_a_search_address_is_not_logged(): void
+    {
+        // The crawler of 2026-12-07: cookies, a browser user agent, and every
+        // search a page load of /zoek/<words>. A person's search is made inside
+        // the site, as an Inertia visit.
+        $this->withCookie((string) config('session.cookie'), 'a-crawler-that-keeps-cookies')
+            ->withHeader('User-Agent', 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0 Safari/537.36')
+            ->get('/be-nl/zoek/comfydo-wooltime-easy-rose')
+            ->assertOk();
+
+        $this->assertDatabaseCount('search_log', 0);
     }
 
     #[Test]

@@ -261,3 +261,19 @@ Inertia put that page in its error dialog, where it cannot be solved. Two fixes:
   (`MAX_URL_PART`), before taking three, so the band never links into the challenge.
 
 Test: `RecentSearchesTest::a_term_whose_address_cloudflare_challenges_is_left_out`.
+
+## Layer 5: only searches made inside the site are logged (owner, 2026-12-08)
+
+On 2026-12-07 the log went from a handful of rows a day to 4,572, and to 15,598 on 2026-12-08: terms
+built from product titles and brand names ("comfydo wooltime easy rose", "acavallo"), and they filled
+the recent-searches band. The crawler keeps cookies (so layer 3 no longer stops it), passes
+Cloudflare's challenge, uses a normal Chrome user agent, and loads `/zoek/<words>` addresses directly
+as pages. A person searches inside the site: the search box, a link or a filter on a page already
+open is an Inertia visit (`X-Inertia: true`). `SearchQuery::fromAPerson()` now also requires that
+header, and ignores Inertia prefetches (`Purpose: prefetch`). The cost: a search page opened from
+Google or a shared link is not counted; that is a landing, not a search typed here.
+
+Test: `SearchLogTest::a_page_load_of_a_search_address_is_not_logged`; the logging tests in
+`SearchTest` and `SearchThinLiveTest` now search the way a person does (`typed()`).
+`SearchThinLiveTest::a_term_that_fills_a_page_renders_without_asking_and_queues_the_fetch` already
+failed before this change (20 items, expects 19).

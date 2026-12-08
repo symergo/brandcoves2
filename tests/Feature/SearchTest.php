@@ -62,6 +62,20 @@ class SearchTest extends TestCase
             ->get('/be-nl/search?'.http_build_query($params));
     }
 
+    /**
+     * A search typed in the box of a page already open: an Inertia visit, the
+     * only kind the log counts (a page load of a search address is how the
+     * crawler of 2026-12-07 searched; see SearchLogTest).
+     */
+    private function typed(array $params): TestResponse
+    {
+        $version = (string) $this->search()->viewData('page')['version'];
+
+        return $this->withCookie((string) config('session.cookie'), 'a-visitor')
+            ->get('/be-nl/search?'.http_build_query($params), ['X-Inertia' => 'true', 'X-Inertia-Version' => $version])
+            ->assertOk();
+    }
+
     #[Test]
     public function it_returns_one_card_per_product_not_per_offer(): void
     {
@@ -566,7 +580,7 @@ class SearchTest extends TestCase
     #[Test]
     public function every_search_is_logged_for_the_guide_builder(): void
     {
-        $this->search(['q' => 'koptelefoon']);
+        $this->typed(['q' => 'koptelefoon']);
 
         $this->assertDatabaseHas('search_log', ['query' => 'koptelefoon', 'market' => 'be-nl']);
     }
@@ -575,7 +589,7 @@ class SearchTest extends TestCase
     public function a_zero_result_search_is_logged_as_a_content_gap(): void
     {
         // The most valuable rows in the table: real demand we cannot serve.
-        $this->search(['q' => 'espressomachine']);
+        $this->typed(['q' => 'espressomachine']);
 
         $row = SearchLog::query()->where('query', 'espressomachine')->first();
 
@@ -587,9 +601,9 @@ class SearchTest extends TestCase
     #[Test]
     public function repeat_searches_within_an_hour_are_one_row(): void
     {
-        $this->search(['q' => 'koptelefoon']);
-        $this->search(['q' => 'Koptelefoon']);
-        $this->search(['q' => '  koptelefoon  ']);
+        $this->typed(['q' => 'koptelefoon']);
+        $this->typed(['q' => 'Koptelefoon']);
+        $this->typed(['q' => '  koptelefoon  ']);
 
         // Normalised and bucketed by hour, otherwise the volume that justifies
         // a buying guide is split across near-identical rows.
