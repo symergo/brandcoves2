@@ -75,19 +75,31 @@ class SearchLongTermsTest extends TestCase
         }
     }
 
+    /**
+     * A person typing in the search box of a page already open: an Inertia visit
+     * (a page load of a long term is shortened, PAGE_LOAD_WORDS). Read through
+     * `page()`, which takes the props from the JSON instead of the view.
+     */
     private function asAVisitor(string $term): TestResponse
     {
-        return $this->withCookie((string) config('session.cookie'), 'a-visitor')
-            ->get('/be-nl/search?'.http_build_query(['q' => $term]));
+        $this->withCookie((string) config('session.cookie'), 'a-visitor');
+        $version = (string) $this->get('/be-nl/search')->viewData('page')['version'];
+
+        return $this->get('/be-nl/search?'.http_build_query(['q' => $term]), ['X-Inertia' => 'true', 'X-Inertia-Version' => $version]);
+    }
+
+    /** @return array<string, mixed> the page's props, from an Inertia JSON response */
+    private static function props(TestResponse $response): array
+    {
+        return $response->json('props');
     }
 
     #[Test]
     public function the_pills_stop_at_four_words(): void
     {
-        $this->assertNotSame([], $this->asAVisitor('draadloze ruisonderdrukkende bluetooth')
-            ->assertOk()->viewData('page')['props']['terms']);
+        $this->assertNotSame([], self::props($this->asAVisitor('draadloze ruisonderdrukkende bluetooth')->assertOk())['terms']);
 
-        $four = $this->asAVisitor('draadloze ruisonderdrukkende bluetooth sport')->assertOk()->viewData('page')['props'];
+        $four = self::props($this->asAVisitor('draadloze ruisonderdrukkende bluetooth sport')->assertOk());
 
         $this->assertSame(SearchController::PILLS_UNTIL, 4);
         $this->assertSame([], $four['terms']);
@@ -100,8 +112,12 @@ class SearchLongTermsTest extends TestCase
     {
         config(['giftcoves.robots_allow' => true]);
 
-        $this->asAVisitor('draadloze ruisonderdrukkende bluetooth sport oordopjes zwart')->assertOk()->assertDontSee('noindex', false);
-        $this->asAVisitor('draadloze ruisonderdrukkende bluetooth sport oordopjes zwart waterdicht')->assertOk()->assertSee('noindex, follow', false);
+        // What a search engine is shown: the page as asked, in one response.
+        $google = 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)';
+        $this->withHeader('User-Agent', $google)->get('/be-nl/search?'.http_build_query(['q' => 'draadloze ruisonderdrukkende bluetooth sport oordopjes zwart']))
+            ->assertOk()->assertDontSee('noindex', false);
+        $this->withHeader('User-Agent', $google)->get('/be-nl/search?'.http_build_query(['q' => 'draadloze ruisonderdrukkende bluetooth sport oordopjes zwart waterdicht']))
+            ->assertOk()->assertSee('noindex, follow', false);
     }
 
     #[Test]
@@ -117,16 +133,33 @@ class SearchLongTermsTest extends TestCase
         $this->withHeader('User-Agent', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15 (Applebot/0.1; +http://www.apple.com/go/applebot)')
             ->get('/be-nl/search?'.http_build_query(['q' => self::LONG]))->assertRedirect($short);
 
-        // Eight words is still a search
+        // Eight words loaded directly: no longer the eight-word rule, but the three-word one (2026-12-12)
         $this->withHeader('User-Agent', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/145.0.0.0 Safari/537.36')
             ->get('/be-nl/search?'.http_build_query(['q' => 'draadloze ruisonderdrukkende bluetooth sport oordopjes zwart waterdicht lichtgewicht']))
-            ->assertOk();
+            ->assertRedirect(SearchUrl::for(Market::BeNl, 'draadloze ruisonderdrukkende bluetooth'));
+    }
+
+    /**
+     * The crawler of 2026-12-07 to -12: cookies, a browser name, Cloudflare's
+     * challenge passed, and every search a page load of four or five words.
+     */
+    #[Test]
+    public function a_page_load_of_four_words_or_more_searches_the_first_three(): void
+    {
+        $crawler = $this->withCookie((string) config('session.cookie'), 'it-keeps-cookies')
+            ->withHeader('User-Agent', 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36');
+
+        $crawler->get(SearchUrl::for(Market::BeNl, 'unfairground speed guitar buttons'))
+            ->assertRedirect(SearchUrl::for(Market::BeNl, 'unfairground speed guitar'));
+
+        // Three words loaded directly are searched as asked.
+        $crawler->get(SearchUrl::for(Market::BeNl, 'draadloze ruisonderdrukkende bluetooth'))->assertOk();
     }
 
     #[Test]
     public function a_person_on_the_site_and_a_search_engine_are_searched_as_asked(): void
     {
-        $this->asAVisitor(self::LONG)->assertOk()->assertInertia(fn ($page) => $page->where('q', self::LONG));
+        $this->assertSame(self::LONG, self::props($this->asAVisitor(self::LONG)->assertOk())['q']);
 
         $this->withHeader('User-Agent', 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)')
             ->get('/be-nl/search?'.http_build_query(['q' => self::LONG]))->assertOk();

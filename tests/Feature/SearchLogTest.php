@@ -103,7 +103,7 @@ class SearchLogTest extends TestCase
         // the site, as an Inertia visit.
         $this->withCookie((string) config('session.cookie'), 'a-crawler-that-keeps-cookies')
             ->withHeader('User-Agent', 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0 Safari/537.36')
-            ->get('/be-nl/zoek/comfydo-wooltime-easy-rose')
+            ->get('/be-nl/zoek/comfydo-wooltime-easy')
             ->assertOk();
 
         $this->assertDatabaseCount('search_log', 0);

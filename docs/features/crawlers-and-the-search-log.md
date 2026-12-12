@@ -277,3 +277,15 @@ Test: `SearchLogTest::a_page_load_of_a_search_address_is_not_logged`; the loggin
 `SearchTest` and `SearchThinLiveTest` now search the way a person does (`typed()`).
 `SearchThinLiveTest::a_term_that_fills_a_page_renders_without_asking_and_queues_the_fetch` already
 failed before this change (20 items, expects 19).
+
+## Page loads of long terms search the first three words (2026-12-12)
+
+Layer 5 kept the crawler out of the log, but its searches still ran: 23 a day hit the database's
+statement timeout, all page loads of four or five product-title words. `SearchController::PAGE_LOAD_WORDS`:
+a search page loaded directly (no `X-Inertia: true`) with more than three words is redirected to the
+search for its first three, unless the visitor is Google or Bing, or the words read as a gift question
+(`GiftIntentParser`), which is long on purpose and linked from Instagram and mail. Typing in the search
+box is an Inertia visit and keeps every word. GiftCoves runs on FrankenPHP (Caddy), so there is no
+`.htaccess`; an edge rule in Cloudflare would need one of the five custom-rule slots, all in use.
+
+Test: `SearchLongTermsTest::a_page_load_of_four_words_or_more_searches_the_first_three`.

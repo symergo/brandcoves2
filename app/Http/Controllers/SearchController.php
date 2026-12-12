@@ -72,6 +72,20 @@ class SearchController extends Controller
      */
     public const LONG_TERM = 8;
 
+    /**
+     * The most words a search page loaded directly is searched for (2026-12-12).
+     *
+     * A crawler on residential addresses keeps cookies, passes Cloudflare's
+     * challenge and loads /zoek/<words> pages straight from its own list: 15,600
+     * a day on 2026-12-08, and 23 of its searches a day ran into the database's
+     * statement timeout, all of four or five words built from product titles.
+     * A person types a search inside the site (an Inertia visit) and gets every
+     * word; Google and Bing get the page as asked. Any other page load of a longer
+     * term is sent to the search for its first three words, which is cheaper and
+     * shared by many such terms.
+     */
+    public const PAGE_LOAD_WORDS = 3;
+
     private static function words(string $term): int
     {
         return trim($term) === '' ? 0 : count(preg_split('/\s+/u', trim($term)) ?: []);
@@ -108,6 +122,18 @@ class SearchController extends Controller
          */
         if (self::words($query->term) > self::LONG_TERM && ! self::aPersonOrASearchEngine($request)) {
             $short = implode(' ', array_slice(preg_split('/\s+/u', trim($query->term)) ?: [], 0, self::PILLS_UNTIL));
+
+            return redirect()->to(SearchUrl::for($current->get(), $short));
+        }
+
+        // A page load of a term of four words or more, not from a search engine: see PAGE_LOAD_WORDS.
+        // A gift question ("cadeau voor mijn zus die van tuinieren houdt") is long on purpose and is
+        // linked from outside (Instagram, mail), so it keeps every word; product-title strings never read as one.
+        if (self::words($query->term) > self::PAGE_LOAD_WORDS
+            && $request->header('X-Inertia') !== 'true'
+            && ! Crawlers::isSearchEngine($request->userAgent())
+            && ! app(GiftIntentParser::class)->parse($query->term, $current->get())->isGift) {
+            $short = implode(' ', array_slice(preg_split('/\s+/u', trim($query->term)) ?: [], 0, self::PAGE_LOAD_WORDS));
 
             return redirect()->to(SearchUrl::for($current->get(), $short));
         }
