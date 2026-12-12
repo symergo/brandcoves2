@@ -54,8 +54,11 @@ git push origin main          # staging builds automatically, within the minute
 # verify staging, then deploy production deliberately:
 TOK=$(grep -oP '(?<=^KEY=).*' .claude/coolify_api.api | tr -d '
 ')
-curl -H "Authorization: Bearer $TOK"   "http://51.75.78.173:8000/api/v1/deploy?uuid=gr0kqzz1er3s79u17vdph27t"
+curl -X POST -H "Authorization: Bearer $TOK"   "http://51.75.78.173:8000/api/v1/deploy?uuid=gr0kqzz1er3s79u17vdph27t"
 ```
+
+Since Coolify 4.7.10 (auto-updated 2026-12-12) the deploy endpoint only answers a **POST**; a GET returns
+`{"message":"This endpoint has changed to a POST request."}` and deploys nothing.
 
 **There is one branch, and production has a human gate.** Pushing `main` deploys staging and nothing
 else; production waits for the request above. Coolify records an API-triggered deploy as
@@ -312,7 +315,7 @@ and that none existed, because `DeployTrigger` (the admin Migration page's Deplo
 401. That is true of the *webhook* and false of the *endpoint*. With a Bearer token:
 
 ```bash
-curl -H "Authorization: Bearer $COOLIFY_TOKEN"      "http://51.75.78.173:8000/api/v1/deploy?uuid=<application-uuid>"
+curl -X POST -H "Authorization: Bearer $COOLIFY_TOKEN"      "http://51.75.78.173:8000/api/v1/deploy?uuid=<application-uuid>"
 # → 200 {"deployments":[{"message":"... deployment queued.","deployment_uuid":"..."}]}
 ```
 
