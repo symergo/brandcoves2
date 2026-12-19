@@ -289,3 +289,44 @@ box is an Inertia visit and keeps every word. GiftCoves runs on FrankenPHP (Cadd
 `.htaccess`; an edge rule in Cloudflare would need one of the five custom-rule slots, all in use.
 
 Test: `SearchLongTermsTest::a_page_load_of_four_words_or_more_searches_the_first_three`.
+
+## A few search page loads at once (owner, 2026-12-19)
+
+**What happened.** On the morning of 2026-12-19, a scraper made about 4,000 of the roughly 7,900
+requests GiftCoves got in an hour. Each one was a direct load of a search page such as
+`/en/search/tp-link-archer-wlan`.
+
+How it worked:
+- **Browser:** it claimed to be desktop Chrome 156 on Linux, kept cookies, and sent Referer
+  `https://giftcoves.com/`.
+- **Addresses:** hundreds of home internet connections, mostly in the US, GB and CA, with some in NL.
+- **Terms:** one to three words built from product titles, so the three-word cut above never
+  applies to it.
+- **Cloudflare:** it passes the challenges (the requests arrive through Cloudflare with a Cf-Ray).
+  Because it spreads over so many addresses, the per-address rate limit never fills.
+- **New visitor every time:** new `anonymous_identities` rows followed its searches one for one,
+  about 3,900 at 09:00 UTC against about 500 in a quiet hour. It never sends `bc_visitor` back, so a
+  limit per session would not fill either.
+
+**The cost.** Each search took about 2 s of database time. The database ran at 240% CPU and the
+server at a load of about 5 on 6 cores.
+
+**The fix.** `LimitSearchPageLoads` sits on both search routes and caps what this path can cost,
+whoever is behind it. A direct search page load holds one of `search.page_load_slots` cache locks
+(default 1; Redis in production) until the page is rendered. If every slot is taken, the request
+waits up to `search.page_load_wait_ms` (2 s). After that it gets a short 503 page in the visitor's
+language, with `Retry-After: 30`, `no-store` and `noindex`.
+
+**Not limited:**
+- Inertia visits, which covers searches typed inside the site and the page's own follow-up requests.
+- Google and Bing.
+- Signed-in users.
+- Any visitor who sends `bc_visitor` back.
+
+Who can still see the 503: a first-time visitor who opens a search link from outside the site
+while the scraper is running.
+
+**Each slot is a lock with a 60 s expiry,** so a request that dies holding one frees it on its own.
+To widen the cap without a deploy, set `SEARCH_PAGE_LOAD_SLOTS` on the app in Coolify.
+
+Test: `tests/Feature/SearchPageLoadLimitTest.php`.

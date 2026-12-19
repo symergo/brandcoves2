@@ -202,6 +202,16 @@ return [
         // search statement takes well under two seconds; ten times that is stuck.
         'web_statement_timeout_ms' => (int) env('DB_WEB_STATEMENT_TIMEOUT_MS', 20000),
 
+        // How many search pages loaded straight from outside the site may be
+        // worked on at once, and how long a request waits for a free one before
+        // it gets a 503 (LimitSearchPageLoads, owner 2026-12-19). One: a scraper
+        // ran about 4,000 such pages an hour at about 2 s of database time each,
+        // which held the database at 240% CPU; one slot caps that path at about
+        // one core. Searches typed inside the site, Google, Bing and visitors
+        // with the site's own cookie are not counted.
+        'page_load_slots' => (int) env('SEARCH_PAGE_LOAD_SLOTS', 1),
+        'page_load_wait_ms' => (int) env('SEARCH_PAGE_LOAD_WAIT_MS', 2000),
+
         // The fuzzy title match runs only when the word match finds fewer
         // products than this: one page. Measured on production 2026-10-25,
         // 1.6M be-nl groups: the word match 8-110ms, the fuzzy one 1.7-3.3s,

@@ -82,6 +82,7 @@ use App\Http\Controllers\WishlistCollaboratorController;
 use App\Http\Controllers\WishlistController;
 use App\Http\Controllers\WishlistItemController;
 use App\Http\Middleware\CacheAnonymousPage;
+use App\Http\Middleware\LimitSearchPageLoads;
 use App\Http\StatelessRoutes;
 use App\Support\CurrentMarket;
 use App\Support\MarketPreference;
@@ -273,7 +274,7 @@ Route::prefix('{market}')->group(function () {
      * person types and far less than a script does.
      */
     Route::get('/search', SearchController::class)
-        ->middleware('throttle:60,1')
+        ->middleware(['throttle:60,1', LimitSearchPageLoads::class])
         ->name('search');
 
     /*
@@ -287,7 +288,7 @@ Route::prefix('{market}')->group(function () {
         ->where(['segment' => implode('|', SearchUrl::segments()), 'term' => '[a-z0-9]+(?:-[a-z0-9]+)*'])
         // Cached only for a search engine asking for one of the sitemap's search
         // pages (2026-11-24); every other request is untouched. CacheAnonymousPage.
-        ->middleware(['throttle:60,1', CacheAnonymousPage::ALIAS.':'.CacheAnonymousPage::SITEMAP_SEARCH])
+        ->middleware(['throttle:60,1', LimitSearchPageLoads::class, CacheAnonymousPage::ALIAS.':'.CacheAnonymousPage::SITEMAP_SEARCH])
         ->name('search.term');
 
     // What the box accepts and how the camera does it. Next to /search rather
