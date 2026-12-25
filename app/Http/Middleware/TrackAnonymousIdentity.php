@@ -101,6 +101,7 @@ class TrackAnonymousIdentity
         'gift',                  // Find a gift
         'recipients.self',       // /for/{token}
         'recipients.self.suggest', // /for/{token}/suggest, the same page with a search
+        'vouchers.show',         // /vouchers/v/{token}, a voucher as its receiver sees it
     ];
 
     public function handle(Request $request, Closure $next): Response

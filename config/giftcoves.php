@@ -2401,6 +2401,43 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Vouchers (docs/features/vouchers.md)
+    |--------------------------------------------------------------------------
+    |
+    | A voucher's end date means the end of that day where the people live, so
+    | each market names its clock; everything is stored in UTC. The English
+    | market is international, so it follows Brussels like the rest: a voucher
+    | ending "on the 31st" lasts until midnight there, which is late enough for
+    | anyone in Europe.
+    |
+    | `price_cents` is 0: the launch is free (owner's brief). The column for a
+    | price comes when a price does.
+    */
+    'vouchers' => [
+        // Markets with voucher pages. Phase 1 is Dutch and English; be-fr
+        // and es follow once their copy is written (other markets 404).
+        'markets' => ['be-nl', 'nl-nl', 'en'],
+        'timezones' => [
+            'be-nl' => 'Europe/Brussels',
+            'be-fr' => 'Europe/Brussels',
+            'nl-nl' => 'Europe/Amsterdam',
+            'en' => 'Europe/Brussels',
+            'es' => 'Europe/Madrid',
+        ],
+        'price_cents' => 0,
+        // Ten a day per browser is more than a generous person makes, and few
+        // enough that the form cannot be used to mass-produce links.
+        'per_owner_per_day' => 10,
+        // The longest a voucher may run: past two years a promise is a memory.
+        'max_days' => 730,
+        // A finished voucher (fulfilled, expired, withdrawn) is deleted this
+        // many days after it finished: names and the promise are personal
+        // data, and 90 days is long enough to look back at it (owner's brief).
+        'prune_after_days' => 90,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Credentials at rest
     |--------------------------------------------------------------------------
     */

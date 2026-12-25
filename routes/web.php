@@ -78,6 +78,7 @@ use App\Http\Controllers\SuggestionController;
 use App\Http\Controllers\SwipeController;
 use App\Http\Controllers\TasteController;
 use App\Http\Controllers\TasteTogetherController;
+use App\Http\Controllers\VoucherController;
 use App\Http\Controllers\WishlistCollaboratorController;
 use App\Http\Controllers\WishlistController;
 use App\Http\Controllers\WishlistItemController;
@@ -183,6 +184,13 @@ Route::get('/', function (Request $request) {
     return redirect('/'.$market->value, 302)
         ->header('Cache-Control', 'no-store, private');
 })->name('root');
+
+// giftcoves.com/vouchers, the address the vouchers are announced with, goes
+// to the visitor's market like the root does (302, per visitor, not cached).
+Route::get('/vouchers', function (Request $request) {
+    return redirect('/'.MarketPreference::resolve($request)->value.'/vouchers', 302)
+        ->header('Cache-Control', 'no-store, private');
+})->name('vouchers.root');
 
 // A CSRF token for a page served from the anonymous page cache, which carries
 // none. Asked by the browser right before its first write; it starts the
@@ -1078,6 +1086,39 @@ Route::prefix('{market}')->group(function () {
     Route::middleware('throttle:60,1')->where(['token' => ShareCode::pattern()])->group(function () {
         Route::get('/gift/card/{token}', [GiftProfileCardController::class, 'show'])->name('gift.card');
         Route::delete('/gift/card/{token}', [GiftProfileCardController::class, 'destroy'])->name('gift.card.destroy');
+    });
+
+    /*
+     * Vouchers: a promise sent as a link (docs/features/vouchers.md). The
+     * receiver's page is /v/{token}, the giver's /g/{key}; opening either
+     * changes nothing, every change is a POST. All noindex.
+     */
+    Route::where(['market' => implode('|', array_map('preg_quote', (array) config('giftcoves.vouchers.markets')))])->group(function () {
+        Route::get('/vouchers', [VoucherController::class, 'index'])->name('vouchers');
+        Route::get('/vouchers/new', [VoucherController::class, 'create'])->name('vouchers.make');
+        Route::post('/vouchers', [VoucherController::class, 'store'])
+            ->middleware('throttle:10,1')
+            ->name('vouchers.store');
+        Route::where(['token' => ShareCode::pattern(), 'key' => ShareCode::pattern()])->group(function () {
+            Route::get('/vouchers/v/{token}', [VoucherController::class, 'show'])
+                ->middleware('throttle:60,1')->name('vouchers.show');
+            Route::get('/vouchers/g/{key}', [VoucherController::class, 'giver'])
+                ->middleware('throttle:60,1')->name('vouchers.giver');
+
+            Route::middleware('throttle:20,1')->group(function () {
+                Route::post('/vouchers/v/{token}/open', [VoucherController::class, 'open'])->name('vouchers.open');
+                Route::post('/vouchers/v/{token}/redeem', [VoucherController::class, 'redeem'])->name('vouchers.redeem');
+                Route::post('/vouchers/v/{token}/done', [VoucherController::class, 'receiverDone'])->name('vouchers.receiver-done');
+                Route::post('/vouchers/v/{token}/report', [VoucherController::class, 'report'])->name('vouchers.report');
+                Route::post('/vouchers/g/{key}/agree', [VoucherController::class, 'agree'])->name('vouchers.agree');
+                Route::post('/vouchers/g/{key}/done', [VoucherController::class, 'giverDone'])->name('vouchers.giver-done');
+                Route::post('/vouchers/g/{key}/withdraw', [VoucherController::class, 'withdraw'])->name('vouchers.withdraw');
+            });
+
+            // Mail is the costly one (and could be aimed at someone else's inbox).
+            Route::post('/vouchers/g/{key}/mail', [VoucherController::class, 'mail'])
+                ->middleware('throttle:3,10')->name('vouchers.mail');
+        });
     });
 
     /*

@@ -47,6 +47,16 @@ class IdentityMerger
                     'updated_at' => now(),
                 ]);
 
+            // Vouchers made before signing in join the account's list.
+            // docs/features/vouchers.md.
+            DB::table('vouchers')
+                ->where('owner_anon_id', $anon->getKey())
+                ->update([
+                    'owner_user_id' => $user->id,
+                    'owner_anon_id' => null,
+                    'updated_at' => now(),
+                ]);
+
             // Interaction history follows the person, so the learning loop does
             // not treat pre- and post-signup behaviour as two strangers.
             DB::table('events')

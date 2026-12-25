@@ -390,3 +390,114 @@
 .grid > .contents > [data-infotip-note] {
     grid-column: 1 / -1;
 }
+
+/*
+ * Vouchers (docs/features/vouchers.md): a cloakroom ticket on a dark table.
+ * Owner-approved direction (2026-12-25, after rejecting cream/serif, drawings,
+ * stamps and anything that looked official): near-black table, flat coloured
+ * ticket paper in one black ink, an inner rule, a perforation with notches, a
+ * stub that tears off, a conductor's punch for "it happened". No gradients,
+ * no soft shadows, no pills (radius 3px). Unlayered, like the rules above.
+ *
+ * The condensed face is Barlow Condensed 800 (SIL OFL), self-hosted like
+ * Inter; it stands in for Archivo at 62% width from the design board.
+ */
+@font-face {
+    font-family: 'Barlow Condensed';
+    font-style: normal;
+    font-weight: 800;
+    font-display: swap;
+    src: url('../fonts/barlow-condensed/barlow-condensed-800-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: 'Barlow Condensed';
+    font-style: normal;
+    font-weight: 800;
+    font-display: swap;
+    src: url('../fonts/barlow-condensed/barlow-condensed-800-latin-ext.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+.vc {
+    --vc-table: #1b1a17;
+    --vc-ink: #14130f;
+    --vc-chalk: #f2efe9;
+    --vc-dim: #9c968c;
+    --vc-paper: #ffd60a;
+    background: var(--vc-table);
+    color: var(--vc-chalk);
+    min-height: 100dvh;
+    /* The tilted ticket and the punch on its edge stick out; never scroll sideways. */
+    overflow-x: clip;
+}
+.vc-condensed {
+    font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: -0.01em;
+}
+.vc-paper-yellow { --vc-paper: #ffd60a; }
+.vc-paper-orange { --vc-paper: #ff6a13; }
+.vc-paper-cyan { --vc-paper: #2ec4f1; }
+.vc-paper-green { --vc-paper: #2bd47a; }
+.vc-paper-white { --vc-paper: #f2efe9; }
+
+.vc-ticket { color: var(--vc-ink); transform: rotate(-2deg); }
+.vc-ticket-body { background: var(--vc-paper); position: relative; }
+.vc-rule { position: absolute; inset: 9px; border: 1.5px solid var(--vc-ink); pointer-events: none; }
+.vc-ticket.is-open .vc-rule { bottom: 3px; border-bottom: 0; }
+.vc-perf { position: relative; height: 6px; background: var(--vc-paper); }
+.vc-perf::before {
+    content: ''; position: absolute; left: 18px; right: 18px; top: 0; height: 6px;
+    background-image: radial-gradient(circle, var(--vc-table) 2.6px, transparent 3px);
+    background-size: 12px 6px; background-repeat: repeat-x; background-position: center;
+}
+.vc-notch { position: absolute; top: -10px; width: 26px; height: 26px; border-radius: 50%; background: var(--vc-table); }
+.vc-stub { background: var(--vc-paper); position: relative; transform-origin: 85% 0; }
+.vc-stub-rule { position: absolute; left: 9px; right: 9px; bottom: 9px; top: 3px; border: 1.5px solid var(--vc-ink); border-top: 0; }
+.vc-torn { display: block; width: 100%; height: 10px; fill: var(--vc-paper); }
+.vc-punch { position: absolute; width: 38px; height: 38px; border-radius: 50%; background: var(--vc-table); }
+
+.vc-stub.is-tearing { animation: vc-tear 0.7s cubic-bezier(.5,0,.8,.4) forwards; }
+@keyframes vc-tear {
+    0% { transform: rotate(0) translateY(0); }
+    30% { transform: rotate(4deg) translate(6px, 4px); }
+    100% { transform: rotate(14deg) translate(40px, 260px); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .vc-stub.is-tearing { animation: none; opacity: 0; }
+}
+
+.vc-btn {
+    display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+    min-height: 56px; padding: 0 1.25rem; border-radius: 3px; border: 0;
+    font-weight: 700; font-size: 17px; line-height: 1; cursor: pointer; text-align: center;
+}
+.vc-btn:focus-visible { outline: 3px solid var(--vc-paper); outline-offset: 3px; }
+.vc-btn-red { background: #d32f2f; color: #fff; }
+.vc-btn-red:hover { background: #b02525; }
+.vc-btn-chalk { background: var(--vc-chalk); color: var(--vc-ink); }
+.vc-btn-line { background: transparent; color: var(--vc-chalk); border: 1.5px solid rgb(242 239 233 / 0.35); min-height: 50px; font-weight: 600; font-size: 16px; }
+.vc-btn-line:hover { border-color: var(--vc-chalk); }
+.vc-btn[disabled] { opacity: 0.5; cursor: default; }
+
+.vc-field {
+    width: 100%; background: transparent; color: var(--vc-chalk);
+    border: 0; border-bottom: 1.5px solid rgb(242 239 233 / 0.4); border-radius: 0;
+    padding: 0.5rem 0; font-size: 20px; font-weight: 600;
+}
+.vc-field::placeholder { color: #6f6a62; }
+.vc-field:focus { outline: none; border-bottom-color: var(--vc-paper); }
+.vc-choice {
+    border: 1.5px solid rgb(242 239 233 / 0.35); border-radius: 3px; padding: 0.6rem 0.9rem;
+    font-weight: 600; font-size: 15px; cursor: pointer; color: var(--vc-chalk); background: transparent;
+}
+.vc-choice[aria-pressed='true'] { background: var(--vc-paper); color: var(--vc-ink); border-color: var(--vc-paper); }
+/* The site's flash banner is made for cream pages; on the table it is a
+   flat chalk slip (red-edged for an error). */
+.vc-flash > div { background: var(--vc-chalk); color: var(--vc-ink); border: 0; border-radius: 3px; margin-top: 1rem; margin-bottom: 0; }
+.vc-flash > div[role='alert'] { box-shadow: inset 4px 0 0 #d32f2f; }
+/* A global input rule sets 16px; the ticket fields are bigger. */
+.vc input.vc-field, .vc textarea.vc-field { font-size: 20px; }
+.vc-condensed.normal-case { text-transform: none; letter-spacing: -0.005em; }

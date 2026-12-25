@@ -1,0 +1,251 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Services\Vouchers;
+
+use App\Enums\Market;
+use App\Enums\VoucherStatus;
+use App\Models\Voucher;
+use App\Support\Owner;
+use App\Support\ShareCode;
+use Carbon\CarbonImmutable;
+use Closure;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Everything that changes a voucher. Controllers ask; this decides.
+ *
+ * Every change runs in a transaction on a row locked with FOR UPDATE, so two
+ * presses at the same moment (the receiver tearing it open on two phones, the
+ * giver withdrawing while the receiver opens) are applied one after the other:
+ * the second one sees the first one's result and is either a no-op (the same
+ * move again) or refused (a move the new status no longer allows).
+ *
+ * Expiry is lazy: there is no moment at which a job must run for a voucher to
+ * be over. Any change first checks the clock under the lock, and the nightly
+ * `bc:expire-vouchers` only makes the stored status match for lists and counts.
+ */
+final class VoucherBook
+{
+    /** Receiver token length: 32 of 32 symbols = 160 bits, not guessable. */
+    private const TOKEN_LENGTH = 32;
+
+    /**
+     * Make a voucher. Returns it with the giver's key, the secret in the
+     * giver's own link (looked up by its hash, kept encrypted for their list).
+     *
+     * @param  array{to_name: string, from_name: string, promise: string, note?: ?string, theme?: string, until?: ?string}  $input
+     * @return array{0: Voucher, 1: string}
+     */
+    public function make(Market $market, Owner $owner, array $input): array
+    {
+        $key = self::randomCode(self::TOKEN_LENGTH);
+        $until = $input['until'] ?? null;
+
+        $voucher = Voucher::query()->create([
+            'market' => $market,
+            'token' => self::randomCode(self::TOKEN_LENGTH),
+            'giver_key_hash' => hash('sha256', $key),
+            'giver_key' => $key,
+            ...$owner->attributes(),
+            'kind' => 'promise',
+            'to_name' => $input['to_name'],
+            'from_name' => $input['from_name'],
+            'promise' => $input['promise'],
+            'note' => ($input['note'] ?? null) ?: null,
+            'theme' => $input['theme'] ?? 'yellow',
+            'options' => [],
+            'status' => VoucherStatus::Made,
+            'expires_at' => $until === null ? null : VoucherClock::endOf($until, $market),
+        ]);
+
+        $this->record($market, 'made');
+
+        return [$voucher, $key];
+    }
+
+    /**
+     * The receiver tears off the stub. Opening again (twice in a row, or a
+     * voucher already asked for) is fine and changes nothing.
+     */
+    public function open(Voucher $voucher): Voucher
+    {
+        if ($voucher->opened_at !== null) {
+            return $voucher;
+        }
+
+        return $this->move($voucher, VoucherStatus::Opened, function (Voucher $v): void {
+            $v->opened_at = now();
+        });
+    }
+
+    /**
+     * The receiver asks for the promise, optionally with a day in mind.
+     * Allowed until the end date; after that it is too late (expired).
+     */
+    public function redeem(Voucher $voucher, ?string $proposedDate): Voucher
+    {
+        return $this->move($voucher, VoucherStatus::RedemptionRequested, function (Voucher $v) use ($proposedDate): void {
+            $v->redemption_requested_at = now();
+            $v->proposed_date = $proposedDate;
+        });
+    }
+
+    /** The giver agrees on a day: the receiver's, or one of their own. */
+    public function agree(Voucher $voucher, string $date): Voucher
+    {
+        return $this->move($voucher, VoucherStatus::DateAgreed, function (Voucher $v) use ($date): void {
+            $v->agreed_date = $date;
+        });
+    }
+
+    /** "It happened", said by either side. */
+    public function fulfil(Voucher $voucher, string $by): Voucher
+    {
+        return $this->move($voucher, VoucherStatus::Fulfilled, function (Voucher $v) use ($by): void {
+            $v->fulfilled_at = now();
+            $v->fulfilled_by = $by;
+        });
+    }
+
+    /** The giver takes it back, possible only while it is still unopened. */
+    public function withdraw(Voucher $voucher): Voucher
+    {
+        return $this->move($voucher, VoucherStatus::Withdrawn, function (Voucher $v): void {
+            $v->withdrawn_at = now();
+        });
+    }
+
+    /** Somebody reports a voucher. It stays as it is; a person looks at it. */
+    public function report(Voucher $voucher): void
+    {
+        $voucher->newQuery()->whereKey($voucher->getKey())->whereNull('reported_at')->update(['reported_at' => now()]);
+        $this->record($voucher->market, 'reported');
+    }
+
+    /**
+     * Store `expired` on every voucher whose end has passed and that may still
+     * expire. For lists and counts only: the moves already check the clock.
+     */
+    public function expireDue(?CarbonImmutable $now = null): int
+    {
+        $count = 0;
+        $statuses = array_map(
+            fn (VoucherStatus $s) => $s->value,
+            array_filter(VoucherStatus::cases(), fn (VoucherStatus $s) => $s->canExpire()),
+        );
+
+        Voucher::query()
+            ->whereIn('status', $statuses)
+            ->where('expires_at', '<=', $now ?? now())
+            ->select('id')
+            ->chunkById(500, function ($rows) use (&$count): void {
+                foreach ($rows as $row) {
+                    if ($this->expireIfDue(Voucher::query()->findOrFail($row->id))->status === VoucherStatus::Expired) {
+                        $count++;
+                    }
+                }
+            });
+
+        return $count;
+    }
+
+    /** Make the stored status follow the clock. Returns the fresh row. */
+    public function expireIfDue(Voucher $voucher): Voucher
+    {
+        return DB::transaction(function () use ($voucher): Voucher {
+            $locked = $this->lock($voucher);
+            $this->applyExpiry($locked);
+
+            return $locked;
+        });
+    }
+
+    /**
+     * Delete vouchers that finished long enough ago (config prune_after_days).
+     * Names and promises are personal data; the counts in voucher_events stay.
+     */
+    public function prune(?CarbonImmutable $now = null): int
+    {
+        $before = ($now ?? CarbonImmutable::now())->subDays((int) config('giftcoves.vouchers.prune_after_days'));
+
+        return Voucher::query()
+            ->where(fn ($q) => $q
+                ->where(fn ($q) => $q->where('status', VoucherStatus::Fulfilled->value)->where('fulfilled_at', '<', $before))
+                ->orWhere(fn ($q) => $q->where('status', VoucherStatus::Withdrawn->value)->where('withdrawn_at', '<', $before))
+                ->orWhere(fn ($q) => $q->where('status', VoucherStatus::Expired->value)->where('expired_at', '<', $before)))
+            ->delete();
+    }
+
+    /**
+     * The one place a status changes.
+     *
+     * Under the lock: expire first if the clock says so, then allow the move
+     * only from a status that permits it. Asking for the status the voucher
+     * already has is a no-op, so a double tap or a retried request is harmless.
+     *
+     * @param  Closure(Voucher): void  $apply
+     */
+    private function move(Voucher $voucher, VoucherStatus $to, Closure $apply): Voucher
+    {
+        return DB::transaction(function () use ($voucher, $to, $apply): Voucher {
+            $locked = $this->lock($voucher);
+            $this->applyExpiry($locked);
+
+            if ($locked->status === $to || ($to === VoucherStatus::Opened && $locked->opened_at !== null)) {
+                return $locked;
+            }
+
+            if (! $locked->status->canMoveTo($to)) {
+                throw new VoucherRefused($locked->status, $to);
+            }
+
+            $locked->status = $to;
+            $apply($locked);
+            $locked->save();
+
+            $this->record($locked->market, $to->value);
+
+            return $locked;
+        });
+    }
+
+    private function lock(Voucher $voucher): Voucher
+    {
+        return Voucher::query()->whereKey($voucher->getKey())->lockForUpdate()->firstOrFail();
+    }
+
+    private function applyExpiry(Voucher $locked): void
+    {
+        if ($locked->expires_at === null || ! $locked->status->canExpire() || now()->lt($locked->expires_at)) {
+            return;
+        }
+
+        $locked->status = VoucherStatus::Expired;
+        $locked->expired_at = $locked->expires_at;
+        $locked->save();
+
+        $this->record($locked->market, 'expired');
+    }
+
+    /** A count for the measuring page: market, event, time. No names, no texts. */
+    private function record(Market $market, string $event): void
+    {
+        DB::table('voucher_events')->insert([
+            'market' => $market->value,
+            'event' => $event,
+            'created_at' => now(),
+        ]);
+    }
+
+    private static function randomCode(int $length): string
+    {
+        $code = '';
+        for ($i = 0; $i < $length; $i++) {
+            $code .= ShareCode::ALPHABET[random_int(0, 31)];
+        }
+
+        return $code;
+    }
+}

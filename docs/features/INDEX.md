@@ -78,6 +78,7 @@ is true now.
 | [swipe-gifts.md](swipe-gifts.md) | Gifting / Lists | Active — Swipe through gifts: one product at a time, right onto the list, left to pass, no end but Stop; learns from what is liked |
 | [taste-together.md](taste-together.md) | Gifting / Lists | Active — This or that played by several people about one person through a link; the giver sees a count and the combined result and can add it to the person |
 | [gift-profile-card.md](gift-profile-card.md) | Gifting | Active — after This or that about yourself, a card with a link that opens Find a gift filled in; opt-in, removable, noindex |
+| [vouchers.md](vouchers.md) | Gifting | Phase 1 of 5 built 2026-12-26: a promise on a ticket, sent as a link, torn open, asked for, ticked off; be-nl/nl-nl/en, noindex, not on production |
 | [discover-cove.md](discover-cove.md) | Core / Discovery | Active, rebuilt 2026-09-26: today's Cove, This or that, then six of each |
 | [giftability.md](giftability.md) | Gifting / Catalogue | Active |
 | [gifting-lenses.md](gifting-lenses.md) | Gifting / Core | Active |

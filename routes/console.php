@@ -571,3 +571,11 @@ Schedule::call(fn () => app(SantaGame::class)->sendYearly())
     ->name('santa-yearly')
     ->yearlyOn(11, 3, '08:30')
     ->onOneServer();
+
+// Vouchers past their end date stored as expired, long-finished ones deleted
+// (docs/features/vouchers.md). 01:15 UTC is after midnight in every market.
+Schedule::command('bc:expire-vouchers')
+    ->name('expire-vouchers')
+    ->dailyAt('01:15')
+    ->withoutOverlapping()
+    ->onOneServer();

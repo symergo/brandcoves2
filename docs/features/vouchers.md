@@ -1,0 +1,130 @@
+---
+name: Vouchers
+area: Gifting
+status: Phase 1 of 5 (base)
+date_added: 2026-12-26
+---
+
+# Vouchers
+
+A voucher is a promise one person makes another ("one home-made lasagne"),
+written on a ticket, sent as a link, opened by tearing off the stub, asked for,
+and ticked off when it happened. Free, no account, no app. Address:
+`giftcoves.com/vouchers` (owner, 2026-12-25: "use giftcoves.com/vouchers", not a
+subdomain), which sends the visitor to `/{market}/vouchers` like `/` does.
+
+The owner's brief has five phases: 1 base (be-nl and en), 2 behaviour (eight
+combinable options such as Impatient, Growing, Secret, Transferable; plus Wrap
+Anything, a wrapped link), 3 paper (printable PDF with QR and short code), 4
+GiftCoves connections, 5 launch. Production only after the owner's explicit OK.
+
+## Two links, no accounts
+
+- **Receiver** `/{market}/vouchers/v/{token}`: the ticket. Opening the page
+  changes nothing, because WhatsApp previews and mail scanners open every link;
+  tearing the stub is a POST. Listed in `TrackAnonymousIdentity::LAZY_ROUTES`,
+  so a preview fetch makes no identity row.
+- **Giver** `/{market}/vouchers/g/{key}`: the same ticket plus the receiver's
+  link to send, the status, and the giver's buttons. The key is looked up by its
+  sha256 (`giver_key_hash`, unique) and also kept encrypted (`giver_key`, app
+  key) so the giver's own list on `/vouchers` can link to it; signing in moves
+  that list into the account (`IdentityMerger`).
+- Tokens and keys are 32 symbols of the 32-letter `ShareCode` alphabet (160
+  bits). A link only works in the market it was made in.
+- "Send me my links": both links to an address the giver types, once, for
+  another device. The address is not stored. 3 mails per 10 minutes.
+
+## Statuses
+
+`App\Enums\VoucherStatus` holds the only table of allowed moves:
+
+    made -> opened | withdrawn | expired
+    opened -> redemption_requested | fulfilled | expired
+    redemption_requested -> date_agreed | fulfilled
+    date_agreed -> fulfilled
+    fulfilled, expired, withdrawn: final
+
+Why these:
+- **Once asked for, a promise is owed**: `redemption_requested` and
+  `date_agreed` never expire.
+- **"It happened" needs no formal redemption**: people often just do it, so
+  either side can mark an opened voucher fulfilled.
+- **Taking back only before opening**: after the receiver has seen it, taking
+  it away is not a promise any more.
+- `transferred` arrives in phase 2 with one CHECK swap (string + CHECK, never a
+  Postgres enum).
+
+`App\Services\Vouchers\VoucherBook` makes every change, in a transaction on the
+row locked `FOR UPDATE`. Two presses at once are applied in turn: the same move
+again is a no-op (a double tap, a retried request), a move the new status no
+longer allows is refused with a friendly message (`VoucherRefused`, flash
+`vouchers.refused.<status>`), never a 500. Opening again after it was asked for
+is also a no-op.
+
+## Time
+
+All times are stored in UTC. An end date means the whole of that day where the
+people live (`giftcoves.vouchers.timezones`, per market): `VoucherClock::endOf`
+gives the first instant of the next local day, built from the local date and
+not by adding 24 hours, so the nights the clocks change (23- and 25-hour days)
+are right. "Today" for date checks is the market's local day, decided by the
+server, not the phone.
+
+Expiry is lazy: every page view and every move checks the clock under the lock.
+`bc:expire-vouchers` (daily 01:15 UTC) only makes the stored status match for
+the list, and deletes vouchers that finished more than `prune_after_days` (90)
+ago: names and promises are personal data.
+
+## Safety
+
+- No web addresses in any text (validation), because a voucher with a link is
+  what a "claim your prize" phishing message looks like. Wrapped links come in
+  phase 2 with their own checks.
+- Report link on the receiver's page sets `reported_at` once; nothing else
+  changes. Review in the admin is phase 2.
+- Throttles: making 10/min per address plus 10 per browser per day
+  (`per_owner_per_day`), moves 20/min, pages 60/min.
+- Every voucher page is `noindex, nofollow`; every ticket says "A promise
+  between friends. Not a means of payment."
+- The receiver gets no mail. After asking, they get a ready WhatsApp message
+  to the giver instead (consent rules in the brief: no mail unless opted in).
+
+## Measuring
+
+`voucher_events`: market, event (made, opened, redemption_requested,
+date_agreed, fulfilled, expired, withdrawn, reported), time. No names, no texts,
+no identities, so counts need no consent and survive the pruning.
+
+## Look
+
+Owner-approved direction (2026-12-25), after rejecting cream/serif, drawings,
+stamps, banknotes and anything official: a cloakroom ticket on a near-black
+table. Flat ticket paper (yellow by default; orange, cyan, green, white are for
+the phase 2 options) in one black ink, an inner rule, a perforation with
+notches, a stub that tears off with a hold-to-tear button (900 ms ring; Enter
+or Space held does the same; no animation with reduced motion), a torn edge,
+and a conductor's punch for "it happened". Square buttons (3px), red primary.
+Own layout (`VoucherLayout`): the site's header and footer would put a
+catalogue around a promise. Big type is Barlow Condensed 800, self-hosted
+(SIL OFL, copied from the owner's bstore design); the design board used
+Archivo, which needs a download. Styles: the `.vc-*` block at the end of
+`resources/css/app.css`. Design board: claude.ai artifact FhjDTSDDk1E598Js4Mz6Qz.
+
+## Markets
+
+Phase 1: be-nl, nl-nl, en (`giftcoves.vouchers.markets`, a route constraint, so
+other markets 404). French and Spanish keys exist because every language must
+define every key; they are drafts, written before the Dutch and English wording
+was approved.
+
+## Files
+
+`app/Enums/VoucherStatus.php`, `app/Models/Voucher.php`,
+`app/Services/Vouchers/{VoucherBook,VoucherClock,VoucherRefused}.php`,
+`app/Http/Controllers/VoucherController.php`, `app/Mail/VoucherLinksMail.php`,
+`app/Console/Commands/ExpireVouchers.php`, migration
+`2026_12_25_000100_create_vouchers.php`, `resources/js/Pages/Vouchers/*`,
+`resources/js/Components/VoucherTicket.tsx`, `resources/js/Layouts/VoucherLayout.tsx`.
+Tests: `tests/Unit/VoucherRulesTest.php` (every status pair, midnight, DST),
+`tests/Feature/VoucherTest.php` (both sides, concurrency, expiry, validation,
+markets, mail, report, merge).
