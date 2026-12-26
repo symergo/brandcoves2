@@ -110,6 +110,19 @@ catalogue around a promise. Big type is Barlow Condensed 800, self-hosted
 Archivo, which needs a download. Styles: the `.vc-*` block at the end of
 `resources/css/app.css`. Design board: claude.ai artifact FhjDTSDDk1E598Js4Mz6Qz.
 
+## On the home page (2026-12-26)
+
+Owner: "put the voucher feature on homepage". A band under the Secret Friend
+band, in the vouchers' own look (the dark table, `.vc-band`, with the example
+ticket from the landing page), so a visitor recognises after the click what
+they clicked. It reuses the landing page's wording (`vouchers.index.*`) rather
+than new lines. The button opens the maker, the ticket opens the landing page.
+`HomeController` sends `vouchers` only on a voucher market and null elsewhere,
+so be-fr and es never link to a 404. On a phone the ticket is drawn at 70%
+(CSS `zoom`): at full size the band was taller than the screen (824px, now
+685px). The closed ticket's name is sized on the ticket's own width (`cqw`), not
+the window's: with `vw` the narrower ticket in the band broke "LEN-A".
+
 ## Markets
 
 Phase 1: be-nl, nl-nl, en (`giftcoves.vouchers.markets`, a route constraint, so

@@ -1,28 +1,12 @@
 import { Head, Link } from '@inertiajs/react'
 import type { ReactElement } from 'react'
-import VoucherTicket, { type VoucherView } from '../../Components/VoucherTicket'
+import VoucherTicket, { EXAMPLE_VOUCHER as EXAMPLE, type VoucherView } from '../../Components/VoucherTicket'
 import VoucherLayout from '../../Layouts/VoucherLayout'
 import { useTranslations } from '../../useTranslations'
 
 interface Props {
     mine: { to: string; promise: string; status: VoucherView['status']; url: string }[]
     makeUrl: string
-}
-
-/** An example ticket for the landing page: shows the thing instead of describing it. */
-const EXAMPLE: VoucherView = {
-    to: 'Lena',
-    from: 'Sam',
-    promise: '',
-    note: null,
-    theme: 'yellow',
-    status: 'made',
-    until: null,
-    proposedDate: null,
-    agreedDate: null,
-    fulfilledAt: null,
-    fulfilledBy: null,
-    code: 'lsg48k',
 }
 
 /** /vouchers: what this is, one button, and the visitor's own vouchers. */

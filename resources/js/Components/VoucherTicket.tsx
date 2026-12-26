@@ -42,9 +42,35 @@ function promiseSize(text: string): string {
     return `max(24px, min(${byLength}px, ${(100 / (0.5 * longest)).toFixed(2)}cqw))`
 }
 
+/**
+ * The receiver's name on a closed ticket: as big as the ticket allows, sized on
+ * the ticket's own width (cqw), not the window's. With vw it broke "LEN-A" in
+ * the narrower ticket on the home page band.
+ */
+function nameSize(name: string): string {
+    const longest = Math.max(...name.split(/\s+/).map((w) => w.length), 1)
+    return `max(28px, min(112px, ${(100 / (0.5 * longest)).toFixed(2)}cqw))`
+}
+
 /** The jagged bottom edge left where the stub was torn off. */
 const TORN =
     'M0 0H346V3L340 7L333 4L327 8L319 5L312 9L305 4L297 7L290 5L282 8L275 4L268 7L260 5L253 9L246 4L238 6L231 4L223 8L216 5L209 7L201 4L194 8L186 5L179 7L172 4L164 8L157 5L150 7L142 4L135 9L128 5L120 7L113 4L105 8L98 5L91 7L83 4L76 8L68 5L61 7L54 4L46 8L39 5L32 7L24 4L17 8L9 5L0 7Z'
+
+/** An example ticket (Lena, from Sam), for the landing page and the home page band. */
+export const EXAMPLE_VOUCHER: VoucherView = {
+    to: 'Lena',
+    from: 'Sam',
+    promise: '',
+    note: null,
+    theme: 'yellow',
+    status: 'made',
+    until: null,
+    proposedDate: null,
+    agreedDate: null,
+    fulfilledAt: null,
+    fulfilledBy: null,
+    code: 'lsg48k',
+}
 
 /**
  * The ticket itself (docs/features/vouchers.md, design board "Ticket").
@@ -73,13 +99,15 @@ export default function VoucherTicket({
             <div className={`vc-ticket ${paper}`}>
                 <div className="vc-ticket-body">
                     <div className="vc-rule" />
-                    <div className="relative flex min-h-[340px] flex-col px-6 pt-6 pb-5">
+                    <div className="relative flex min-h-[340px] flex-col px-6 pt-6 pb-5 [container-type:inline-size]">
                         <div className="flex justify-between text-[13px] font-semibold">
                             <span>GiftCoves</span>
                             <span>{voucher.code}</span>
                         </div>
                         <p className="mt-auto text-[17px] font-semibold">{t('vouchers.ticket.for', { name: '' }).trim()}</p>
-                        <p className="vc-condensed text-[min(26vw,112px)] leading-[0.82] break-words">{voucher.to}</p>
+                        <p className="vc-condensed leading-[0.82] [overflow-wrap:anywhere]" style={{ fontSize: nameSize(voucher.to) }}>
+                            {voucher.to}
+                        </p>
                         <div className="mt-4 flex items-end justify-between gap-3 border-t-[1.5px] border-[color:var(--vc-ink)] pt-3 text-[15px] font-semibold">
                             <span>{t('vouchers.ticket.from', { name: voucher.from })}</span>
                             <span>{until}</span>

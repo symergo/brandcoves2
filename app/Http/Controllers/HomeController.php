@@ -97,6 +97,15 @@ class HomeController extends Controller
             'amazonEvent' => AmazonEvent::current($current->get()),
 
             /*
+             * The vouchers, featured (owner, 2026-12-26: "put the voucher
+             * feature on homepage"). Null on a market that has no vouchers
+             * yet, so the band never links to a 404.
+             */
+            'vouchers' => in_array($current->get()->value, (array) config('giftcoves.vouchers.markets'), true)
+                ? ['url' => $current->url('vouchers'), 'make' => $current->url('vouchers/new')]
+                : null,
+
+            /*
              * No list wizard since the 2026-09-26 redesign. It was mounted here
              * on 2026-09-13; the new page asks one thing (Create a Cove) and
              * the wizard is where that button leads, on My Coves.

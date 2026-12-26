@@ -50,6 +50,18 @@ class HomePageTest extends TestCase
     }
 
     #[Test]
+    public function the_vouchers_band_shows_only_where_there_are_vouchers(): void
+    {
+        // Owner, 2026-12-26: the vouchers on the home page. A market without
+        // them yet gets no band, so the page never links to a 404.
+        $props = $this->get('/be-nl')->assertOk()->viewData('page')['props'];
+        $this->assertSame(['url' => '/be-nl/vouchers', 'make' => '/be-nl/vouchers/new'], $props['vouchers']);
+        $this->get($props['vouchers']['make'])->assertOk();
+
+        $this->assertNull($this->get('/be-fr')->assertOk()->viewData('page')['props']['vouchers']);
+    }
+
+    #[Test]
     public function how_it_works_explains_the_whole_site_and_keeps_the_form(): void
     {
         /*

@@ -736,3 +736,10 @@ menu on every page, and the newest Coves beside the Daily link into the same pla
 six internal links to those hubs; the header menu carries the same links, so for a crawler little
 changes. `home.coves_heading` stays in the language files because nothing else would notice it gone;
 `home.coves_intro` is still used by the Discover page.
+
+## The vouchers band — 2026-12-26
+
+Under the Secret Friend band, on the markets that have vouchers (be-nl, nl-nl,
+en): a dark band with the example ticket and "Maak een bon". Why it looks unlike
+the rest of the page, and why it is absent on be-fr and es:
+[vouchers.md](vouchers.md), "On the home page".

@@ -8,6 +8,7 @@ import ToolIcon, { type ToolKey } from '../Components/ToolIcon'
 import { buttonClasses } from '../Components/Button'
 import { formatCountdown, formatDay, formatPrice, type SharedProps } from '../types'
 import { ListThumb } from '../Components/ListRow'
+import VoucherTicket, { EXAMPLE_VOUCHER } from '../Components/VoucherTicket'
 import { useTranslations } from '../useTranslations'
 import SceneIllustration, { type SceneKey } from '../Components/SceneIllustration'
 
@@ -24,6 +25,8 @@ interface Props {
     } | null
     /** Signed in only: your Coves, last changed first, and your people, nearest date first. */
     mine?: { coves: MyCove[]; people: MyPerson[] } | null
+    /** The vouchers' landing page and maker; null where the market has none yet. */
+    vouchers?: { url: string; make: string } | null
     /** The newest published Coves other than the Daily, newest first. */
     latest?: LatestCove[]
 }
@@ -78,7 +81,7 @@ interface MyPerson {
  * visitor's convenience, not an answer to the three questions). The search
  * card left too and came back under the hero later the same day; see below.
  */
-export default function Home({ today, amazonEvent = null, mine = null, latest = [] }: Props) {
+export default function Home({ today, amazonEvent = null, mine = null, latest = [], vouchers = null }: Props) {
     const { market } = usePage<SharedProps>().props
     const { t } = useTranslations()
     const base = `/${market.key}`
@@ -252,6 +255,37 @@ export default function Home({ today, amazonEvent = null, mine = null, latest = 
                     {t('home.santa_cta')} →
                 </Link>
             </section>
+
+            {/*
+              The vouchers, featured (owner, 2026-12-26). A band in the
+              vouchers' own look, the dark table with the yellow ticket on it,
+              so it reads as the same thing the visitor lands on after the
+              click. The ticket is the example from the landing page. Not on
+              a market without vouchers yet.
+            */}
+            {vouchers !== null && (
+                <section
+                    className="vc-band mt-10 grid items-center gap-8 overflow-hidden rounded-card p-6 sm:p-8 md:grid-cols-[minmax(0,1fr)_250px] lg:gap-16"
+                    aria-labelledby="vouchers-heading"
+                >
+                    <div>
+                        <h2 id="vouchers-heading" className="vc-condensed text-[44px] leading-[0.9] sm:text-[56px]">
+                            {t('vouchers.index.title')}
+                        </h2>
+                        <p className="mt-3 max-w-xl text-[17px] leading-snug text-[#c9c3b8]">{t('vouchers.index.lead')}</p>
+                        <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
+                            <Link href={vouchers.make} className="vc-btn vc-btn-red">
+                                {t('vouchers.index.cta')}
+                            </Link>
+                            <span className="text-sm text-[#9c968c]">{t('vouchers.index.free')}</span>
+                        </div>
+                    </div>
+                    {/* The ticket opens the landing page, which shows how it works. */}
+                    <Link href={vouchers.url} className="mx-auto block w-full max-w-[330px] px-1 pt-2 max-md:[zoom:0.7]" aria-label={t('vouchers.index.title')}>
+                        <VoucherTicket voucher={EXAMPLE_VOUCHER} closed />
+                    </Link>
+                </section>
+            )}
 
             {/*
               The Daily, right under the three ways in, the last of which is
