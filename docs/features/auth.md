@@ -349,6 +349,10 @@ Migration `2026_11_11_000400_existing_accounts_are_confirmed` marks every
 account from before this release as confirmed: until then an account could
 only be made through a proven path.
 
+The voucher pages follow the same rule since 2026-12-26 (owner): an address typed into a voucher
+signs a guest in the same way, through `EmailSignIn::signIn(proven: false)`. See
+[vouchers.md](vouchers.md), "Mijn bonnen".
+
 ### The cookie lasts for an unconfirmed account too (2026-11-12, evening)
 
 Owner: "why can't the cookie not last longer? The most important thing is that there are no emails

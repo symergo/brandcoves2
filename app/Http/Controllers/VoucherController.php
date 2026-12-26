@@ -7,6 +7,7 @@ namespace App\Http\Controllers;
 use App\Enums\VoucherStatus;
 use App\Models\Voucher;
 use App\Models\VoucherFollower;
+use App\Services\Auth\EmailSignIn;
 use App\Services\Seo\PageMeta;
 use App\Services\Seo\SocialCard;
 use App\Services\Vouchers\LinkSafety;
@@ -46,6 +47,7 @@ class VoucherController extends Controller
         private readonly VoucherBook $book,
         private readonly LinkSafety $safety,
         private readonly VoucherNotifier $notifier,
+        private readonly EmailSignIn $emailSignIn,
     ) {}
 
     /** The landing page: what this is, a button to make one, and your own. */
@@ -229,9 +231,16 @@ class VoucherController extends Controller
             $this->notifier->follow($voucher, 'giver', $email);
             $this->book->recordFollow($voucher, 'giver');
             $this->rememberFollow($request, $voucher, 'giver');
+            $signedIn = $this->signInByEmail($request, $voucher, 'giver', $email, $voucher->from_name);
         }
 
-        return redirect($current->url('vouchers/g/'.$key))->with('success', __($email !== null ? 'site.vouchers.giver.made_following' : 'site.vouchers.giver.made'));
+        $message = match (true) {
+            $email === null => 'site.vouchers.giver.made',
+            $signedIn ?? false => 'site.vouchers.giver.made_signed_in',
+            default => 'site.vouchers.giver.made_following',
+        };
+
+        return redirect($current->url('vouchers/g/'.$key))->with('success', __($message));
     }
 
     /** The receiver's page. Reading it changes nothing. */
@@ -395,8 +404,49 @@ class VoucherController extends Controller
         }
         $this->book->recordFollow($voucher, $side);
         $this->rememberFollow($request, $voucher, $side);
+        $signedIn = $this->signInByEmail($request, $voucher, $side, $email, $side === 'giver' ? $voucher->from_name : $voucher->to_name);
 
-        return back()->with('success', __('site.vouchers.activity.following_flash'));
+        return back()->with('success', __($signedIn ? 'site.vouchers.activity.following_signed_in' : 'site.vouchers.activity.following_flash'));
+    }
+
+    /**
+     * A guest who types their address on a voucher is signed in with it
+     * (owner, 2026-12-26: "When entering an email on a voucher, log the
+     * person in"), by the site's own rule for a typed address
+     * (docs/features/auth.md, "Unconfirmed accounts"):
+     *
+     * - an address with no account yet gets one at once, unconfirmed, and the
+     *   voucher goes on its Mijn bonnen. Pressing a sign-in link later
+     *   confirms it, as everywhere on the site;
+     * - an address that already has an account is NOT signed in: typing
+     *   somebody's address must never open their account. The message then
+     *   offers "sign in" instead, and once in they find the voucher anyway
+     *   (Mijn bonnen matches followers on the address).
+     *
+     * True when this request signed somebody in.
+     */
+    private function signInByEmail(Request $request, Voucher $voucher, string $side, string $email, ?string $name): bool
+    {
+        if ($request->user() !== null) {
+            return false;
+        }
+
+        $user = $this->emailSignIn->signIn($request, $email, $name, $voucher->market->value, proven: false);
+
+        if ($user === null) {
+            $request->session()->flash('action', [
+                'label' => __('site.vouchers.activity.sign_in'),
+                'href' => app(CurrentMarket::class)->url('vouchers/sign-in'),
+            ]);
+
+            return false;
+        }
+
+        // The voucher this browser made or opened as a guest moved across
+        // with the merge; this covers the side typed just now as well.
+        $this->book->addToAccount($voucher->fresh(), $user, $side);
+
+        return true;
     }
 
     /**

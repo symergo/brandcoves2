@@ -53,7 +53,7 @@ class VoucherFollowTest extends TestCase
         Mail::fake();
 
         $this->post('/be-nl/vouchers', ['to_name' => 'Lena', 'from_name' => 'Sam', 'promise' => 'Ontbijt', 'email' => 'Sam@Example.com'])
-            ->assertSessionHas('success', __('site.vouchers.giver.made_following'));
+            ->assertSessionHas('success', __('site.vouchers.giver.made_signed_in'));
 
         $follower = VoucherFollower::query()->sole();
         $this->assertSame('giver', $follower->side);
@@ -63,6 +63,7 @@ class VoucherFollowTest extends TestCase
         Mail::assertQueued(VoucherLinksMail::class, fn ($m) => $m->hasTo('Sam@Example.com'));
 
         // Left empty: nothing stored, nothing sent.
+        $this->post('/logout');
         $this->post('/be-nl/vouchers', ['to_name' => 'Noor', 'from_name' => 'Sam', 'promise' => 'Ontbijt', 'email' => '']);
         $this->assertSame(1, VoucherFollower::query()->count());
         Mail::assertQueuedCount(1);
@@ -282,5 +283,68 @@ class VoucherFollowTest extends TestCase
         $this->get('/be-nl/vouchers/sign-in')->assertRedirect('/be-nl/login');
         $user = User::factory()->create();
         $this->actingAs($user)->get('/be-nl/vouchers/sign-in')->assertRedirect('/be-nl/vouchers/mine');
+    }
+
+    #[Test]
+    public function a_new_address_in_the_maker_signs_the_guest_in_unconfirmed(): void
+    {
+        Mail::fake();
+
+        $this->post('/be-nl/vouchers', ['to_name' => 'Lena', 'from_name' => 'Sam', 'promise' => 'Ontbijt', 'email' => 'Sam@Example.com'])
+            ->assertSessionHas('success', __('site.vouchers.giver.made_signed_in'));
+
+        $user = User::query()->whereRaw('lower(email) = ?', ['sam@example.com'])->sole();
+        $this->assertAuthenticatedAs($user);
+        // Unconfirmed: typing an address proves nothing, so the site sends it
+        // none of its own mail until a sign-in link is pressed.
+        $this->assertNull($user->email_verified_at);
+        $this->assertSame('Sam', $user->name);
+        $this->assertSame((int) $user->id, (int) Voucher::query()->sole()->owner_user_id);
+    }
+
+    #[Test]
+    public function an_address_that_has_an_account_is_never_signed_in_by_typing_it(): void
+    {
+        Mail::fake();
+        $owner = User::factory()->create(['email' => 'sam@example.com']);
+
+        $this->post('/be-nl/vouchers', ['to_name' => 'Lena', 'from_name' => 'Sam', 'promise' => 'Ontbijt', 'email' => 'SAM@example.com'])
+            ->assertSessionHas('success', __('site.vouchers.giver.made_following'))
+            ->assertSessionHas('action', fn ($a) => str_ends_with($a['href'], '/be-nl/vouchers/sign-in'));
+
+        $this->assertGuest();
+        $this->assertNull(Voucher::query()->sole()->owner_user_id);
+
+        // Once the real owner signs in, Mijn bonnen finds it by the address.
+        $this->actingAs($owner)->get('/be-nl/vouchers/mine')
+            ->assertInertia(fn ($page) => $page->has('sent', 1));
+    }
+
+    #[Test]
+    public function a_new_address_from_the_receiver_signs_them_in_with_the_voucher_received(): void
+    {
+        Mail::fake();
+        [$voucher] = $this->make();
+        $this->post('/be-nl/vouchers/v/'.$voucher->token.'/open');
+
+        $this->post('/be-nl/vouchers/v/'.$voucher->token.'/follow', ['email' => 'lena@example.com'])
+            ->assertSessionHas('success', __('site.vouchers.activity.following_signed_in'));
+
+        $user = User::query()->where('email', 'lena@example.com')->sole();
+        $this->assertAuthenticatedAs($user);
+        $this->assertSame((int) $user->id, (int) $voucher->fresh()->receiver_user_id);
+        $this->assertNull($voucher->fresh()->owner_user_id);
+    }
+
+    #[Test]
+    public function signed_in_already_a_typed_address_changes_nobody(): void
+    {
+        Mail::fake();
+        $me = User::factory()->create(['email' => 'me@example.com']);
+
+        $this->actingAs($me)->post('/be-nl/vouchers', ['to_name' => 'Lena', 'from_name' => 'Sam', 'promise' => 'Ontbijt', 'email' => 'other@example.com']);
+
+        $this->assertAuthenticatedAs($me);
+        $this->assertSame(0, User::query()->where('email', 'other@example.com')->count());
     }
 }

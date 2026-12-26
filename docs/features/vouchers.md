@@ -276,6 +276,16 @@ the landing page (a button with the count) and the site's account menu
   signed in, every voucher the account's address follows as receiver.
   Withdrawn ones are left out. A received voucher that is still closed shows
   "Nog dicht", never the promise.
+- **Typing an address signs a guest in** (owner, 2026-12-26: "When entering an email on a
+  voucher, log the person in"). In the maker, the giver's "Mail me" and the receiver's field, by the
+  site's own rule for a typed address (auth.md, "Unconfirmed accounts"): an address with no account
+  gets one at once, unconfirmed (no site mail until a sign-in link is pressed; the voucher mails
+  were asked for, so they go), and the voucher lands on its Mijn bonnen. An address that already
+  has an account is **not** signed in: typing somebody's address must never open their account.
+  The message then ends in "Meld je aan om hem bij Mijn bonnen te zien", and once signed in they
+  find it by the address. Already signed in: nothing changes, whatever is typed. It does tell a
+  stranger whether an address has an account here, the same trade-off the owner accepted on the
+  sign-in form. `VoucherController::signInByEmail`.
 - **Following a link while signed in** puts the voucher on the list (owner,
   2026-12-26): the receiver's link fills `receiver_user_id`, the giver's link
   `owner_user_id`, only when empty (never taking it off another account), and
