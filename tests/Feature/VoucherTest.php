@@ -53,7 +53,9 @@ class VoucherTest extends TestCase
         $response->assertRedirect();
         $this->assertStringContainsString('/be-nl/vouchers/g/', (string) $response->headers->get('Location'));
         $this->assertSame(VoucherStatus::Made, $voucher->status);
-        $this->assertSame(32, strlen($voucher->token));
+        // Shorter since 2026-12-26: 12 symbols for the receiver, 16 for the giver.
+        $this->assertSame(12, strlen($voucher->token));
+        $this->assertSame(16, strlen($voucher->giver_key));
 
         $this->get((string) $response->headers->get('Location'))
             ->assertOk()

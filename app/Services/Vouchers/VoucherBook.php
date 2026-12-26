@@ -6,7 +6,9 @@ namespace App\Services\Vouchers;
 
 use App\Enums\Market;
 use App\Enums\VoucherStatus;
+use App\Models\User;
 use App\Models\Voucher;
+use App\Models\VoucherFollower;
 use App\Support\Owner;
 use App\Support\ShareCode;
 use Carbon\CarbonImmutable;
@@ -28,8 +30,17 @@ use Illuminate\Support\Facades\DB;
  */
 final class VoucherBook
 {
-    /** Receiver token length: 32 of 32 symbols = 160 bits, not guessable. */
-    private const TOKEN_LENGTH = 32;
+    /**
+     * The receiver's code in the link: 12 of 32 symbols = 60 bits (owner,
+     * 2026-12-26: "make the voucher code for the link shorter"; was 32).
+     * About 10^18 codes, with every voucher route limited to 60 requests a
+     * minute per address: guessing one would take longer than vouchers live.
+     * Older vouchers keep their 32-symbol codes; the route takes 6 to 40.
+     */
+    private const TOKEN_LENGTH = 12;
+
+    /** The giver's key: 16 symbols = 80 bits, a little longer, as it holds the controls. */
+    private const KEY_LENGTH = 16;
 
     public function __construct(private readonly VoucherNotifier $notifier) {}
 
@@ -42,7 +53,7 @@ final class VoucherBook
      */
     public function make(Market $market, Owner $owner, array $input): array
     {
-        $key = self::randomCode(self::TOKEN_LENGTH);
+        $key = self::randomCode(self::KEY_LENGTH);
         $until = $input['until'] ?? null;
 
         $voucher = Voucher::query()->create([
@@ -137,6 +148,34 @@ final class VoucherBook
         return $this->move($voucher, VoucherStatus::Withdrawn, function (Voucher $v): void {
             $v->withdrawn_at = now();
         });
+    }
+
+    /**
+     * A signed-in person followed a voucher link: put it on their "Mijn
+     * bonnen" (owner, 2026-12-26). Only fills an empty place, never takes a
+     * voucher off someone else's list, and changes nothing else: no status,
+     * no opening. A link preview or mail scanner is never signed in.
+     *
+     * - receiver link: the account becomes the receiver, unless it is the
+     *   giver trying their own link (by owner, or by the address they gave).
+     * - giver link: the account becomes the giver's account, e.g. a voucher
+     *   made on a phone before signing in, opened on the laptop.
+     */
+    public function addToAccount(Voucher $voucher, User $user, string $side): void
+    {
+        if ($side === 'giver') {
+            Voucher::query()->whereKey($voucher->getKey())->whereNull('owner_user_id')->update(['owner_user_id' => $user->getKey()]);
+
+            return;
+        }
+
+        $byGiver = (int) $voucher->owner_user_id === (int) $user->getKey()
+            || VoucherFollower::query()->where('voucher_id', $voucher->getKey())->where('side', 'giver')
+                ->where('email_hash', VoucherFollower::hashEmail($user->email))->exists();
+
+        if (! $byGiver) {
+            Voucher::query()->whereKey($voucher->getKey())->whereNull('receiver_user_id')->update(['receiver_user_id' => $user->getKey()]);
+        }
     }
 
     /** Somebody asked for mail about a voucher: a count only (voucher_events), never the address. */

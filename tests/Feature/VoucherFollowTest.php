@@ -232,6 +232,51 @@ class VoucherFollowTest extends TestCase
     }
 
     #[Test]
+    public function a_signed_in_person_following_the_link_gets_it_on_their_list(): void
+    {
+        // Owner, 2026-12-26: "when someone clicks a link and is logged in,
+        // add the voucher to her/his list". Looking changes nothing else.
+        [$voucher, $key] = $this->make();
+        $lena = User::factory()->create();
+
+        $this->actingAs($lena)->get('/be-nl/vouchers/v/'.$voucher->token)->assertOk();
+        $this->assertSame($lena->id, $voucher->fresh()->receiver_user_id);
+        $this->assertSame('made', $voucher->fresh()->status->value);
+        $this->actingAs($lena)->get('/be-nl/vouchers/mine')->assertInertia(fn ($p) => $p->has('received', 1)->where('received.0.line', ''));
+
+        // A second account following the same link does not take it over.
+        $other = User::factory()->create();
+        $this->actingAs($other)->get('/be-nl/vouchers/v/'.$voucher->token);
+        $this->assertSame($lena->id, $voucher->fresh()->receiver_user_id);
+
+        // The giver's link puts it on the giver's account.
+        $sam = User::factory()->create();
+        $this->actingAs($sam)->get('/be-nl/vouchers/g/'.$key)->assertOk();
+        $this->assertSame($sam->id, $voucher->fresh()->owner_user_id);
+        $this->actingAs($sam)->get('/be-nl/vouchers/mine')->assertInertia(fn ($p) => $p->has('sent', 1));
+    }
+
+    #[Test]
+    public function the_giver_trying_their_own_link_signed_in_does_not_receive_it(): void
+    {
+        Mail::fake();
+        $sam = User::factory()->create(['email' => 'sam@example.com']);
+        [$voucher] = $this->make();
+        app(VoucherNotifier::class)->follow($voucher, 'giver', 'sam@example.com');
+
+        $this->actingAs($sam)->get('/be-nl/vouchers/v/'.$voucher->token)->assertOk();
+        $this->assertNull($voucher->fresh()->receiver_user_id);
+    }
+
+    #[Test]
+    public function the_ticket_code_does_not_give_away_the_link(): void
+    {
+        [$voucher] = $this->make();
+        $this->get('/be-nl/vouchers/v/'.$voucher->token)->assertInertia(fn ($p) => $p->where('voucher.code', fn ($code) => strlen($code) === 6
+            && ! str_starts_with($voucher->token, $code)));
+    }
+
+    #[Test]
     public function signing_in_from_mijn_bonnen_goes_through_the_site_sign_in(): void
     {
         $this->get('/be-nl/vouchers/sign-in')->assertRedirect('/be-nl/login');

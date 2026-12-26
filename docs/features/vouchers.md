@@ -29,8 +29,13 @@ GiftCoves connections, 5 launch. Production only after the owner's explicit OK.
   sha256 (`giver_key_hash`, unique) and also kept encrypted (`giver_key`, app
   key) so the giver's own list ("Mijn bonnen") can link to it; signing in moves
   that list into the account (`IdentityMerger`).
-- Tokens and keys are 32 symbols of the 32-letter `ShareCode` alphabet (160
-  bits). Since 2026-12-26 a link works in every voucher market (the language
+- Codes use the 32-letter `ShareCode` alphabet. Since 2026-12-26 (owner: "make
+  the voucher code for the link shorter") the receiver's code is 12 symbols (60
+  bits, about 10^18, with every route limited per address) and the giver's key
+  16 (80 bits); before, both were 32. Older links keep working (the route takes
+  6 to 40). The 6-symbol code in the ticket's corner is a keyed hash of the
+  token, not its first 6 symbols: with a 12-symbol token, a screenshot of the
+  ticket would otherwise give away half the link. Since 2026-12-26 a link works in every voucher market (the language
   switch); the voucher keeps its own market for its mails and time zone.
 - "Keep me posted" (was "Send me my links" until 2026-12-26, when the address
   was not stored): see "E-mail updates" below. 3 tries per 10 minutes.
@@ -271,6 +276,13 @@ the landing page (a button with the count) and the site's account menu
   signed in, every voucher the account's address follows as receiver.
   Withdrawn ones are left out. A received voucher that is still closed shows
   "Nog dicht", never the promise.
+- **Following a link while signed in** puts the voucher on the list (owner,
+  2026-12-26): the receiver's link fills `receiver_user_id`, the giver's link
+  `owner_user_id`, only when empty (never taking it off another account), and
+  nothing else changes (no status, no opening). Not when it is the giver trying
+  their own receiver link (owner, or the address they gave). A link preview or
+  mail scanner is never signed in, so this does not break "looking changes
+  nothing". `VoucherBook::addToAccount`.
 - **Signing in** is the site's sign-in (Google or the magic link):
   `/vouchers/sign-in` is behind `auth`, so a guest goes to the login page and
   comes back here (`redirect()->intended`). `IdentityMerger` moves both the

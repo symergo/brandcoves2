@@ -17,6 +17,7 @@ use App\Services\Vouchers\VoucherRefused;
 use App\Services\Vouchers\WrappedLink;
 use App\Support\CurrentMarket;
 use App\Support\Owner;
+use App\Support\ShareCode;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
@@ -237,6 +238,10 @@ class VoucherController extends Controller
     public function show(Request $request, string $market, string $token, CurrentMarket $current, PageMeta $meta): Response
     {
         $voucher = $this->book->expireIfDue($this->byToken($token, $current));
+        // Signed in: the voucher joins this account's "Mijn bonnen".
+        if ($request->user() !== null) {
+            $this->book->addToAccount($voucher, $request->user(), 'receiver');
+        }
         // What WhatsApp shows when the giver sends this link: who it is from,
         // the closed ticket, and nothing of the promise (the surprise).
         $meta->set(
@@ -320,6 +325,9 @@ class VoucherController extends Controller
     public function giver(Request $request, string $market, string $key, CurrentMarket $current, PageMeta $meta): Response
     {
         $voucher = $this->book->expireIfDue($this->byKey($key, $current));
+        if ($request->user() !== null) {
+            $this->book->addToAccount($voucher, $request->user(), 'giver');
+        }
         $meta->set(title: __('site.vouchers.giver.meta_title', ['name' => $voucher->to_name]), image: $this->card($current), robots: 'noindex, nofollow');
 
         $base = $current->url('vouchers/g/'.$key);
@@ -438,10 +446,24 @@ class VoucherController extends Controller
             'agreedDate' => $v->agreed_date?->format('Y-m-d'),
             'fulfilledAt' => $v->fulfilled_at?->toIso8601String(),
             'fulfilledBy' => $v->fulfilled_by,
-            // Short, lowercase, for the ticket's corner; phase 3 makes it a
-            // code that can be typed in from paper.
-            'code' => substr($v->token, 0, 6),
+            // Short, lowercase, for the ticket's corner. Made from the token
+            // with a keyed hash, not cut from it: since the token is 12
+            // symbols, its first 6 on a screenshot of the ticket would give
+            // away half the link (2026-12-26).
+            'code' => self::ticketCode($v->token),
         ];
+    }
+
+    /** Six symbols of the ShareCode alphabet from a keyed hash of the token. */
+    private static function ticketCode(string $token): string
+    {
+        $bytes = hash_hmac('sha256', 'ticket:'.$token, (string) config('app.key'), true);
+        $code = '';
+        for ($i = 0; $i < 6; $i++) {
+            $code .= ShareCode::ALPHABET[ord($bytes[$i]) % 32];
+        }
+
+        return $code;
     }
 
     /** Run a move; a refused one (a status that moved on) becomes a message, not an error page. */
