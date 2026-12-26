@@ -156,9 +156,11 @@ ticket from the landing page), so a visitor recognises after the click what
 they clicked. It reuses the landing page's wording (`vouchers.index.*`) rather
 than new lines. The button opens the maker, the ticket opens the landing page.
 `HomeController` sends `vouchers` only on a voucher market and null elsewhere,
-so be-fr and es never link to a 404. On a phone the ticket is drawn at 70%
-(CSS `zoom`): at full size the band was taller than the screen (824px, now
-685px). The closed ticket's name is sized on the ticket's own width (`cqw`), not
+so be-fr and es never link to a 404. Made compact the same day (owner: "more
+compact, but keep image"): the ticket sits beside the text at every width,
+drawn at 40% (45% from `sm`) with CSS `zoom`, which keeps its proportions; the
+intro is hidden on a phone. The band went from 528px to 253px on desktop and
+from 685px to 222px on a phone. The closed ticket's name is sized on the ticket's own width (`cqw`), not
 the window's: with `vw` the narrower ticket in the band broke "LEN-A".
 
 ## Markets

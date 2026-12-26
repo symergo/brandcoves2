@@ -265,23 +265,29 @@ export default function Home({ today, amazonEvent = null, mine = null, latest = 
             */}
             {vouchers !== null && (
                 <section
-                    className="vc-band mt-10 grid items-center gap-8 overflow-hidden rounded-card p-6 sm:p-8 md:grid-cols-[minmax(0,1fr)_250px] lg:gap-16"
+                    className="vc-band mt-10 grid grid-cols-[minmax(0,1fr)_112px] items-center gap-4 overflow-hidden rounded-card p-5 sm:grid-cols-[minmax(0,1fr)_150px] sm:gap-8 sm:p-6 md:px-8"
                     aria-labelledby="vouchers-heading"
                 >
-                    <div>
-                        <h2 id="vouchers-heading" className="vc-condensed text-[44px] leading-[0.9] sm:text-[56px]">
+                    <div className="min-w-0">
+                        <h2 id="vouchers-heading" className="vc-condensed text-[34px] leading-[0.9] sm:text-[44px]">
                             {t('vouchers.index.title')}
                         </h2>
-                        <p className="mt-3 max-w-xl text-[17px] leading-snug text-[#c9c3b8]">{t('vouchers.index.lead')}</p>
-                        <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
+                        {/* Compact (owner, 2026-12-26): the intro only where it fits beside the ticket. */}
+                        <p className="mt-2 hidden max-w-xl text-[16px] leading-snug text-[#c9c3b8] sm:block">{t('vouchers.index.lead')}</p>
+                        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
                             <Link href={vouchers.make} className="vc-btn vc-btn-red">
                                 {t('vouchers.index.cta')}
                             </Link>
                             <span className="text-sm text-[#9c968c]">{t('vouchers.index.free')}</span>
                         </div>
                     </div>
-                    {/* The ticket opens the landing page, which shows how it works. */}
-                    <Link href={vouchers.url} className="mx-auto block w-full max-w-[330px] px-1 pt-2 max-md:[zoom:0.7]" aria-label={t('vouchers.index.title')}>
+                    {/*
+                      The ticket opens the landing page, which shows how it
+                      works. Drawn at 40% (45% from sm): CSS zoom lays it out
+                      at full size, so the name and the perforation keep their
+                      proportions, then shrinks it into its narrow column.
+                    */}
+                    <Link href={vouchers.url} className="block w-full [zoom:0.4] sm:[zoom:0.45]" aria-label={t('vouchers.index.title')}>
                         <VoucherTicket voucher={EXAMPLE_VOUCHER} closed />
                     </Link>
                 </section>
