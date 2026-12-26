@@ -2434,6 +2434,8 @@ return [
         // many days after it finished: names and the promise are personal
         // data, and 90 days is long enough to look back at it (owner's brief).
         'prune_after_days' => 90,
+        // An opened wrapped link is kept a year (VoucherBook::prune).
+        'link_prune_after_days' => 365,
     ],
 
     /*

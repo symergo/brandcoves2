@@ -38,6 +38,15 @@ export default function Index({ mine, makeUrl }: Props) {
                 ))}
             </ol>
 
+            {/* Wrap Anything (owner, 2026-12-26): the maker opened on "wrap a link". */}
+            <section className="mt-12 border-t border-white/15 pt-8">
+                <h2 className="vc-condensed text-[40px] leading-[0.92]">{t('vouchers.index.wrap_title')}</h2>
+                <p className="mt-3 text-[16px] leading-snug text-[#c9c3b8]">{t('vouchers.index.wrap_lead')}</p>
+                <Link href={`${makeUrl}?wrap=1`} className="vc-btn vc-btn-chalk mt-5 w-full">
+                    {t('vouchers.index.wrap_cta')}
+                </Link>
+            </section>
+
             {mine.length > 0 && (
                 <section className="mt-12">
                     <h2 className="vc-condensed text-[34px] leading-none">{t('vouchers.index.mine_title')}</h2>

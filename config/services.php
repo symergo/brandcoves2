@@ -27,6 +27,12 @@ return [
         'redirect' => env('GOOGLE_REDIRECT_URI'),
     ],
 
+    // Google Web Risk, for links wrapped in a voucher (App\Services\Vouchers\LinkSafety).
+    // Empty = off: links are then not looked up.
+    'web_risk' => [
+        'key' => env('WEB_RISK_API_KEY', ''),
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],

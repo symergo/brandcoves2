@@ -3004,6 +3004,9 @@ return [
             'how_3' => 'L’autre détache le talon et le réclame quand il veut. C’est fait ? Vous le cochez ensemble.',
             'free' => 'Gratuit. Sans compte, sans appli.',
             'mine_title' => 'Tes bons',
+            'wrap_title' => 'Ou emballe un lien.',
+            'wrap_lead' => 'Des places de concert, une chanson, un week-end réservé. Colle le lien : il faudra d’abord déchirer le papier. Fini le cadeau en PDF ennuyeux.',
+            'wrap_cta' => 'Emballer un lien',
         ],
         'ticket' => [
             'for' => 'Pour :name',
@@ -3013,6 +3016,7 @@ return [
             'disclaimer' => 'Une promesse entre amis. Pas un moyen de paiement.',
             'tear_here' => 'Détacher ici',
             'happened' => 'C’est fait',
+            'wrapped' => 'Emballé',
         ],
         'status' => [
             'made' => 'Pas encore ouvert',
@@ -3043,6 +3047,15 @@ return [
             'until_past' => 'Ce jour est déjà passé.',
             'until_far' => 'Un bon dure deux ans au maximum.',
             'too_many' => 'Ça fait beaucoup de promesses pour un jour. Réessaie demain.',
+            'kind_label' => 'Qu’offres-tu ?',
+            'kind_promise' => 'Une promesse',
+            'kind_link' => 'Emballer un lien',
+            'link_lead' => 'Des billets, une chanson, une réservation : colle le lien. Il n’apparaît qu’une fois le ticket déchiré.',
+            'link_label' => 'Colle le lien',
+            'link_what_label' => 'Qu’y a-t-il dedans ?',
+            'link_what_placeholder' => 'Deux places pour samedi (facultatif)',
+            'link_invalid' => 'Ce lien ne peut pas être emballé. Colle une adresse complète qui commence par https://.',
+            'link_unsafe' => 'Google signale ce lien comme dangereux. Nous ne l’emballons pas.',
         ],
         'receiver' => [
             'meta_title' => ':name a un bon pour toi',
@@ -3069,6 +3082,10 @@ return [
             'report' => 'Un souci avec ce bon ? Signale-le',
             'report_confirm' => 'Signaler ce bon ? Quelqu’un de GiftCoves va le regarder.',
             'reported' => 'Merci. Quelqu’un va regarder.',
+            'link_goes_to' => 'Ce lien mène à',
+            'link_open' => 'Ouvrir le lien',
+            'link_trust' => 'Emballé par :name. Un doute ? Demande-lui d’abord.',
+            'link_blocked' => 'Ce lien est signalé comme dangereux, nous ne l’affichons donc pas. Demandes-en un nouveau à :name.',
         ],
         'giver' => [
             'meta_title' => 'Ton bon pour :name',
@@ -3098,6 +3115,8 @@ return [
             'withdrawn' => 'Repris.',
             'another' => 'En faire un autre',
             'all' => 'Tous tes bons',
+            'unwrapped' => ':name a déchiré le papier.',
+            'wrapped_link' => 'Emballé :',
         ],
         'refused' => [
             'made' => 'Il faut d’abord le déchirer.',

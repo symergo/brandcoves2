@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Enums\VoucherStatus;
 use App\Mail\VoucherLinksMail;
 use App\Models\Voucher;
 use App\Services\Seo\PageMeta;
+use App\Services\Vouchers\LinkSafety;
 use App\Services\Vouchers\VoucherBook;
 use App\Services\Vouchers\VoucherClock;
 use App\Services\Vouchers\VoucherRefused;
+use App\Services\Vouchers\WrappedLink;
 use App\Support\CurrentMarket;
 use App\Support\Owner;
 use Carbon\CarbonImmutable;
@@ -34,7 +37,7 @@ use Inertia\Response;
  */
 class VoucherController extends Controller
 {
-    public function __construct(private readonly VoucherBook $book) {}
+    public function __construct(private readonly VoucherBook $book, private readonly LinkSafety $safety) {}
 
     /** The landing page: what this is, a button to make one, and your own. */
     public function index(Request $request, CurrentMarket $current, PageMeta $meta): Response
@@ -53,7 +56,8 @@ class VoucherController extends Controller
             ->get()
             ->map(fn (Voucher $v) => [
                 'to' => $v->to_name,
-                'promise' => $v->promise,
+                // A wrapped link without a line says where it goes; the giver wrapped it.
+                'promise' => $v->isLink() && $v->promise === '' ? WrappedLink::host((string) $v->link) : $v->promise,
                 'status' => $v->status->value,
                 'url' => $current->url('vouchers/g/'.$v->giver_key),
             ]);
@@ -78,6 +82,8 @@ class VoucherController extends Controller
             'prefill' => [
                 'to' => mb_substr(trim((string) $request->query('to', '')), 0, 40),
                 'from' => mb_substr(trim((string) $request->query('from', '')), 0, 40),
+                // ?wrap=1 opens the maker on "wrap a link".
+                'kind' => $request->query('wrap') === '1' ? 'link' : 'promise',
             ],
         ]);
     }
@@ -93,17 +99,34 @@ class VoucherController extends Controller
         // its own checks.
         $noLinks = 'not_regex:~https?://|www\.|\b[a-z0-9-]+\.(?:com|net|org|be|nl|fr|es|io|ly|co)\b~i';
 
+        $wrap = $request->input('kind') === 'link';
+
         $validated = $request->validate([
             'to_name' => ['required', 'string', 'max:40', $noLinks],
             'from_name' => ['required', 'string', 'max:40', $noLinks],
-            'promise' => ['required', 'string', 'max:200', $noLinks],
+            // With a wrapped link the line is optional: "Twee tickets voor
+            // Bazart" is nice, the link alone is the gift.
+            'promise' => [$wrap ? 'nullable' : 'required', 'string', 'max:200', $noLinks],
             'note' => ['nullable', 'string', 'max:300', $noLinks],
-            'until' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:'.$today, 'before_or_equal:'.$lastDay],
+            // A wrapped link has no end date: the link has its own.
+            'until' => $wrap ? ['prohibited'] : ['nullable', 'date_format:Y-m-d', 'after_or_equal:'.$today, 'before_or_equal:'.$lastDay],
+            'link' => $wrap ? ['required', 'string', 'max:'.WrappedLink::MAX_LENGTH] : ['prohibited'],
         ], [
             'not_regex' => __('site.vouchers.make.no_links'),
             'until.after_or_equal' => __('site.vouchers.make.until_past'),
             'until.before_or_equal' => __('site.vouchers.make.until_far'),
         ]);
+
+        $link = null;
+        if ($wrap) {
+            $link = WrappedLink::clean($validated['link']);
+            if ($link === null) {
+                return back()->withErrors(['link' => __('site.vouchers.make.link_invalid')])->withInput();
+            }
+            if ($this->safety->isUnsafe($link)) {
+                return back()->withErrors(['link' => __('site.vouchers.make.link_unsafe')])->withInput();
+            }
+        }
 
         $owner = Owner::fromRequest($request);
 
@@ -119,9 +142,10 @@ class VoucherController extends Controller
         [, $key] = $this->book->make($market, $owner, [
             'to_name' => trim($validated['to_name']),
             'from_name' => trim($validated['from_name']),
-            'promise' => trim($validated['promise']),
+            'promise' => trim((string) ($validated['promise'] ?? '')),
             'note' => isset($validated['note']) ? trim($validated['note']) : null,
             'until' => $validated['until'] ?? null,
+            ...($link === null ? [] : ['link' => $link]),
         ]);
 
         return redirect($current->url('vouchers/g/'.$key))->with('success', __('site.vouchers.giver.made'));
@@ -136,7 +160,7 @@ class VoucherController extends Controller
         $base = $current->url('vouchers/v/'.$token);
 
         return Inertia::render('Vouchers/Show', [
-            'voucher' => $this->present($voucher),
+            'voucher' => $this->present($voucher, receiver: true),
             'side' => 'receiver',
             'urls' => [
                 'open' => $base.'/open',
@@ -243,13 +267,20 @@ class VoucherController extends Controller
     }
 
     /** @return array<string, mixed> */
-    private function present(Voucher $v): array
+    private function present(Voucher $v, bool $receiver = false): array
     {
+        // The receiver's page before the tear carries only what the closed
+        // ticket shows: the promise and the note stay out of the page source
+        // too, so nobody spoils the surprise with "view source".
+        $sealed = $receiver && $v->opened_at === null;
+
         return [
+            'kind' => $v->kind,
+            ...$this->presentLink($v, $receiver),
             'to' => $v->to_name,
             'from' => $v->from_name,
-            'promise' => $v->promise,
-            'note' => $v->note,
+            'promise' => $sealed ? '' : $v->promise,
+            'note' => $sealed ? null : $v->note,
             'theme' => $v->theme,
             'status' => $v->status->value,
             'until' => $v->expires_at === null ? null : VoucherClock::lastDay(CarbonImmutable::instance($v->expires_at), $v->market),
@@ -264,6 +295,38 @@ class VoucherController extends Controller
     }
 
     /** Run a move; a refused one (a status that moved on) becomes a message, not an error page. */
+    /**
+     * The wrapped link, for the page. The receiver gets it only once the
+     * ticket is torn open (and never on a withdrawn one), so reading the
+     * page source before the tear spoils nothing. Before it is shown it is
+     * looked up again: a link that turned bad since it was wrapped is held
+     * back and the voucher marked for a person to look at.
+     *
+     * @return array{link: ?string, host: ?string, linkBlocked: bool}
+     */
+    private function presentLink(Voucher $v, bool $receiver): array
+    {
+        if (! $v->isLink() || $v->link === null) {
+            return ['link' => null, 'host' => null, 'linkBlocked' => false];
+        }
+
+        $visible = ! $receiver || ($v->opened_at !== null && $v->status !== VoucherStatus::Withdrawn);
+
+        if (! $visible) {
+            return ['link' => null, 'host' => null, 'linkBlocked' => false];
+        }
+
+        if ($receiver && $this->safety->isUnsafe($v->link)) {
+            if ($v->reported_at === null) {
+                $this->book->report($v);
+            }
+
+            return ['link' => null, 'host' => null, 'linkBlocked' => true];
+        }
+
+        return ['link' => $v->link, 'host' => WrappedLink::host($v->link), 'linkBlocked' => false];
+    }
+
     private function act(Closure $move, ?string $success = null): RedirectResponse
     {
         try {

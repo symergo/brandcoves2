@@ -3,6 +3,14 @@ import type { SharedProps } from '../types'
 import { useTranslations } from '../useTranslations'
 
 export interface VoucherView {
+    /** 'link': Wrap Anything, a link to tear open instead of a promise. */
+    kind?: 'promise' | 'link'
+    /** The wrapped link; for the receiver only once the ticket is torn open. */
+    link?: string | null
+    /** Where the link goes, as shown: lowercase ASCII, no "www.". */
+    host?: string | null
+    /** The link turned out to be listed as harmful, so it is held back. */
+    linkBlocked?: boolean
     to: string
     from: string
     promise: string
@@ -91,7 +99,9 @@ export default function VoucherTicket({
     const { t } = useTranslations()
     const day = useDay()
     const punched = voucher.status === 'fulfilled'
-    const until = voucher.until === null ? t('vouchers.ticket.no_end') : t('vouchers.ticket.until', { date: day(voucher.until) })
+    // A wrapped link has no end date; its closed ticket says it is wrapped.
+    const until =
+        voucher.kind === 'link' ? t('vouchers.ticket.wrapped') : voucher.until === null ? t('vouchers.ticket.no_end') : t('vouchers.ticket.until', { date: day(voucher.until) })
     const paper = `vc-paper-${voucher.theme}`
 
     if (closed) {
@@ -131,9 +141,14 @@ export default function VoucherTicket({
         )
     }
 
+    const isLink = voucher.kind === 'link'
+    // A wrapped link without a line of its own shows where it goes.
+    const big = voucher.promise !== '' ? voucher.promise : (voucher.host ?? t('vouchers.ticket.wrapped'))
     const footer = punched
         ? [t('vouchers.ticket.happened'), day(voucher.fulfilledAt)]
-        : [voucher.agreedDate !== null ? day(voucher.agreedDate) : until, '']
+        : isLink
+          ? [t('vouchers.ticket.wrapped'), voucher.host ?? '']
+          : [voucher.agreedDate !== null ? day(voucher.agreedDate) : until, '']
 
     return (
         <div className={`vc-ticket is-open ${paper}`}>
@@ -148,13 +163,13 @@ export default function VoucherTicket({
                     </div>
                     {/* Room for the conductor's punch, so it never goes through the words. */}
                     {punched && <div className="h-14 shrink-0" aria-hidden="true" />}
-                    <p className="vc-condensed mt-auto leading-[0.88] [overflow-wrap:anywhere]" style={{ fontSize: promiseSize(voucher.promise) }}>
-                        {voucher.promise}
+                    <p className="vc-condensed mt-auto leading-[0.88] [overflow-wrap:anywhere]" style={{ fontSize: promiseSize(big) }}>
+                        {big}
                     </p>
                     {voucher.note && <p className="mt-4 max-w-[270px] text-[17px] leading-snug font-medium">{voucher.note}</p>}
                     <div className="mt-4 flex justify-between gap-3 border-t-[1.5px] border-[color:var(--vc-ink)] pt-3 text-[15px] font-semibold">
                         <span>{footer[0]}</span>
-                        <span>{footer[1]}</span>
+                        <span className="min-w-0 truncate">{footer[1]}</span>
                     </div>
                 </div>
                 {punched && (

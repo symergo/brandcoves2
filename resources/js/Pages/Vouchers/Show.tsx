@@ -107,6 +107,7 @@ export default function Show({ voucher, side, receiverUrl, urls, today }: Props)
     const day = useDay()
     const [tearing, setTearing] = useState(false)
     const giver = side === 'giver'
+    const isLink = voucher.kind === 'link'
     const s = voucher.status
     const closed = !giver && s === 'made'
     const title = giver ? t('vouchers.giver.meta_title', { name: voucher.to }) : t('vouchers.receiver.meta_title', { name: voucher.from })
@@ -129,7 +130,14 @@ export default function Show({ voucher, side, receiverUrl, urls, today }: Props)
                 {giver ? <GiverPanel voucher={voucher} receiverUrl={receiverUrl ?? ''} urls={urls} today={today} /> : null}
 
                 {!giver && s === 'made' && <TearButton onDone={tear} />}
-                {!giver && s === 'opened' && <Redeem voucher={voucher} urls={urls} today={today} />}
+                {/* A wrapped link: torn open is the whole gift, so no asking and no day. */}
+                {!giver && isLink && s === 'opened' && (
+                    <>
+                        <WrappedLink voucher={voucher} />
+                        <ReturnFavour voucher={voucher} urls={urls} />
+                    </>
+                )}
+                {!giver && !isLink && s === 'opened' && <Redeem voucher={voucher} urls={urls} today={today} />}
                 {!giver && s === 'redemption_requested' && (
                     <>
                         <Say>{voucher.proposedDate ? t('vouchers.receiver.waiting_date', { name: voucher.from, date: day(voucher.proposedDate) }) : t('vouchers.receiver.waiting', { name: voucher.from })}</Say>
@@ -137,18 +145,13 @@ export default function Show({ voucher, side, receiverUrl, urls, today }: Props)
                     </>
                 )}
                 {!giver && s === 'date_agreed' && <Say>{t('vouchers.receiver.agreed', { date: day(voucher.agreedDate) })}</Say>}
-                {!giver && ['opened', 'redemption_requested', 'date_agreed'].includes(s) && (
+                {!giver && !isLink && ['opened', 'redemption_requested', 'date_agreed'].includes(s) && (
                     <Happened label={t('vouchers.receiver.done_button')} url={urls.done} />
                 )}
                 {!giver && s === 'fulfilled' && (
                     <>
                         <Say>{t('vouchers.receiver.fulfilled', { date: day(voucher.fulfilledAt) })}</Say>
-                        <div>
-                            <h2 className="text-sm font-semibold text-[color:var(--vc-dim)]">{t('vouchers.receiver.return_title')}</h2>
-                            <Link href={`${urls.make}?to=${encodeURIComponent(voucher.from)}&from=${encodeURIComponent(voucher.to)}`} className="vc-btn vc-btn-chalk mt-2 w-full">
-                                {t('vouchers.receiver.return_button', { name: voucher.from })}
-                            </Link>
-                        </div>
+                        <ReturnFavour voucher={voucher} urls={urls} />
                     </>
                 )}
                 {!giver && s === 'expired' && <Say>{t('vouchers.receiver.expired', { date: day(voucher.until) })}</Say>}
@@ -165,6 +168,49 @@ export default function Show({ voucher, side, receiverUrl, urls, today }: Props)
                 )}
             </div>
         </>
+    )
+}
+
+/** "Doe iets terug": the maker, with the two names swapped. */
+function ReturnFavour({ voucher, urls }: { voucher: VoucherView; urls: Record<string, string> }) {
+    const { t } = useTranslations()
+    return (
+        <div>
+            <h2 className="text-sm font-semibold text-[color:var(--vc-dim)]">{t('vouchers.receiver.return_title')}</h2>
+            <Link href={`${urls.make}?to=${encodeURIComponent(voucher.from)}&from=${encodeURIComponent(voucher.to)}`} className="vc-btn vc-btn-chalk mt-2 w-full">
+                {t('vouchers.receiver.return_button', { name: voucher.from })}
+            </Link>
+        </div>
+    )
+}
+
+/**
+ * The wrapped link, unwrapped. Where it goes comes first and in full (the
+ * host, then the whole address), so the receiver reads the destination before
+ * the button, not after the click. Opens in a new tab, with no referrer: the
+ * site it goes to does not learn the voucher's address.
+ */
+function WrappedLink({ voucher }: { voucher: VoucherView }) {
+    const { t } = useTranslations()
+
+    if (voucher.linkBlocked) {
+        return <Say>{t('vouchers.receiver.link_blocked', { name: voucher.from })}</Say>
+    }
+
+    if (!voucher.link) {
+        return null
+    }
+
+    return (
+        <section className="space-y-3">
+            <p className="text-sm font-semibold text-[color:var(--vc-dim)]">{t('vouchers.receiver.link_goes_to')}</p>
+            <p className="vc-condensed text-[34px] leading-none normal-case [overflow-wrap:anywhere]">{voucher.host}</p>
+            <a href={voucher.link} target="_blank" rel="noopener noreferrer nofollow" className="vc-btn vc-btn-red w-full">
+                {t('vouchers.receiver.link_open')}
+            </a>
+            <p className="text-sm break-all text-[color:var(--vc-dim)]">{voucher.link}</p>
+            <p className="text-sm text-[color:var(--vc-dim)]">{t('vouchers.receiver.link_trust', { name: voucher.from })}</p>
+        </section>
     )
 }
 
@@ -222,9 +268,10 @@ function GiverPanel({ voucher, receiverUrl, urls, today }: { voucher: VoucherVie
     const s = voucher.status
     const share = t('vouchers.giver.share_text', { url: receiverUrl })
 
+    const isLink = voucher.kind === 'link'
     const line: Record<VoucherView['status'], string> = {
         made: t('vouchers.giver.not_opened', { name: voucher.to }),
-        opened: t('vouchers.giver.opened', { name: voucher.to }),
+        opened: t(isLink ? 'vouchers.giver.unwrapped' : 'vouchers.giver.opened', { name: voucher.to }),
         redemption_requested: voucher.proposedDate
             ? t('vouchers.giver.asked_date', { name: voucher.to, date: day(voucher.proposedDate) })
             : t('vouchers.giver.asked', { name: voucher.to }),
@@ -276,8 +323,18 @@ function GiverPanel({ voucher, receiverUrl, urls, today }: { voucher: VoucherVie
                 </section>
             )}
 
-            {['opened', 'redemption_requested', 'date_agreed'].includes(s) && (
+            {!isLink && ['opened', 'redemption_requested', 'date_agreed'].includes(s) && (
                 <Happened label={t('vouchers.giver.done_button')} url={urls.done} />
+            )}
+
+            {/* The giver sees what they wrapped, to check it before sending. */}
+            {isLink && voucher.link && (
+                <p className="text-sm break-all text-[color:var(--vc-dim)]">
+                    {t('vouchers.giver.wrapped_link')}{' '}
+                    <a href={voucher.link} target="_blank" rel="noopener noreferrer nofollow" className="underline underline-offset-4">
+                        {voucher.link}
+                    </a>
+                </p>
             )}
 
             {s === 'made' && (

@@ -167,6 +167,8 @@ x-app: &app
     AWIN_VDB_PUBLISHER_ID: ${AWIN_VDB_PUBLISHER_ID}
     BOL_CLIENT_ID: ${BOL_CLIENT_ID}
     BOL_CLIENT_SECRET: ${BOL_CLIENT_SECRET}
+    # Google Web Risk for links wrapped in a voucher (LinkSafety). Empty = off.
+    WEB_RISK_API_KEY: ${WEB_RISK_API_KEY:-}
     # eBay. `EBAY_ENABLED` has a default and the marketplace map has defaults,
     # so only the credentials and the campaign ids have to travel — and the
     # campaign ids are the ones worth passing even though nothing breaks

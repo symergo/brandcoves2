@@ -3272,6 +3272,9 @@ return [
             'how_3' => 'They tear off the stub and ask for it when they want it. When it happened, you both tick it off.',
             'free' => 'Free. No account, no app.',
             'mine_title' => 'Your vouchers',
+            'wrap_title' => 'Or wrap a link.',
+            'wrap_lead' => 'Concert tickets, a song, a booked weekend. Paste the link, and they have to tear the paper off first. Never again a gift as a boring PDF.',
+            'wrap_cta' => 'Wrap a link',
         ],
         'ticket' => [
             'for' => 'For :name',
@@ -3281,6 +3284,7 @@ return [
             'disclaimer' => 'A promise between friends. Not a means of payment.',
             'tear_here' => 'Tear here',
             'happened' => 'It happened',
+            'wrapped' => 'Wrapped',
         ],
         'status' => [
             'made' => 'Not opened yet',
@@ -3311,6 +3315,15 @@ return [
             'until_past' => 'That day has already gone.',
             'until_far' => 'Two years is the longest a voucher can run.',
             'too_many' => 'That is a lot of promises for one day. Try again tomorrow.',
+            'kind_label' => 'What are you giving?',
+            'kind_promise' => 'A promise',
+            'kind_link' => 'Wrap a link',
+            'link_lead' => 'Tickets, a song, a booking: paste the link. They only see it once they tear the ticket open.',
+            'link_label' => 'Paste the link',
+            'link_what_label' => 'What\'s inside?',
+            'link_what_placeholder' => 'Two tickets for Saturday (optional)',
+            'link_invalid' => 'We can\'t wrap that link. Paste a full address that starts with https://.',
+            'link_unsafe' => 'Google lists this link as unsafe. We won\'t wrap it.',
         ],
         'receiver' => [
             'meta_title' => ':name has a voucher for you',
@@ -3337,6 +3350,10 @@ return [
             'report' => 'Something wrong with this voucher? Report it',
             'report_confirm' => 'Report this voucher? Someone from GiftCoves will look at it.',
             'reported' => 'Thanks. Someone will look at it.',
+            'link_goes_to' => 'This link goes to',
+            'link_open' => 'Open the link',
+            'link_trust' => 'Wrapped by :name. Not sure? Ask them first.',
+            'link_blocked' => 'This link is known to be unsafe, so we are not showing it. Ask :name for a new one.',
         ],
         'giver' => [
             'meta_title' => 'Your voucher for :name',
@@ -3366,6 +3383,8 @@ return [
             'withdrawn' => 'Taken back.',
             'another' => 'One more',
             'all' => 'All your vouchers',
+            'unwrapped' => ':name tore the paper off.',
+            'wrapped_link' => 'Wrapped:',
         ],
         'refused' => [
             'made' => 'Open it first.',

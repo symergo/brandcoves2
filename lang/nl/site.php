@@ -3020,6 +3020,9 @@ return [
             'how_3' => 'Zij scheuren het strookje af en vragen erom wanneer ze willen. Gebeurd? Dan vinken jullie het samen af.',
             'free' => 'Gratis. Geen account, geen app.',
             'mine_title' => 'Jouw bonnen',
+            'wrap_title' => 'Of pak een link in.',
+            'wrap_lead' => 'Concerttickets, een liedje, een geboekt weekend. Plak de link, en zij moeten eerst het papier eraf scheuren. Nooit meer een cadeau als saaie pdf.',
+            'wrap_cta' => 'Pak een link in',
         ],
         'ticket' => [
             'for' => 'Voor :name',
@@ -3029,6 +3032,7 @@ return [
             'disclaimer' => 'Een belofte tussen vrienden. Geen betaalmiddel.',
             'tear_here' => 'Scheur hier af',
             'happened' => 'Gebeurd',
+            'wrapped' => 'Ingepakt',
         ],
         'status' => [
             'made' => 'Nog niet geopend',
@@ -3059,6 +3063,15 @@ return [
             'until_past' => 'Die dag is al voorbij.',
             'until_far' => 'Een bon loopt hoogstens twee jaar.',
             'too_many' => 'Dat zijn veel beloftes voor één dag. Probeer het morgen opnieuw.',
+            'kind_label' => 'Wat geef je?',
+            'kind_promise' => 'Een belofte',
+            'kind_link' => 'Een link inpakken',
+            'link_lead' => 'Tickets, een liedje, een boeking: plak de link. Ze zien hem pas als ze het ticket openscheuren.',
+            'link_label' => 'Plak de link',
+            'link_what_label' => 'Wat zit erin?',
+            'link_what_placeholder' => 'Twee tickets voor zaterdag (mag leeg)',
+            'link_invalid' => 'Die link kunnen we niet inpakken. Plak een volledig adres dat begint met https://.',
+            'link_unsafe' => 'Google kent deze link als onveilig. Die pakken we niet in.',
         ],
         'receiver' => [
             'meta_title' => ':name heeft een bon voor je',
@@ -3085,6 +3098,10 @@ return [
             'report' => 'Klopt er iets niet met deze bon? Meld het',
             'report_confirm' => 'Deze bon melden? Iemand van GiftCoves bekijkt hem.',
             'reported' => 'Bedankt. Iemand bekijkt het.',
+            'link_goes_to' => 'Deze link gaat naar',
+            'link_open' => 'Open de link',
+            'link_trust' => 'Ingepakt door :name. Twijfel je? Vraag het eerst even na.',
+            'link_blocked' => 'Deze link staat bekend als onveilig, dus we tonen hem niet. Vraag :name om een nieuwe.',
         ],
         'giver' => [
             'meta_title' => 'Jouw bon voor :name',
@@ -3114,6 +3131,8 @@ return [
             'withdrawn' => 'Teruggenomen.',
             'another' => 'Nog een bon',
             'all' => 'Al je bonnen',
+            'unwrapped' => ':name heeft het papier eraf gescheurd.',
+            'wrapped_link' => 'Ingepakt:',
         ],
         'refused' => [
             'made' => 'Eerst openscheuren.',

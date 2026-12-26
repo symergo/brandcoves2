@@ -49,10 +49,11 @@ final class VoucherBook
             'giver_key_hash' => hash('sha256', $key),
             'giver_key' => $key,
             ...$owner->attributes(),
-            'kind' => 'promise',
+            'kind' => isset($input['link']) ? 'link' : 'promise',
+            'link' => $input['link'] ?? null,
             'to_name' => $input['to_name'],
             'from_name' => $input['from_name'],
-            'promise' => $input['promise'],
+            'promise' => $input['promise'] ?? '',
             'note' => ($input['note'] ?? null) ?: null,
             'theme' => $input['theme'] ?? 'yellow',
             'options' => [],
@@ -60,7 +61,7 @@ final class VoucherBook
             'expires_at' => $until === null ? null : VoucherClock::endOf($until, $market),
         ]);
 
-        $this->record($market, 'made');
+        $this->record($market, isset($input['link']) ? 'made_link' : 'made');
 
         return [$voucher, $key];
     }
@@ -86,6 +87,8 @@ final class VoucherBook
      */
     public function redeem(Voucher $voucher, ?string $proposedDate): Voucher
     {
+        $this->promiseOnly($voucher, VoucherStatus::RedemptionRequested);
+
         return $this->move($voucher, VoucherStatus::RedemptionRequested, function (Voucher $v) use ($proposedDate): void {
             $v->redemption_requested_at = now();
             $v->proposed_date = $proposedDate;
@@ -95,6 +98,8 @@ final class VoucherBook
     /** The giver agrees on a day: the receiver's, or one of their own. */
     public function agree(Voucher $voucher, string $date): Voucher
     {
+        $this->promiseOnly($voucher, VoucherStatus::DateAgreed);
+
         return $this->move($voucher, VoucherStatus::DateAgreed, function (Voucher $v) use ($date): void {
             $v->agreed_date = $date;
         });
@@ -103,6 +108,8 @@ final class VoucherBook
     /** "It happened", said by either side. */
     public function fulfil(Voucher $voucher, string $by): Voucher
     {
+        $this->promiseOnly($voucher, VoucherStatus::Fulfilled);
+
         return $this->move($voucher, VoucherStatus::Fulfilled, function (Voucher $v) use ($by): void {
             $v->fulfilled_at = now();
             $v->fulfilled_by = $by;
@@ -174,7 +181,12 @@ final class VoucherBook
             ->where(fn ($q) => $q
                 ->where(fn ($q) => $q->where('status', VoucherStatus::Fulfilled->value)->where('fulfilled_at', '<', $before))
                 ->orWhere(fn ($q) => $q->where('status', VoucherStatus::Withdrawn->value)->where('withdrawn_at', '<', $before))
-                ->orWhere(fn ($q) => $q->where('status', VoucherStatus::Expired->value)->where('expired_at', '<', $before)))
+                ->orWhere(fn ($q) => $q->where('status', VoucherStatus::Expired->value)->where('expired_at', '<', $before))
+                // A wrapped link is the gift itself and stays opened for good:
+                // concert tickets bought in December may be for a night in
+                // June. It goes a year after it was opened.
+                ->orWhere(fn ($q) => $q->where('kind', 'link')->where('status', VoucherStatus::Opened->value)
+                    ->where('opened_at', '<', ($now ?? CarbonImmutable::now())->subDays((int) config('giftcoves.vouchers.link_prune_after_days')))))
             ->delete();
     }
 
@@ -230,6 +242,17 @@ final class VoucherBook
     }
 
     /** A count for the measuring page: market, event, time. No names, no texts. */
+    /**
+     * A wrapped link has no asking, no day and no "it happened": tearing it
+     * open is the whole gift. Refused like any move the status table forbids.
+     */
+    private function promiseOnly(Voucher $voucher, VoucherStatus $to): void
+    {
+        if ($voucher->isLink()) {
+            throw new VoucherRefused($voucher->status, $to);
+        }
+    }
+
     private function record(Market $market, string $event): void
     {
         DB::table('voucher_events')->insert([

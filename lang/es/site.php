@@ -3004,6 +3004,9 @@ return [
             'how_3' => 'Arranca el resguardo y lo pide cuando quiera. ¿Ya pasó? Lo marcáis juntos.',
             'free' => 'Gratis. Sin cuenta, sin app.',
             'mine_title' => 'Tus vales',
+            'wrap_title' => 'O envuelve un enlace.',
+            'wrap_lead' => 'Entradas para un concierto, una canción, un fin de semana reservado. Pega el enlace y tendrán que romper el papel primero. Nunca más un regalo en un PDF aburrido.',
+            'wrap_cta' => 'Envolver un enlace',
         ],
         'ticket' => [
             'for' => 'Para :name',
@@ -3013,6 +3016,7 @@ return [
             'disclaimer' => 'Una promesa entre amigos. No es un medio de pago.',
             'tear_here' => 'Arrancar aquí',
             'happened' => 'Hecho',
+            'wrapped' => 'Envuelto',
         ],
         'status' => [
             'made' => 'Sin abrir',
@@ -3043,6 +3047,15 @@ return [
             'until_past' => 'Ese día ya pasó.',
             'until_far' => 'Un vale dura como mucho dos años.',
             'too_many' => 'Son muchas promesas para un día. Vuelve a probar mañana.',
+            'kind_label' => '¿Qué regalas?',
+            'kind_promise' => 'Una promesa',
+            'kind_link' => 'Envolver un enlace',
+            'link_lead' => 'Entradas, una canción, una reserva: pega el enlace. Solo lo verán al romper el ticket.',
+            'link_label' => 'Pega el enlace',
+            'link_what_label' => '¿Qué hay dentro?',
+            'link_what_placeholder' => 'Dos entradas para el sábado (opcional)',
+            'link_invalid' => 'No podemos envolver ese enlace. Pega una dirección completa que empiece por https://.',
+            'link_unsafe' => 'Google marca este enlace como peligroso. No lo envolvemos.',
         ],
         'receiver' => [
             'meta_title' => ':name tiene un vale para ti',
@@ -3069,6 +3082,10 @@ return [
             'report' => '¿Algo raro con este vale? Avísanos',
             'report_confirm' => '¿Avisar de este vale? Alguien de GiftCoves lo revisará.',
             'reported' => 'Gracias. Alguien lo revisará.',
+            'link_goes_to' => 'Este enlace lleva a',
+            'link_open' => 'Abrir el enlace',
+            'link_trust' => 'Envuelto por :name. ¿Dudas? Pregúntale primero.',
+            'link_blocked' => 'Este enlace es conocido como peligroso, así que no lo mostramos. Pide uno nuevo a :name.',
         ],
         'giver' => [
             'meta_title' => 'Tu vale para :name',
@@ -3098,6 +3115,8 @@ return [
             'withdrawn' => 'Retirado.',
             'another' => 'Hacer otro',
             'all' => 'Todos tus vales',
+            'unwrapped' => ':name ha roto el papel.',
+            'wrapped_link' => 'Envuelto:',
         ],
         'refused' => [
             'made' => 'Primero hay que rasgarlo.',

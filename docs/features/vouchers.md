@@ -78,8 +78,11 @@ ago: names and promises are personal data.
 ## Safety
 
 - No web addresses in any text (validation), because a voucher with a link is
-  what a "claim your prize" phishing message looks like. Wrapped links come in
-  phase 2 with their own checks.
+  what a "claim your prize" phishing message looks like. A wrapped link is its
+  own kind of voucher with its own checks (below).
+- The receiver's page before the tear carries only what the closed ticket
+  shows: promise, note and wrapped link are left out of the page data, so
+  "view source" spoils nothing (found in the Chrome check, 2026-12-26).
 - Report link on the receiver's page sets `reported_at` once; nothing else
   changes. Review in the admin is phase 2.
 - Throttles: making 10/min per address plus 10 per browser per day
@@ -88,6 +91,41 @@ ago: names and promises are personal data.
   between friends. Not a means of payment."
 - The receiver gets no mail. After asking, they get a ready WhatsApp message
   to the giver instead (consent rules in the brief: no mail unless opted in).
+
+## Wrap Anything (2026-12-26)
+
+Owner: "Paste a link, such as concert tickets, a song or a booking. It's
+wrapped, and the receiver has to tear the paper off." Built ahead of the rest of
+phase 2 on the owner's word ("Wrap anything"). `kind = 'link'`, the link in
+`vouchers.link` (encrypted cast, hidden on the model). The maker has a switch
+(Een belofte / Een link inpakken; `?wrap=1` opens on the link); the landing page
+has its own block. The line ("Wat zit erin?") is optional; without one the
+ticket shows the link's host. No end date: the link has its own.
+
+- **What may be wrapped** (`WrappedLink::clean`): https only; no user or
+  password before the host (`https://bol.com@evil.example` goes to
+  evil.example); a real host name, not an IP, localhost or `.local`; at most
+  2,000 characters, no spaces.
+- **What the receiver sees**: the host first, big, in ASCII (`WrappedLink::host`),
+  so a look-alike in another alphabet shows as `xn--…`; then the whole address,
+  then the button, then "Ingepakt door Sam. Twijfel je? Vraag het eerst even
+  na." The link opens in a new tab with `noopener noreferrer nofollow`: the site
+  never learns the voucher's address.
+- **Only after the tear**: the receiver's page carries no link until
+  `opened_at` is set, and never on a withdrawn voucher.
+- **Google Web Risk** (`LinkSafety`), when `WEB_RISK_API_KEY` is set: looked up
+  when wrapped (refused if listed) and again when the receiver's page shows it
+  (held back, `linkBlocked`, and `reported_at` set, if it turned bad). Web Risk,
+  not the Safe Browsing API: that one is for non-commercial use only. First
+  100,000 lookups a month free; needs a Google Cloud project with billing. An
+  answer is cached an hour; a failed or slow lookup (3 s) lets the link through
+  and is not cached, so the tear asks again. Without a key nothing is sent to
+  Google. NOT SET anywhere yet: the owner decides.
+- **No asking, no day, no "it happened"**: tearing it open is the gift.
+  `VoucherBook::redeem/agree/fulfil` refuse a link. An opened link stays opened
+  and is pruned a year after opening (`link_prune_after_days`), not 90 days:
+  tickets bought in December may be for June.
+- Counted as `made_link` in `voucher_events`.
 
 ## Measuring
 

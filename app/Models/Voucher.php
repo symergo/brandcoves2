@@ -22,7 +22,9 @@ class Voucher extends Model
 
     protected $guarded = [];
 
-    protected $hidden = ['giver_key_hash', 'giver_key', 'owner_user_id', 'owner_anon_id'];
+    // The wrapped link too: the receiver may see it only after tearing the
+    // ticket open, which the controller decides field by field.
+    protected $hidden = ['giver_key_hash', 'giver_key', 'owner_user_id', 'owner_anon_id', 'link'];
 
     protected function casts(): array
     {
@@ -30,6 +32,7 @@ class Voucher extends Model
             'market' => Market::class,
             'status' => VoucherStatus::class,
             'giver_key' => 'encrypted',
+            'link' => 'encrypted',
             'options' => 'array',
             'expires_at' => 'datetime',
             'opened_at' => 'datetime',
@@ -41,6 +44,12 @@ class Voucher extends Model
             'expired_at' => 'datetime',
             'reported_at' => 'datetime',
         ];
+    }
+
+    /** Wrap Anything: a link to tear open, rather than a promise to keep. */
+    public function isLink(): bool
+    {
+        return $this->kind === 'link';
     }
 
     public function hasGiverKey(string $key): bool
