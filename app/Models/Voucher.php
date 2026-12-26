@@ -20,6 +20,13 @@ class Voucher extends Model
 {
     use HasUuids;
 
+    /**
+     * How a voucher can be wrapped, which is also how it is opened: tear the
+     * stub off, scratch the silver away, break the seal, cut the string.
+     * The first is the default. Kept in step with vouchers_design_check.
+     */
+    public const DESIGNS = ['ticket', 'scratch', 'envelope', 'tag'];
+
     protected $guarded = [];
 
     // The wrapped link too: the receiver may see it only after tearing the

@@ -1,5 +1,7 @@
 import { Head, useForm } from '@inertiajs/react'
 import { type FormEvent, type ReactElement, useState } from 'react'
+import VoucherCard, { DESIGNS, DesignIcon, type Design } from '../../Components/VoucherDesigns'
+import { EXAMPLE_VOUCHER } from '../../Components/VoucherTicket'
 import VoucherLayout from '../../Layouts/VoucherLayout'
 import { useTranslations } from '../../useTranslations'
 
@@ -26,7 +28,7 @@ export default function Make({ storeUrl, today, lastDay, prefill }: Props) {
     const { t } = useTranslations()
     const [until, setUntil] = useState<Until>('none')
     const [kind, setKind] = useState<Kind>(prefill.kind)
-    const form = useForm({ kind: prefill.kind as Kind, to_name: prefill.to, promise: '', note: '', from_name: prefill.from, until: '' as string, link: '' })
+    const form = useForm({ kind: prefill.kind as Kind, to_name: prefill.to, promise: '', note: '', from_name: prefill.from, until: '' as string, link: '', design: 'ticket' as Design })
     const wrap = kind === 'link'
 
     function switchKind(next: Kind) {
@@ -50,6 +52,15 @@ export default function Make({ storeUrl, today, lastDay, prefill }: Props) {
             return wrap ? { ...rest, link } : { ...rest, until: day }
         })
         form.post(storeUrl)
+    }
+
+    const preview = {
+        ...EXAMPLE_VOUCHER,
+        kind,
+        design: form.data.design,
+        to: form.data.to_name.trim() || t('vouchers.make.to_placeholder'),
+        from: form.data.from_name.trim() || EXAMPLE_VOUCHER.from,
+        until: wrap ? null : form.data.until || null,
     }
 
     const error = (field: keyof typeof form.data) =>
@@ -137,6 +148,24 @@ export default function Make({ storeUrl, today, lastDay, prefill }: Props) {
                     <input className="vc-field mt-1" value={form.data.from_name} onChange={(e) => form.setData('from_name', e.target.value)} maxLength={40} required autoComplete="given-name" />
                     {error('from_name')}
                 </label>
+
+                <fieldset>
+                    <legend className="text-sm font-semibold text-[color:var(--vc-dim)]">{t('vouchers.make.design_label')}</legend>
+                    <div className="mt-3 grid grid-cols-2 gap-2">
+                        {DESIGNS.map((choice) => (
+                            <button key={choice} type="button" className="vc-choice flex items-center justify-start gap-3" aria-pressed={form.data.design === choice} onClick={() => form.setData('design', choice)}>
+                                <DesignIcon design={choice} />
+                                {t(`vouchers.make.design_${choice}`)}
+                            </button>
+                        ))}
+                    </div>
+                    {error('design')}
+                    {/* What the receiver gets before opening, with the names as typed. */}
+                    <p className="mt-6 text-sm text-[color:var(--vc-dim)]">{t('vouchers.make.design_preview', { name: preview.to })}</p>
+                    <div className="pointer-events-none mt-3 px-6 select-none [zoom:0.6]" aria-hidden="true" inert>
+                        <VoucherCard key={form.data.design} voucher={preview} closed covered={form.data.design === 'scratch'} />
+                    </div>
+                </fieldset>
 
                 <button type="submit" className="vc-btn vc-btn-red w-full" disabled={form.processing}>
                     {t('vouchers.make.submit')}

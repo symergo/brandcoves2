@@ -63,6 +63,27 @@ class VoucherTest extends TestCase
     }
 
     #[Test]
+    public function the_giver_picks_a_design_and_both_pages_carry_it(): void
+    {
+        // Owner, 2026-12-26: ticket, scratch card, envelope and tag, with a pick.
+        foreach (['scratch', 'envelope', 'tag', 'ticket'] as $design) {
+            $this->post('/be-nl/vouchers', ['to_name' => 'Lena', 'from_name' => 'Sam', 'promise' => 'Ontbijt op bed', 'design' => $design])->assertRedirect();
+            $voucher = Voucher::query()->where('design', $design)->sole();
+
+            $this->get('/be-nl/vouchers/v/'.$voucher->token)
+                ->assertInertia(fn ($page) => $page->where('voucher.design', $design)->where('voucher.promise', ''));
+        }
+
+        // Left out, it is the ticket every voucher was before.
+        $this->post('/be-nl/vouchers', ['to_name' => 'Noor', 'from_name' => 'Sam', 'promise' => 'Een wandeling']);
+        $this->assertSame('ticket', Voucher::query()->where('to_name', 'Noor')->sole()->fresh()->design);
+
+        $this->post('/be-nl/vouchers', ['to_name' => 'Ada', 'from_name' => 'Sam', 'promise' => 'Een wandeling', 'design' => 'balloon'])
+            ->assertSessionHasErrors('design');
+        $this->assertSame(0, Voucher::query()->where('to_name', 'Ada')->count());
+    }
+
+    #[Test]
     public function the_receivers_page_shows_the_ticket_without_the_givers_controls_and_changes_nothing(): void
     {
         [$voucher] = $this->make();

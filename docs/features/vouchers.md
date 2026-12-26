@@ -155,6 +155,48 @@ then scrolls the focused field ("Voor wie?", at the top) back into view. Now
 `100svh` (with `100vh` before it for older browsers), which does not change
 while scrolling. Not reproducible with a mouse wheel; to be confirmed on the owner's iPhone.
 
+## Designs (2026-12-26)
+
+The owner picked four of the five designs on the board (claude.ai artifact
+GcaNsLfpmd3grK4t7AbNe4: ticket, scratch card, matchbox, envelope, tag; the
+matchbox was left out), "with a pick". The giver chooses in the maker, which
+shows a small preview of what the receiver gets before opening. The design
+also decides how the receiver opens it:
+
+| Design | Column value | Opening |
+|---|---|---|
+| Kaartje (ticket) | `ticket` (default, every older voucher) | hold to tear the stub off |
+| Kraskaart (scratch card) | `scratch` | scratch the silver away with a finger |
+| Envelop (envelope) | `envelope` | hold to break the seal; the flap turns up, the card rises out |
+| Label (gift tag) | `tag` | hold to cut the string; the tag drops and turns to its orange back |
+
+Column `vouchers.design`, a string with a CHECK (`Voucher::DESIGNS`, and
+`DESIGNS` in `VoucherDesigns.tsx`). The front end is
+`resources/js/Components/VoucherDesigns.tsx`; the ticket stays in `VoucherTicket.tsx`.
+
+Why it works this way:
+- **The promise stays sealed until opening, for every design.** The page
+  before opening has no promise in it (see "Two links"), so each design
+  starts its movement first and the open request brings the promise in. The
+  envelope and the tag post right away and keep the page state
+  (`preserveState`); their open state uses the same elements and transforms
+  as the end of the movement, so nothing jumps when the answer arrives.
+- **Scratch: the open request goes out at 15% scratched, the rest of the silver
+  goes at 55%.** A tap or a scroll that brushes the card does not open it; a
+  real stroke does, and the promise arrives under the silver while the
+  receiver keeps scratching. The panels below (ask for it, report) wait until
+  the silver is off. "Krassen lukt niet? Houd hier vast" is a hold button for
+  people who cannot scratch, and for the keyboard (hold Enter).
+- **The tag turns with `backface-visibility` and a `visibility` switch half
+  way**: some browsers ignore the first on a face with a `clip-path`.
+- The envelope's card is a full card in the page flow, its foot tucked into
+  the pocket, so a long promise and a note still fit (the board's fixed-size
+  card did not).
+- The submit button now says "Maak de bon" rather than "Maak het ticket", as
+  not every voucher is a ticket any more.
+- The share card (below) stays the ticket for every design: it is one image
+  per language, and the preview should not tell which way the gift opens.
+
 ## Shared link preview (2026-12-26)
 
 Owner: "Sharing link of voucher does not have a social media image when sharing
@@ -198,7 +240,8 @@ was approved.
 `app/Http/Controllers/VoucherController.php`, `app/Mail/VoucherLinksMail.php`,
 `app/Console/Commands/ExpireVouchers.php`, migration
 `2026_12_25_000100_create_vouchers.php`, `resources/js/Pages/Vouchers/*`,
-`resources/js/Components/VoucherTicket.tsx`, `resources/js/Layouts/VoucherLayout.tsx`.
+`resources/js/Components/VoucherTicket.tsx`, `resources/js/Components/VoucherDesigns.tsx`,
+`resources/js/Layouts/VoucherLayout.tsx`, migration `2026_12_26_000200_vouchers_designs.php`.
 Tests: `tests/Unit/VoucherRulesTest.php` (every status pair, midnight, DST),
 `tests/Feature/VoucherTest.php` (both sides, concurrency, expiry, validation,
 markets, mail, report, merge).

@@ -21,6 +21,7 @@ use Closure;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -113,6 +114,8 @@ class VoucherController extends Controller
             // A wrapped link has no end date: the link has its own.
             'until' => $wrap ? ['prohibited'] : ['nullable', 'date_format:Y-m-d', 'after_or_equal:'.$today, 'before_or_equal:'.$lastDay],
             'link' => $wrap ? ['required', 'string', 'max:'.WrappedLink::MAX_LENGTH] : ['prohibited'],
+            // How it is wrapped, and so how it is opened. Left out = the ticket.
+            'design' => ['nullable', Rule::in(Voucher::DESIGNS)],
         ], [
             'not_regex' => __('site.vouchers.make.no_links'),
             'until.after_or_equal' => __('site.vouchers.make.until_past'),
@@ -147,6 +150,7 @@ class VoucherController extends Controller
             'promise' => trim((string) ($validated['promise'] ?? '')),
             'note' => isset($validated['note']) ? trim($validated['note']) : null,
             'until' => $validated['until'] ?? null,
+            'design' => $validated['design'] ?? 'ticket',
             ...($link === null ? [] : ['link' => $link]),
         ]);
 
@@ -291,6 +295,7 @@ class VoucherController extends Controller
             'promise' => $sealed ? '' : $v->promise,
             'note' => $sealed ? null : $v->note,
             'theme' => $v->theme,
+            'design' => $v->design,
             'status' => $v->status->value,
             'until' => $v->expires_at === null ? null : VoucherClock::lastDay(CarbonImmutable::instance($v->expires_at), $v->market),
             'proposedDate' => $v->proposed_date?->format('Y-m-d'),

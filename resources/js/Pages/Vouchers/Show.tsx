@@ -1,6 +1,7 @@
 import { Head, Link, router, useForm } from '@inertiajs/react'
 import { type ReactElement, type ReactNode, useEffect, useRef, useState } from 'react'
-import VoucherTicket, { useDay, type VoucherView } from '../../Components/VoucherTicket'
+import VoucherCard from '../../Components/VoucherDesigns'
+import { useDay, type VoucherView } from '../../Components/VoucherTicket'
 import VoucherLayout from '../../Layouts/VoucherLayout'
 import { useTranslations } from '../../useTranslations'
 
@@ -20,7 +21,7 @@ const HOLD_MS = 900
  * full; letting go early starts over. A tap does nothing, so a stray touch
  * while scrolling never opens it.
  */
-function TearButton({ onDone }: { onDone: () => void }) {
+function TearButton({ onDone, label }: { onDone: () => void; label: string }) {
     const { t } = useTranslations()
     const [progress, setProgress] = useState(0)
     const start = useRef<number | null>(null)
@@ -85,7 +86,7 @@ function TearButton({ onDone }: { onDone: () => void }) {
                     <circle cx="16" cy="16" r={r} fill="none" stroke="currentColor" strokeOpacity="0.2" strokeWidth="4" />
                     <circle cx="16" cy="16" r={r} fill="none" stroke="currentColor" strokeWidth="4" strokeDasharray={c} strokeDashoffset={c * (1 - progress)} />
                 </svg>
-                {t('vouchers.receiver.hold')}
+                {label}
             </button>
             <p id="vc-hold-keys" className="mt-2 text-center text-sm text-[color:var(--vc-dim)]">
                 {t('vouchers.receiver.hold_keys')}
@@ -107,29 +108,69 @@ export default function Show({ voucher, side, receiverUrl, urls, today }: Props)
     const day = useDay()
     const [tearing, setTearing] = useState(false)
     const giver = side === 'giver'
+    const design = voucher.design ?? 'ticket'
     const isLink = voucher.kind === 'link'
     const s = voucher.status
     const closed = !giver && s === 'made'
     const title = giver ? t('vouchers.giver.meta_title', { name: voucher.to }) : t('vouchers.receiver.meta_title', { name: voucher.from })
 
+    // The scratch card keeps its silver until most of it is scratched away,
+    // also after the open request came back with the promise under it.
+    const [uncovered, setUncovered] = useState(!closed)
+    const opened = useRef(false)
+
+    /** Open it now, keeping this page's state: the envelope and the tag are still moving. */
+    function openNow() {
+        if (opened.current) return
+        opened.current = true
+        router.post(urls.open, {}, { preserveScroll: true, preserveState: true })
+    }
+
     function tear() {
         setTearing(true)
+        if (design !== 'ticket') {
+            openNow()
+            return
+        }
         // Let the stub fall before the page changes under it.
         const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
         window.setTimeout(() => post(urls.open), reduced ? 0 : 650)
     }
 
+    const scratching = design === 'scratch' && !giver && !uncovered
+    const holdLabel = t(design === 'envelope' ? 'vouchers.receiver.hold_envelope' : design === 'tag' ? 'vouchers.receiver.hold_tag' : 'vouchers.receiver.hold')
+
     return (
         <>
             <Head title={title} />
             <div className="px-1">
-                <VoucherTicket voucher={voucher} closed={closed} tearing={tearing} />
+                <VoucherCard
+                    voucher={voucher}
+                    closed={closed}
+                    opening={tearing}
+                    covered={scratching}
+                    onScratchStart={openNow}
+                    onScratched={() => setUncovered(true)}
+                />
             </div>
 
+            {/* While the silver is still on, only the way to get it off. */}
+            {scratching ? (
+                <div className="mt-10 space-y-4">
+                    <p className="text-[16px] leading-snug text-[#c9c3b8]">{t('vouchers.receiver.scratch_lead')}</p>
+                    <TearButton
+                        label={t('vouchers.receiver.scratch_fallback')}
+                        onDone={() => {
+                            setUncovered(true)
+                            openNow()
+                        }}
+                    />
+                </div>
+            ) : (
             <div className="mt-10 space-y-6">
                 {giver ? <GiverPanel voucher={voucher} receiverUrl={receiverUrl ?? ''} urls={urls} today={today} /> : null}
 
-                {!giver && s === 'made' && <TearButton onDone={tear} />}
+                {!giver && s === 'made' && <TearButton label={holdLabel} onDone={tear} />}
                 {/* A wrapped link: torn open is the whole gift, so no asking and no day. */}
                 {!giver && isLink && s === 'opened' && (
                     <>
@@ -167,6 +208,7 @@ export default function Show({ voucher, side, receiverUrl, urls, today }: Props)
                     </button>
                 )}
             </div>
+            )}
         </>
     )
 }

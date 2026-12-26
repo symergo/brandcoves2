@@ -35,7 +35,7 @@ final class VoucherBook
      * Make a voucher. Returns it with the giver's key, the secret in the
      * giver's own link (looked up by its hash, kept encrypted for their list).
      *
-     * @param  array{to_name: string, from_name: string, promise: string, note?: ?string, theme?: string, until?: ?string}  $input
+     * @param  array{to_name: string, from_name: string, promise: string, note?: ?string, theme?: string, design?: string, until?: ?string}  $input
      * @return array{0: Voucher, 1: string}
      */
     public function make(Market $market, Owner $owner, array $input): array
@@ -56,6 +56,7 @@ final class VoucherBook
             'promise' => $input['promise'] ?? '',
             'note' => ($input['note'] ?? null) ?: null,
             'theme' => $input['theme'] ?? 'yellow',
+            'design' => $input['design'] ?? 'ticket',
             'options' => [],
             'status' => VoucherStatus::Made,
             'expires_at' => $until === null ? null : VoucherClock::endOf($until, $market),

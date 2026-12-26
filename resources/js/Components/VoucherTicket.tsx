@@ -16,6 +16,8 @@ export interface VoucherView {
     promise: string
     note: string | null
     theme: string
+    /** How it is wrapped, and so how it opens (docs/features/vouchers.md, "Designs"). */
+    design?: 'ticket' | 'scratch' | 'envelope' | 'tag'
     status: 'made' | 'opened' | 'redemption_requested' | 'date_agreed' | 'fulfilled' | 'expired' | 'withdrawn'
     until: string | null
     proposedDate: string | null
@@ -44,7 +46,7 @@ export function useDay() {
  * scrollbar cannot push a word over the edge; an uppercase condensed letter is
  * at most about half an em wide.
  */
-function promiseSize(text: string): string {
+export function promiseSize(text: string): string {
     const longest = Math.max(...text.split(/\s+/).map((w) => w.length), 1)
     const byLength = text.length > 90 ? 36 : text.length > 50 ? 44 : text.length > 24 ? 56 : 72
     return `max(24px, min(${byLength}px, ${(100 / (0.5 * longest)).toFixed(2)}cqw))`
@@ -55,7 +57,7 @@ function promiseSize(text: string): string {
  * the ticket's own width (cqw), not the window's. With vw it broke "LEN-A" in
  * the narrower ticket on the home page band.
  */
-function nameSize(name: string): string {
+export function nameSize(name: string): string {
     const longest = Math.max(...name.split(/\s+/).map((w) => w.length), 1)
     return `max(28px, min(112px, ${(100 / (0.5 * longest)).toFixed(2)}cqw))`
 }
