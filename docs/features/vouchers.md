@@ -148,6 +148,13 @@ catalogue around a promise. Big type is Barlow Condensed 800, self-hosted
 Archivo, which needs a download. Styles: the `.vc-*` block at the end of
 `resources/css/app.css`. Design board: claude.ai artifact FhjDTSDDk1E598Js4Mz6Qz.
 
+**Page height: `svh`, not `dvh`** (2026-12-26). The frame was `min-height:
+100dvh`. On an iPhone the maker jumped to the top while scrolling: dvh changes
+as Safari's bars shrink and grow, each change relayouts the page, and Safari
+then scrolls the focused field ("Voor wie?", at the top) back into view. Now
+`100svh` (with `100vh` before it for older browsers), which does not change
+while scrolling. Not reproducible with a mouse wheel; to be confirmed on the owner's iPhone.
+
 ## On the home page (2026-12-26)
 
 Owner: "put the voucher feature on homepage". A band under the Secret Friend

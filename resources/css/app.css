@@ -429,7 +429,16 @@
     color: var(--vc-chalk);
 }
 .vc {
-    min-height: 100dvh;
+    /*
+     * The small viewport height, not the dynamic one: 100dvh changes while you
+     * scroll on an iPhone (Safari's bars shrink and grow), every change
+     * relayouts the page, and Safari answers a relayout by scrolling the
+     * focused field back into view. On the maker that is "Voor wie?" at the
+     * top, so the page jumped up while scrolling (owner, 2026-12-26).
+     * svh never changes while scrolling. 100vh first for browsers without svh.
+     */
+    min-height: 100vh;
+    min-height: 100svh;
     /* The tilted ticket and the punch on its edge stick out; never scroll sideways. */
     overflow-x: clip;
 }
