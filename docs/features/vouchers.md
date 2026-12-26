@@ -27,12 +27,13 @@ GiftCoves connections, 5 launch. Production only after the owner's explicit OK.
 - **Giver** `/{market}/vouchers/g/{key}`: the same ticket plus the receiver's
   link to send, the status, and the giver's buttons. The key is looked up by its
   sha256 (`giver_key_hash`, unique) and also kept encrypted (`giver_key`, app
-  key) so the giver's own list on `/vouchers` can link to it; signing in moves
+  key) so the giver's own list ("Mijn bonnen") can link to it; signing in moves
   that list into the account (`IdentityMerger`).
 - Tokens and keys are 32 symbols of the 32-letter `ShareCode` alphabet (160
-  bits). A link only works in the market it was made in.
-- "Send me my links": both links to an address the giver types, once, for
-  another device. The address is not stored. 3 mails per 10 minutes.
+  bits). Since 2026-12-26 a link works in every voucher market (the language
+  switch); the voucher keeps its own market for its mails and time zone.
+- "Keep me posted" (was "Send me my links" until 2026-12-26, when the address
+  was not stored): see "E-mail updates" below. 3 tries per 10 minutes.
 
 ## Statuses
 
@@ -226,6 +227,72 @@ intro is hidden on a phone. The band went from 528px to 253px on desktop and
 from 685px to 222px on a phone. The closed ticket's name is sized on the ticket's own width (`cqw`), not
 the window's: with `vw` the narrower ticket in the band broke "LEN-A".
 
+## E-mail updates (2026-12-26)
+
+Owner: "allow providing email to stay informed about voucher activity", then
+"integrate the email and logins with giftcoves functionality".
+
+- **Who can ask.** The giver: in the maker (optional field, "Van jou") or on
+  the giver page. The receiver: on the receiver page once it is open, promises
+  only (a wrapped link has nothing to follow after opening). A signed-in member
+  gets a box to tick (maker) or one button ("Gebruik jij@..."), which uses the
+  account's address; nobody types it twice, and nothing is ticked for them.
+- **The consent is the act**: typing the address in, or ticking. It covers this
+  one voucher only. Every mail has "Geen mails meer over deze bon": a signed
+  link (`vouchers.stop`, GET and the RFC 8058 one-click POST, exempt from CSRF
+  like the reminders' link) that deletes the row at once, plus the
+  `List-Unsubscribe` headers.
+- **What goes out** (`App\Services\Vouchers\VoucherNotifier`, queued mail):
+  the giver gets the links at once (`VoucherLinksMail`), then opened (or a link
+  unwrapped), asked for (with the day in mind), and "it happened" said by the
+  receiver. The receiver gets a first mail with their own link, then the day
+  the giver picked and "it happened" said by the giver. Nobody gets mail about
+  their own move. Sent after the change commits (`DB::afterCommit` in
+  `VoucherBook::move`), so a refused or rolled-back move mails nobody, and a
+  repeated move (opening twice) mails once. **Never the promise in a mail**:
+  it is a nudge to the page, and mail is read on lock screens.
+- **Storage**: `voucher_followers` (voucher, side, address encrypted, a keyed
+  HMAC of the lowercase address). At most 3 addresses per side, the same
+  address once. Rows go with the voucher (cascade), so they never outlive it.
+  Counts `follow_giver` / `follow_receiver` in `voucher_events`, never the address.
+- Privacy policy (nl and en, `resources/legal/*/privacy.md`) has a "Bonnen"
+  section and two retention rows since 2026-12-26.
+
+## Mijn bonnen (2026-12-26)
+
+`/{market}/vouchers/mine`: given and received, linked from the voucher header,
+the landing page (a button with the count) and the site's account menu
+(`myCovesLinks`). Built on the site's own accounts, no voucher accounts:
+
+- **Given**: the owner columns (this browser, or the account) plus, signed in,
+  every voucher where the account's address follows the giver side.
+- **Received**: `vouchers.receiver_user_id` / `receiver_anon_id`, set when the
+  voucher is opened (not when the giver opens their own link to try it), plus,
+  signed in, every voucher the account's address follows as receiver.
+  Withdrawn ones are left out. A received voucher that is still closed shows
+  "Nog dicht", never the promise.
+- **Signing in** is the site's sign-in (Google or the magic link):
+  `/vouchers/sign-in` is behind `auth`, so a guest goes to the login page and
+  comes back here (`redirect()->intended`). `IdentityMerger` moves both the
+  given and the received vouchers of the browser into the account.
+
+## Language switch (2026-12-26)
+
+NL · FR · EN · ES in the voucher header: plain links to the same page in the
+other language (NL keeps nl-nl for Dutch visitors, else be-nl). The vouchers
+are found by their secret in any voucher market for this. It does **not**
+write the site's market cookie: only the site's own switcher does
+(CLAUDE.md), and that switcher goes to the home when the country changes,
+which would lose the voucher.
+
+## The form (2026-12-26)
+
+Owner: "make the form more clear". Five blocks, each a question as its heading:
+Voor wie is het? / Wat geef je? (promise or link, each with a one-line hint) /
+Tot wanneer? (promises) / Hoe pak je het in? (design + preview) / Van jou (name
+and the optional address). Under the button: "Je krijgt meteen de link om te
+delen. Gratis, zonder account."
+
 ## Markets
 
 All five markets since 2026-12-26 (owner: "Also french and spanish"): be-nl,
@@ -236,7 +303,10 @@ texts were written then as drafts and went live with this step.
 
 ## Files
 
-`app/Enums/VoucherStatus.php`, `app/Models/Voucher.php`,
+`app/Enums/VoucherStatus.php`, `app/Models/Voucher.php`, `app/Models/VoucherFollower.php`,
+`app/Services/Vouchers/VoucherNotifier.php`, `app/Mail/VoucherActivityMail.php`,
+`resources/views/mail/voucher-activity.blade.php`, `resources/js/Pages/Vouchers/Mine.tsx`,
+migration `2026_12_27_000100_voucher_followers.php`, tests `tests/Feature/VoucherFollowTest.php`,
 `app/Services/Vouchers/{VoucherBook,VoucherClock,VoucherRefused}.php`,
 `app/Http/Controllers/VoucherController.php`, `app/Mail/VoucherLinksMail.php`,
 `app/Console/Commands/ExpireVouchers.php`, migration

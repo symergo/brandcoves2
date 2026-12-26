@@ -8,11 +8,14 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
+use Illuminate\Mail\Mailables\Headers;
 use Illuminate\Queue\SerializesModels;
 
 /**
  * A giver's two voucher links, sent to their own address on request, so they
- * can find the voucher again on another device. docs/features/vouchers.md.
+ * can find the voucher again on another device. Since 2026-12-26 it is also
+ * the first mail of the updates they asked for, with the one-click way out.
+ * docs/features/vouchers.md.
  */
 class VoucherLinksMail extends Mailable
 {
@@ -24,7 +27,20 @@ class VoucherLinksMail extends Mailable
         public readonly string $giverUrl,
         public readonly string $receiverUrl,
         public readonly string $language,
+        public readonly ?string $stopUrl = null,
     ) {}
+
+    public function headers(): Headers
+    {
+        if ($this->stopUrl === null) {
+            return new Headers;
+        }
+
+        return new Headers(text: [
+            'List-Unsubscribe' => "<{$this->stopUrl}>",
+            'List-Unsubscribe-Post' => 'List-Unsubscribe=One-Click',
+        ]);
+    }
 
     public function envelope(): Envelope
     {
@@ -38,6 +54,7 @@ class VoucherLinksMail extends Mailable
             'toName' => $this->toName,
             'giverUrl' => $this->giverUrl,
             'receiverUrl' => $this->receiverUrl,
+            'stopUrl' => $this->stopUrl,
         ]);
     }
 }

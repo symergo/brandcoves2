@@ -292,8 +292,9 @@ class VoucherTest extends TestCase
         $this->get('/be-nl/vouchers/g/'.$voucher->token)->assertNotFound();
         // The receiver's token is not the giver's key.
         $this->post('/be-nl/vouchers/g/'.$voucher->token.'/withdraw')->assertNotFound();
-        // A link is for the market it was made in.
-        $this->get('/en/vouchers/v/'.$voucher->token)->assertNotFound();
+        // The language switch: the same voucher in another language (2026-12-26).
+        $this->get('/en/vouchers/v/'.$voucher->token)->assertOk();
+        $this->get('/de/vouchers/v/'.$voucher->token)->assertNotFound();
     }
 
     #[Test]
@@ -352,21 +353,26 @@ class VoucherTest extends TestCase
         $this->make(['to_name' => 'Someone else']);
         $this->assertSame($visitor->getKey(), Voucher::query()->where('to_name', 'Lena')->value('owner_anon_id'));
 
-        $this->get('/be-nl/vouchers')->assertInertia(fn ($p) => $p->has('mine', 1)->where('mine.0.to', 'Lena'));
+        $this->get('/be-nl/vouchers')->assertInertia(fn ($p) => $p->where('mineCount', 1));
+        $this->get('/be-nl/vouchers/mine')->assertInertia(fn ($p) => $p->component('Vouchers/Mine')->has('sent', 1)->where('sent.0.name', 'Lena')->has('received', 0));
     }
 
     #[Test]
-    public function the_links_mail_goes_to_the_address_given_and_the_address_is_not_kept(): void
+    public function the_links_mail_goes_to_the_address_given_and_the_address_is_kept_encrypted(): void
     {
+        // Since 2026-12-26 the links mail is the first of the updates the
+        // giver asked for, so the address is kept, encrypted, for those.
         Mail::fake();
         [$voucher, $key] = $this->make();
 
         $this->post('/be-nl/vouchers/g/'.$key.'/mail', ['email' => 'sam@example.com'])->assertSessionHas('success');
 
-        Mail::assertSent(VoucherLinksMail::class, fn (VoucherLinksMail $m) => $m->hasTo('sam@example.com')
+        Mail::assertQueued(VoucherLinksMail::class, fn (VoucherLinksMail $m) => $m->hasTo('sam@example.com')
             && str_contains($m->giverUrl, $key)
-            && str_contains($m->receiverUrl, $voucher->token));
+            && str_contains($m->receiverUrl, $voucher->token)
+            && $m->stopUrl !== null);
         $this->assertStringNotContainsString('sam@example.com', json_encode(Voucher::query()->first()->getAttributes()));
+        $this->assertStringNotContainsString('sam@example.com', (string) DB::table('voucher_followers')->value('email'));
     }
 
     #[Test]

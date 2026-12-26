@@ -562,13 +562,23 @@
 .vc-btn-line:hover { border-color: var(--vc-chalk); }
 .vc-btn[disabled] { opacity: 0.5; cursor: default; }
 
+/*
+ * Fields to fill in (owner, 2026-12-26: "make the fields to fill in more
+ * clear"): a box of paper on the dark table, dark text, so a field reads as
+ * a place to write at a glance. Was a thin line under transparent text,
+ * which on the dark table looked like a divider. Focus: the yellow outline.
+ */
 .vc-field {
-    width: 100%; background: transparent; color: var(--vc-chalk);
-    border: 0; border-bottom: 1.5px solid rgb(242 239 233 / 0.4); border-radius: 0;
-    padding: 0.5rem 0; font-size: 20px; font-weight: 600;
+    display: block; width: 100%; background: var(--vc-chalk); color: var(--vc-ink);
+    border: 1.5px solid var(--vc-chalk); border-radius: 3px;
+    padding: 0.7rem 0.85rem; font-size: 18px; font-weight: 600; line-height: 1.3;
+    color-scheme: light;
 }
-.vc-field::placeholder { color: #6f6a62; }
-.vc-field:focus { outline: none; border-bottom-color: var(--vc-paper); }
+.vc-field::placeholder { color: #8f897e; font-weight: 500; }
+.vc-field:focus { outline: 3px solid var(--vc-paper); outline-offset: 2px; }
+.vc-field[aria-invalid='true'] { border-color: #ff8a80; box-shadow: inset 4px 0 0 #d32f2f; }
+.vc-label { display: block; margin-bottom: 0.4rem; font-size: 15px; font-weight: 600; color: var(--vc-chalk); }
+.vc-hint { display: block; margin-top: 0.45rem; font-size: 14px; line-height: 1.4; color: #b9b3a8; }
 .vc-choice {
     border: 1.5px solid rgb(242 239 233 / 0.35); border-radius: 3px; padding: 0.6rem 0.9rem;
     font-weight: 600; font-size: 15px; cursor: pointer; color: var(--vc-chalk); background: transparent;
@@ -579,5 +589,5 @@
 .vc-flash > div { background: var(--vc-chalk); color: var(--vc-ink); border: 0; border-radius: 3px; margin-top: 1rem; margin-bottom: 0; }
 .vc-flash > div[role='alert'] { box-shadow: inset 4px 0 0 #d32f2f; }
 /* A global input rule sets 16px; the ticket fields are bigger. */
-.vc input.vc-field, .vc textarea.vc-field { font-size: 20px; }
+.vc input.vc-field, .vc textarea.vc-field { font-size: 18px; }
 .vc-condensed.normal-case { text-transform: none; letter-spacing: -0.005em; }

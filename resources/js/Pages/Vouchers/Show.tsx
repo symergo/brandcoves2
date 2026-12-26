@@ -11,6 +11,10 @@ interface Props {
     receiverUrl?: string
     urls: Record<string, string>
     today: string
+    /** Signed in: the account's address, offered as one button instead of a field. */
+    accountEmail: string | null
+    /** The account's address already gets mail about this side of the voucher. */
+    following: boolean
 }
 
 /** How long the tear takes to hold. Long enough to be a moment, short enough not to be a chore. */
@@ -103,7 +107,7 @@ function post(url: string, data: Record<string, string> = {}) {
     router.post(url, data, { preserveScroll: true })
 }
 
-export default function Show({ voucher, side, receiverUrl, urls, today }: Props) {
+export default function Show({ voucher, side, receiverUrl, urls, today, accountEmail, following }: Props) {
     const { t } = useTranslations()
     const day = useDay()
     const [tearing, setTearing] = useState(false)
@@ -168,7 +172,7 @@ export default function Show({ voucher, side, receiverUrl, urls, today }: Props)
                 </div>
             ) : (
             <div className="mt-10 space-y-6">
-                {giver ? <GiverPanel voucher={voucher} receiverUrl={receiverUrl ?? ''} urls={urls} today={today} /> : null}
+                {giver ? <GiverPanel voucher={voucher} receiverUrl={receiverUrl ?? ''} urls={urls} today={today} accountEmail={accountEmail} following={following} /> : null}
 
                 {!giver && s === 'made' && <TearButton label={holdLabel} onDone={tear} />}
                 {/* A wrapped link: torn open is the whole gift, so no asking and no day. */}
@@ -197,6 +201,17 @@ export default function Show({ voucher, side, receiverUrl, urls, today }: Props)
                 )}
                 {!giver && s === 'expired' && <Say>{t('vouchers.receiver.expired', { date: day(voucher.until) })}</Say>}
                 {!giver && s === 'withdrawn' && <Say>{t('vouchers.receiver.withdrawn', { name: voucher.from })}</Say>}
+
+                {/* Mail about the day and "it happened": a promise only; a wrapped link is done once opened. */}
+                {!giver && !isLink && ['opened', 'redemption_requested', 'date_agreed'].includes(s) && (
+                    <Follow
+                        url={urls.follow}
+                        title={t('vouchers.receiver.follow_title')}
+                        lead={t('vouchers.receiver.follow_lead', { name: voucher.from })}
+                        accountEmail={accountEmail}
+                        following={following}
+                    />
+                )}
 
                 {!giver && (
                     <button
@@ -279,8 +294,8 @@ function Redeem({ voucher, urls, today }: { voucher: VoucherView; urls: Record<s
             <h2 className="vc-condensed text-[40px] leading-none">{t('vouchers.receiver.redeem_title')}</h2>
             <p className="text-[16px] text-[#c9c3b8]">{t('vouchers.receiver.redeem_lead', { name: voucher.from })}</p>
             <label className="block">
-                <span className="text-sm font-semibold text-[color:var(--vc-dim)]">{t('vouchers.receiver.redeem_date')}</span>
-                <input type="date" className="vc-field mt-1 [color-scheme:dark]" min={today} value={form.data.date} onChange={(e) => form.setData('date', e.target.value)} />
+                <span className="vc-label">{t('vouchers.receiver.redeem_date')}</span>
+                <input type="date" className="vc-field" min={today} value={form.data.date} onChange={(e) => form.setData('date', e.target.value)} />
                 {form.errors.date && <p className="mt-2 text-sm font-semibold text-[#ff8a80]">{form.errors.date}</p>}
             </label>
             <button type="submit" className="vc-btn vc-btn-red w-full" disabled={form.processing}>
@@ -301,12 +316,67 @@ function Tell({ voucher }: { voucher: VoucherView }) {
     )
 }
 
-function GiverPanel({ voucher, receiverUrl, urls, today }: { voucher: VoucherView; receiverUrl: string; urls: Record<string, string>; today: string }) {
+/**
+ * "Keep me posted": mail about this voucher to an address its owner types in,
+ * or, signed in, to the account's address with one button. The form is the
+ * consent; every mail has the one-click way out (docs/features/vouchers.md).
+ */
+function Follow({ url, title, lead, accountEmail, following }: { url: string; title: string; lead: string; accountEmail: string | null; following: boolean }) {
+    const { t } = useTranslations()
+    const mail = useForm({ email: '' })
+
+    if (following) {
+        return <p className="border-t border-white/15 pt-6 text-[15px] text-[#c9c3b8]">{t('vouchers.giver.following')}</p>
+    }
+
+    return (
+        <form
+            onSubmit={(e) => {
+                e.preventDefault()
+                // Signed in, the server takes the account's own address.
+                mail.transform((data) => (accountEmail ? { account: true } : { email: data.email }))
+                mail.post(url, { preserveScroll: true, onSuccess: () => mail.reset() })
+            }}
+            className="space-y-3 border-t border-white/15 pt-6"
+        >
+            <h2 className="vc-condensed text-[28px] leading-none">{title}</h2>
+            <p className="text-sm leading-snug text-[color:var(--vc-dim)]">{lead}</p>
+            {accountEmail ? (
+                <button type="submit" className="vc-btn vc-btn-line w-full" disabled={mail.processing}>
+                    {t('vouchers.giver.use_account', { email: accountEmail })}
+                </button>
+            ) : (
+                <>
+                    <input type="email" className="vc-field" value={mail.data.email} onChange={(e) => mail.setData('email', e.target.value)} placeholder={t('vouchers.giver.mail_placeholder')} required autoComplete="email" />
+                    {mail.errors.email && <p className="text-sm font-semibold text-[#ff8a80]">{mail.errors.email}</p>}
+                    <button type="submit" className="vc-btn vc-btn-line w-full" disabled={mail.processing}>
+                        {t('vouchers.giver.mail_button')}
+                    </button>
+                </>
+            )}
+        </form>
+    )
+}
+
+function GiverPanel({
+    voucher,
+    receiverUrl,
+    urls,
+    today,
+    accountEmail,
+    following,
+}: {
+    voucher: VoucherView
+    receiverUrl: string
+    urls: Record<string, string>
+    today: string
+    accountEmail: string | null
+    following: boolean
+}) {
     const { t } = useTranslations()
     const day = useDay()
     const [copied, setCopied] = useState(false)
     const agree = useForm({ date: voucher.proposedDate ?? '' })
-    const mail = useForm({ email: '' })
     const s = voucher.status
     const share = t('vouchers.giver.share_text', { url: receiverUrl })
 
@@ -336,8 +406,8 @@ function GiverPanel({ voucher, receiverUrl, urls, today }: { voucher: VoucherVie
                     className="space-y-4"
                 >
                     <label className="block">
-                        <span className="text-sm font-semibold text-[color:var(--vc-dim)]">{t('vouchers.giver.agree_label')}</span>
-                        <input type="date" className="vc-field mt-1 [color-scheme:dark]" min={today} value={agree.data.date} onChange={(e) => agree.setData('date', e.target.value)} required />
+                        <span className="vc-label">{t('vouchers.giver.agree_label')}</span>
+                        <input type="date" className="vc-field" min={today} value={agree.data.date} onChange={(e) => agree.setData('date', e.target.value)} required />
                         {agree.errors.date && <p className="mt-2 text-sm font-semibold text-[#ff8a80]">{agree.errors.date}</p>}
                     </label>
                     <button type="submit" className="vc-btn vc-btn-red w-full" disabled={agree.processing}>
@@ -391,28 +461,14 @@ function GiverPanel({ voucher, receiverUrl, urls, today }: { voucher: VoucherVie
 
             <p className="border-t border-white/15 pt-6 text-[15px] text-[#c9c3b8]">{t('vouchers.giver.this_page')}</p>
 
-            <form
-                onSubmit={(e) => {
-                    e.preventDefault()
-                    mail.post(urls.mail, { preserveScroll: true, onSuccess: () => mail.reset() })
-                }}
-                className="space-y-3"
-            >
-                <h2 className="text-sm font-semibold text-[color:var(--vc-dim)]">{t('vouchers.giver.mail_title')}</h2>
-                <p className="text-sm text-[color:var(--vc-dim)]">{t('vouchers.giver.mail_lead')}</p>
-                <input type="email" className="vc-field" value={mail.data.email} onChange={(e) => mail.setData('email', e.target.value)} placeholder={t('vouchers.giver.mail_placeholder')} required autoComplete="email" />
-                {mail.errors.email && <p className="text-sm font-semibold text-[#ff8a80]">{mail.errors.email}</p>}
-                <button type="submit" className="vc-btn vc-btn-line w-full" disabled={mail.processing}>
-                    {t('vouchers.giver.mail_button')}
-                </button>
-            </form>
+            <Follow url={urls.mail} title={t('vouchers.giver.mail_title')} lead={t('vouchers.giver.mail_lead', { name: voucher.to })} accountEmail={accountEmail} following={following} />
 
             <div className="grid grid-cols-2 gap-3">
                 <Link href={urls.make} className="vc-btn vc-btn-line">
                     {t('vouchers.giver.another')}
                 </Link>
-                <Link href={urls.index} className="vc-btn vc-btn-line">
-                    {t('vouchers.giver.all')}
+                <Link href={urls.mine} className="vc-btn vc-btn-line">
+                    {t('vouchers.nav_mine')}
                 </Link>
             </div>
         </>

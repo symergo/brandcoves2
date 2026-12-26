@@ -5,19 +5,21 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Enums\VoucherStatus;
-use App\Mail\VoucherLinksMail;
 use App\Models\Voucher;
+use App\Models\VoucherFollower;
 use App\Services\Seo\PageMeta;
 use App\Services\Seo\SocialCard;
 use App\Services\Vouchers\LinkSafety;
 use App\Services\Vouchers\VoucherBook;
 use App\Services\Vouchers\VoucherClock;
+use App\Services\Vouchers\VoucherNotifier;
 use App\Services\Vouchers\VoucherRefused;
 use App\Services\Vouchers\WrappedLink;
 use App\Support\CurrentMarket;
 use App\Support\Owner;
 use Carbon\CarbonImmutable;
 use Closure;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
@@ -39,7 +41,11 @@ use Inertia\Response;
  */
 class VoucherController extends Controller
 {
-    public function __construct(private readonly VoucherBook $book, private readonly LinkSafety $safety) {}
+    public function __construct(
+        private readonly VoucherBook $book,
+        private readonly LinkSafety $safety,
+        private readonly VoucherNotifier $notifier,
+    ) {}
 
     /** The landing page: what this is, a button to make one, and your own. */
     public function index(Request $request, CurrentMarket $current, PageMeta $meta): Response
@@ -52,23 +58,80 @@ class VoucherController extends Controller
         );
 
         $owner = Owner::fromRequest($request);
-        $mine = $owner->scope(Voucher::query())
-            ->where('market', $current->value())
-            ->latest()
-            ->limit(50)
-            ->get()
-            ->map(fn (Voucher $v) => [
-                'to' => $v->to_name,
-                // A wrapped link without a line says where it goes; the giver wrapped it.
-                'promise' => $v->isLink() && $v->promise === '' ? WrappedLink::host((string) $v->link) : $v->promise,
-                'status' => $v->status->value,
-                'url' => $current->url('vouchers/g/'.$v->giver_key),
-            ]);
 
         return Inertia::render('Vouchers/Index', [
-            'mine' => $mine,
+            // How many the visitor has, for the "my vouchers" button.
+            'mineCount' => $this->sentQuery($owner)->count() + $this->receivedQuery($owner)->count(),
+            'mineUrl' => $current->url('vouchers/mine'),
             'makeUrl' => $current->url('vouchers/new'),
         ]);
+    }
+
+    /**
+     * "Mijn bonnen": what this browser or account gave and received. A guest
+     * sees this browser's; signing in (the site's own sign-in) adds what the
+     * account made and opened, and every voucher where the account's address
+     * asked for mail, from any device.
+     */
+    public function mine(Request $request, CurrentMarket $current, PageMeta $meta): Response
+    {
+        $meta->set(title: __('site.vouchers.mine.title'), robots: 'noindex, nofollow');
+        $owner = Owner::fromRequest($request);
+
+        $sent = $this->sentQuery($owner)->latest()->limit(100)->get()->map(fn (Voucher $v) => [
+            'name' => $v->to_name,
+            // A wrapped link without a line says where it goes; the giver wrapped it.
+            'line' => $v->isLink() && $v->promise === '' ? WrappedLink::host((string) $v->link) : $v->promise,
+            'status' => $v->status->value,
+            'design' => $v->design,
+            'url' => $current->url('vouchers/g/'.$v->giver_key),
+        ]);
+
+        $received = $this->receivedQuery($owner)->latest()->limit(100)->get()->map(fn (Voucher $v) => [
+            'name' => $v->from_name,
+            // Not yet opened: the surprise stays sealed here too.
+            'line' => $v->opened_at === null ? '' : ($v->isLink() && $v->promise === '' ? WrappedLink::host((string) $v->link) : $v->promise),
+            'status' => $v->status->value,
+            'design' => $v->design,
+            'url' => $current->url('vouchers/v/'.$v->token),
+        ]);
+
+        return Inertia::render('Vouchers/Mine', [
+            'sent' => $sent,
+            'received' => $received,
+            'signedIn' => $owner->isSignedIn(),
+            'email' => $request->user()?->email,
+            'signInUrl' => $current->url('vouchers/sign-in'),
+            'makeUrl' => $current->url('vouchers/new'),
+        ]);
+    }
+
+    /** Behind the site's sign-in: back to "my vouchers" once signed in. */
+    public function signIn(CurrentMarket $current): RedirectResponse
+    {
+        return redirect($current->url('vouchers/mine'));
+    }
+
+    /** @return Builder<Voucher> */
+    private function sentQuery(Owner $owner): Builder
+    {
+        return Voucher::query()->where(function (Builder $q) use ($owner): void {
+            $owner->scope($q);
+            if ($owner->user !== null) {
+                $q->orWhereIn('id', VoucherFollower::query()->select('voucher_id')->where('side', 'giver')->where('email_hash', VoucherFollower::hashEmail($owner->user->email)));
+            }
+        });
+    }
+
+    /** @return Builder<Voucher> */
+    private function receivedQuery(Owner $owner): Builder
+    {
+        return Voucher::query()->where(function (Builder $q) use ($owner): void {
+            $owner->scope($q, 'receiver_user_id', 'receiver_anon_id');
+            if ($owner->user !== null) {
+                $q->orWhereIn('id', VoucherFollower::query()->select('voucher_id')->where('side', 'receiver')->where('email_hash', VoucherFollower::hashEmail($owner->user->email)));
+            }
+        })->where('status', '!=', 'withdrawn');
     }
 
     /** The maker. `?to=&from=` fill the names in, for "Return the favour". */
@@ -88,6 +151,8 @@ class VoucherController extends Controller
                 // ?wrap=1 opens the maker on "wrap a link".
                 'kind' => $request->query('wrap') === '1' ? 'link' : 'promise',
             ],
+            // A signed-in member ticks a box instead of typing their address.
+            'accountEmail' => $request->user()?->email,
         ]);
     }
 
@@ -116,6 +181,10 @@ class VoucherController extends Controller
             'link' => $wrap ? ['required', 'string', 'max:'.WrappedLink::MAX_LENGTH] : ['prohibited'],
             // How it is wrapped, and so how it is opened. Left out = the ticket.
             'design' => ['nullable', Rule::in(Voucher::DESIGNS)],
+            // Optional: updates about this voucher. Typing it in (or ticking
+            // the box, signed in) is the consent, for this voucher only.
+            'email' => ['nullable', 'email:rfc', 'max:190'],
+            'notify' => ['nullable', 'boolean'],
         ], [
             'not_regex' => __('site.vouchers.make.no_links'),
             'until.after_or_equal' => __('site.vouchers.make.until_past'),
@@ -144,7 +213,7 @@ class VoucherController extends Controller
             }
         }
 
-        [, $key] = $this->book->make($market, $owner, [
+        [$voucher, $key] = $this->book->make($market, $owner, [
             'to_name' => trim($validated['to_name']),
             'from_name' => trim($validated['from_name']),
             'promise' => trim((string) ($validated['promise'] ?? '')),
@@ -154,11 +223,18 @@ class VoucherController extends Controller
             ...($link === null ? [] : ['link' => $link]),
         ]);
 
-        return redirect($current->url('vouchers/g/'.$key))->with('success', __('site.vouchers.giver.made'));
+        $email = ($validated['email'] ?? null) ?: ($request->boolean('notify') ? $request->user()?->email : null);
+        if ($email !== null) {
+            $this->notifier->follow($voucher, 'giver', $email);
+            $this->book->recordFollow($voucher, 'giver');
+            $this->rememberFollow($request, $voucher, 'giver');
+        }
+
+        return redirect($current->url('vouchers/g/'.$key))->with('success', __($email !== null ? 'site.vouchers.giver.made_following' : 'site.vouchers.giver.made'));
     }
 
     /** The receiver's page. Reading it changes nothing. */
-    public function show(string $market, string $token, CurrentMarket $current, PageMeta $meta): Response
+    public function show(Request $request, string $market, string $token, CurrentMarket $current, PageMeta $meta): Response
     {
         $voucher = $this->book->expireIfDue($this->byToken($token, $current));
         // What WhatsApp shows when the giver sends this link: who it is from,
@@ -180,15 +256,38 @@ class VoucherController extends Controller
                 'redeem' => $base.'/redeem',
                 'done' => $base.'/done',
                 'report' => $base.'/report',
+                'follow' => $base.'/follow',
                 'make' => $current->url('vouchers/new'),
+                'mine' => $current->url('vouchers/mine'),
             ],
             'today' => VoucherClock::today($current->get()),
+            'accountEmail' => $request->user()?->email,
+            'following' => $this->accountFollows($request, $voucher, 'receiver'),
         ]);
     }
 
-    public function open(string $market, string $token, CurrentMarket $current): RedirectResponse
+    public function open(Request $request, string $market, string $token, CurrentMarket $current): RedirectResponse
     {
-        return $this->act(fn () => $this->book->open($this->byToken($token, $current)));
+        return $this->act(fn () => $this->book->open($this->byToken($token, $current), Owner::fromRequest($request)));
+    }
+
+    /** The receiver asks for mail about this voucher (after opening it). */
+    public function receiverFollow(Request $request, string $market, string $token, CurrentMarket $current): RedirectResponse
+    {
+        $voucher = $this->byToken($token, $current);
+        if ($voucher->opened_at === null || $voucher->status === VoucherStatus::Withdrawn) {
+            return back();
+        }
+
+        return $this->followFrom($request, $voucher, 'receiver');
+    }
+
+    /** "No more mail about this voucher", from the signed link in every voucher mail. */
+    public function stop(Request $request, string $market, string $follower, CurrentMarket $current): RedirectResponse
+    {
+        VoucherFollower::query()->whereKey((int) $follower)->delete();
+
+        return redirect($current->url('vouchers'))->with('success', __('site.vouchers.activity.stopped'));
     }
 
     public function redeem(Request $request, string $market, string $token, CurrentMarket $current): RedirectResponse
@@ -218,7 +317,7 @@ class VoucherController extends Controller
     }
 
     /** The giver's page: the ticket, the receiver's link to send, and their controls. */
-    public function giver(string $market, string $key, CurrentMarket $current, PageMeta $meta): Response
+    public function giver(Request $request, string $market, string $key, CurrentMarket $current, PageMeta $meta): Response
     {
         $voucher = $this->book->expireIfDue($this->byKey($key, $current));
         $meta->set(title: __('site.vouchers.giver.meta_title', ['name' => $voucher->to_name]), image: $this->card($current), robots: 'noindex, nofollow');
@@ -236,8 +335,11 @@ class VoucherController extends Controller
                 'mail' => $base.'/mail',
                 'make' => $current->url('vouchers/new'),
                 'index' => $current->url('vouchers'),
+                'mine' => $current->url('vouchers/mine'),
             ],
             'today' => VoucherClock::today($current->get()),
+            'accountEmail' => $request->user()?->email,
+            'following' => $this->accountFollows($request, $voucher, 'giver'),
         ]);
     }
 
@@ -261,22 +363,56 @@ class VoucherController extends Controller
     }
 
     /**
-     * Both links to the giver's own address, so they can find them again on
-     * another device. The address is used for this one mail and not stored.
+     * The giver asks for mail about this voucher: the links now (to find it
+     * again on another device), then a note when something happens. Since
+     * 2026-12-26 the address is kept for that, encrypted, until they
+     * unsubscribe or the voucher goes.
      */
     public function mail(Request $request, string $market, string $key, CurrentMarket $current): RedirectResponse
     {
-        $validated = $request->validate(['email' => ['required', 'email:rfc', 'max:190']]);
-        $voucher = $this->byKey($key, $current);
+        return $this->followFrom($request, $this->byKey($key, $current), 'giver');
+    }
 
-        Mail::to($validated['email'])->send(new VoucherLinksMail(
-            toName: $voucher->to_name,
-            giverUrl: url($current->url('vouchers/g/'.$key)),
-            receiverUrl: url($current->url('vouchers/v/'.$voucher->token)),
-            language: $current->get()->language(),
-        ));
+    private function followFrom(Request $request, Voucher $voucher, string $side): RedirectResponse
+    {
+        $validated = $request->validate(['email' => ['nullable', 'email:rfc', 'max:190', 'required_without:account']]);
+        // Signed in: "use my address" sends the account's address, not a typed one.
+        $email = ($validated['email'] ?? null) ?: ($request->boolean('account') ? $request->user()?->email : null);
+        if ($email === null) {
+            return back()->withErrors(['email' => __('validation.required', ['attribute' => 'email'])]);
+        }
 
-        return back()->with('success', __('site.vouchers.giver.mailed'));
+        if (! $this->notifier->follow($voucher, $side, $email)) {
+            return back()->with('error', __('site.vouchers.activity.full'));
+        }
+        $this->book->recordFollow($voucher, $side);
+        $this->rememberFollow($request, $voucher, $side);
+
+        return back()->with('success', __('site.vouchers.activity.following_flash'));
+    }
+
+    /**
+     * This browser just asked for mail about this side of the voucher, so its
+     * page says so instead of offering the form again. In the session, not in
+     * the voucher: whoever else has the link must not learn that mail goes out.
+     */
+    private function rememberFollow(Request $request, Voucher $voucher, string $side): void
+    {
+        $request->session()->push('vouchers.following', $side.':'.$voucher->getKey());
+    }
+
+    /** Whether the signed-in account's address gets mail about this side of the voucher. */
+    private function accountFollows(Request $request, Voucher $voucher, string $side): bool
+    {
+        if (in_array($side.':'.$voucher->getKey(), (array) $request->session()->get('vouchers.following', []), true)) {
+            return true;
+        }
+
+        $email = $request->user()?->email;
+
+        return $email !== null && VoucherFollower::query()
+            ->where('voucher_id', $voucher->getKey())->where('side', $side)
+            ->where('email_hash', VoucherFollower::hashEmail($email))->exists();
     }
 
     /** @return array<string, mixed> */
@@ -363,13 +499,19 @@ class VoucherController extends Controller
         return $success === null ? back() : back()->with('success', $success);
     }
 
+    /*
+     * Found by its secret alone, in any voucher market: the language switch
+     * shows the same voucher in another language (owner, 2026-12-26). The
+     * voucher keeps its own market for its mails and its time zone. The
+     * 160-bit token is the protection, not the market in the address.
+     */
     private function byToken(string $token, CurrentMarket $current): Voucher
     {
-        return Voucher::query()->where('token', $token)->where('market', $current->value())->firstOrFail();
+        return Voucher::query()->where('token', $token)->firstOrFail();
     }
 
     private function byKey(string $key, CurrentMarket $current): Voucher
     {
-        return Voucher::query()->where('giver_key_hash', hash('sha256', $key))->where('market', $current->value())->firstOrFail();
+        return Voucher::query()->where('giver_key_hash', hash('sha256', $key))->firstOrFail();
     }
 }

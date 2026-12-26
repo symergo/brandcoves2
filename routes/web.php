@@ -1099,20 +1099,36 @@ Route::prefix('{market}')->group(function () {
      * Vouchers: a promise sent as a link (docs/features/vouchers.md). The
      * receiver's page is /v/{token}, the giver's /g/{key}; opening either
      * changes nothing, every change is a POST. All noindex.
+     *
+     * Every limit has its own prefix (the third argument): a plain
+     * `throttle:x,y` keys on the IP alone, so all such routes share one
+     * counter, and three page views used up the "3 mails per 10 minutes"
+     * before the first "Mail me" (found 2026-12-26).
      */
     Route::where(['market' => implode('|', array_map('preg_quote', (array) config('giftcoves.vouchers.markets')))])->group(function () {
         Route::get('/vouchers', [VoucherController::class, 'index'])->name('vouchers');
         Route::get('/vouchers/new', [VoucherController::class, 'create'])->name('vouchers.make');
+        // "Mijn bonnen": given and received. The sign-in route sends a guest
+        // through the site's own sign-in and back here.
+        Route::get('/vouchers/mine', [VoucherController::class, 'mine'])->name('vouchers.mine');
+        Route::get('/vouchers/sign-in', [VoucherController::class, 'signIn'])->middleware('auth')->name('vouchers.sign-in');
+        // "No more mail about this voucher", from every voucher mail. Signed,
+        // so it works from any device and nobody can stop another's; exempt
+        // from CSRF in bootstrap/app.php for the RFC 8058 one-click POST.
+        Route::match(['get', 'post'], '/vouchers/stop/{follower}', [VoucherController::class, 'stop'])
+            ->whereNumber('follower')
+            ->middleware(['signed', 'throttle:30,1,voucher-stop'])
+            ->name('vouchers.stop');
         Route::post('/vouchers', [VoucherController::class, 'store'])
-            ->middleware('throttle:10,1')
+            ->middleware('throttle:10,1,voucher-make')
             ->name('vouchers.store');
         Route::where(['token' => ShareCode::pattern(), 'key' => ShareCode::pattern()])->group(function () {
             Route::get('/vouchers/v/{token}', [VoucherController::class, 'show'])
-                ->middleware('throttle:60,1')->name('vouchers.show');
+                ->middleware('throttle:60,1,voucher-page')->name('vouchers.show');
             Route::get('/vouchers/g/{key}', [VoucherController::class, 'giver'])
-                ->middleware('throttle:60,1')->name('vouchers.giver');
+                ->middleware('throttle:60,1,voucher-page')->name('vouchers.giver');
 
-            Route::middleware('throttle:20,1')->group(function () {
+            Route::middleware('throttle:20,1,voucher-move')->group(function () {
                 Route::post('/vouchers/v/{token}/open', [VoucherController::class, 'open'])->name('vouchers.open');
                 Route::post('/vouchers/v/{token}/redeem', [VoucherController::class, 'redeem'])->name('vouchers.redeem');
                 Route::post('/vouchers/v/{token}/done', [VoucherController::class, 'receiverDone'])->name('vouchers.receiver-done');
@@ -1124,7 +1140,9 @@ Route::prefix('{market}')->group(function () {
 
             // Mail is the costly one (and could be aimed at someone else's inbox).
             Route::post('/vouchers/g/{key}/mail', [VoucherController::class, 'mail'])
-                ->middleware('throttle:3,10')->name('vouchers.mail');
+                ->middleware('throttle:3,10,voucher-mail')->name('vouchers.mail');
+            Route::post('/vouchers/v/{token}/follow', [VoucherController::class, 'receiverFollow'])
+                ->middleware('throttle:3,10,voucher-mail')->name('vouchers.follow');
         });
     });
 

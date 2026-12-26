@@ -15,5 +15,9 @@
 
 {{ $receiverUrl }}
 
+@if ($stopUrl)
+<small>{{ __('site.vouchers.activity.why') }} [{{ __('site.vouchers.activity.stop') }}]({{ $stopUrl }})</small>
+@else
 <small>{{ __('site.vouchers.mail.not_you') }}</small>
+@endif
 </x-mail::message>

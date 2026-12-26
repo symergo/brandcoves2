@@ -31,6 +31,8 @@ final class VoucherBook
     /** Receiver token length: 32 of 32 symbols = 160 bits, not guessable. */
     private const TOKEN_LENGTH = 32;
 
+    public function __construct(private readonly VoucherNotifier $notifier) {}
+
     /**
      * Make a voucher. Returns it with the giver's key, the secret in the
      * giver's own link (looked up by its hash, kept encrypted for their list).
@@ -71,15 +73,27 @@ final class VoucherBook
      * The receiver tears off the stub. Opening again (twice in a row, or a
      * voucher already asked for) is fine and changes nothing.
      */
-    public function open(Voucher $voucher): Voucher
+    public function open(Voucher $voucher, ?Owner $by = null): Voucher
     {
         if ($voucher->opened_at !== null) {
             return $voucher;
         }
 
-        return $this->move($voucher, VoucherStatus::Opened, function (Voucher $v): void {
+        return $this->move($voucher, VoucherStatus::Opened, function (Voucher $v) use ($by): void {
             $v->opened_at = now();
+            // Who opened it, so their browser or account lists it under
+            // "received". Not the giver trying their own link.
+            if ($by !== null && $by->exists() && ! $this->isOwner($v, $by)) {
+                $v->receiver_user_id = $by->user?->getKey();
+                $v->receiver_anon_id = $by->user === null ? $by->anonymous?->getKey() : null;
+            }
         });
+    }
+
+    private function isOwner(Voucher $v, Owner $by): bool
+    {
+        return ($by->user !== null && (int) $v->owner_user_id === (int) $by->user->getKey())
+            || ($by->anonymous !== null && (string) $v->owner_anon_id === (string) $by->anonymous->getKey());
     }
 
     /**
@@ -123,6 +137,12 @@ final class VoucherBook
         return $this->move($voucher, VoucherStatus::Withdrawn, function (Voucher $v): void {
             $v->withdrawn_at = now();
         });
+    }
+
+    /** Somebody asked for mail about a voucher: a count only (voucher_events), never the address. */
+    public function recordFollow(Voucher $voucher, string $side): void
+    {
+        $this->record($voucher->market, 'follow_'.$side);
     }
 
     /** Somebody reports a voucher. It stays as it is; a person looks at it. */
@@ -219,6 +239,10 @@ final class VoucherBook
             $locked->save();
 
             $this->record($locked->market, $to->value);
+
+            // Mail the other side once the change is stored, never for a
+            // change that rolled back.
+            DB::afterCommit(fn () => $this->notifier->changed($locked, $to));
 
             return $locked;
         });

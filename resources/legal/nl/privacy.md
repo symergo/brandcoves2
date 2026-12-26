@@ -1,7 +1,7 @@
 ---
 title: Privacybeleid
 summary: Wat GiftCoves over je bewaart, op welke rechtsgrond, hoe lang, en hoe je er vanaf komt.
-updated: 2026-09-29
+updated: 2026-12-26
 ---
 
 ## Kort samengevat
@@ -170,6 +170,32 @@ staat, blijft daar na het verwijderen van je account, zonder enig verband met
 jou; een voorstel dat we niet op de pagina zetten, verwijderen we 365 dagen na
 die beslissing.
 
+### Bonnen
+
+Sinds 25 december 2026 kun je op GiftCoves een bon maken: een belofte of een
+ingepakte link die je met een link naar iemand stuurt. Daarvoor bewaren we wat
+je invult: de twee voornamen, de belofte, het zinnetje erbij, de einddatum, het
+ontwerp en, bij een ingepakte link, de link zelf (versleuteld). Geen account
+nodig; we onthouden met de bezoekerscookie welke bonnen je op dit toestel maakte
+of opende, zodat ze bij Mijn bonnen staan. Wie ingelogd is, vindt ze ook op een
+ander toestel.
+
+Een e-mailadres geven bij een bon is vrijwillig. Doe je het, dan mailen we dat
+adres alleen over die ene bon: de links, en een berichtje als er iets gebeurt
+(geopend, gevraagd, een dag gekozen, gebeurd). Rechtsgrond is je toestemming,
+die je geeft door het adres in te vullen of het vakje aan te vinken. Elke mail
+heeft een link "Geen mails meer over deze bon" die zonder account werkt; dan
+wissen we het adres meteen. We bewaren het adres versleuteld, met een
+eenrichtingscode ervan om je bonnen te vinden als je inlogt met hetzelfde
+adres. We sturen nooit de belofte zelf mee in een mail, en nooit iets anders
+dan over die bon.
+
+Een bon verdwijnt, met alles wat erbij hoort en dus ook de e-mailadressen, 90
+dagen nadat hij gebeurde, verliep of werd teruggenomen; een ingepakte link 365
+dagen nadat hij werd geopend. Wat we langer bijhouden, zijn tellingen per markt
+(hoeveel bonnen er gemaakt, geopend of gevolgd werden), zonder namen, teksten of
+adressen.
+
 ### Geen geautomatiseerde besluitvorming
 
 Niets hier neemt een besluit met rechtsgevolgen voor jou of dat jou in
@@ -280,6 +306,8 @@ Staten verwerkt, onder de waarborgen hierboven.
 | Overzicht van de uitnodigingen die een lid stuurde (een eenrichtingscode, niet het adres) | 90 dagen |
 | Melding "Niet gevraagd" over een uitnodiging | 365 dagen |
 | Verzoek om geen uitnodigingen meer (een eenrichtingscode, niet het adres) | Tot het ongedaan wordt gemaakt |
+| Een bon (namen, belofte, link, ontwerp) | 90 dagen nadat hij gebeurde, verliep of werd teruggenomen; een ingepakte link 365 dagen na het openen |
+| E-mailadres bij een bon | Tot je je afmeldt via de link in elke mail, of met de bon |
 | Serverlogs | 30 dagen |
 | Analyticscookie, als je die toestond | 13 maanden |
 | Advertentiemetingcookie, als je die toestond | 90 dagen |

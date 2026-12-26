@@ -139,6 +139,9 @@ return Application::configure(basePath: dirname(__DIR__))
             // all it can do is turn emails off.
             '*/reminders/stop/*',
 
+            // The same for "no more mail about this voucher".
+            '*/vouchers/stop/*',
+
             // The same for "stop emails about my people's questions".
             '*/ask/people-emails/stop/*',
 

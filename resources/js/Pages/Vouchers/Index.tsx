@@ -1,16 +1,17 @@
 import { Head, Link } from '@inertiajs/react'
 import type { ReactElement } from 'react'
-import VoucherTicket, { EXAMPLE_VOUCHER as EXAMPLE, type VoucherView } from '../../Components/VoucherTicket'
+import VoucherTicket, { EXAMPLE_VOUCHER as EXAMPLE } from '../../Components/VoucherTicket'
 import VoucherLayout from '../../Layouts/VoucherLayout'
 import { useTranslations } from '../../useTranslations'
 
 interface Props {
-    mine: { to: string; promise: string; status: VoucherView['status']; url: string }[]
+    mineCount: number
+    mineUrl: string
     makeUrl: string
 }
 
 /** /vouchers: what this is, one button, and the visitor's own vouchers. */
-export default function Index({ mine, makeUrl }: Props) {
+export default function Index({ mineCount, mineUrl, makeUrl }: Props) {
     const { t } = useTranslations()
 
     return (
@@ -47,23 +48,11 @@ export default function Index({ mine, makeUrl }: Props) {
                 </Link>
             </section>
 
-            {mine.length > 0 && (
-                <section className="mt-12">
-                    <h2 className="vc-condensed text-[34px] leading-none">{t('vouchers.index.mine_title')}</h2>
-                    <ul className="mt-4 divide-y divide-white/15 border-y border-white/15">
-                        {mine.map((v) => (
-                            <li key={v.url}>
-                                <Link href={v.url} className="flex items-baseline justify-between gap-4 py-3 hover:text-white">
-                                    <span className="min-w-0">
-                                        <span className="block font-semibold">{v.to}</span>
-                                        <span className="block truncate text-sm text-[color:var(--vc-dim)]">{v.promise}</span>
-                                    </span>
-                                    <span className="shrink-0 text-sm text-[color:var(--vc-dim)]">{t(`vouchers.status.${v.status}`)}</span>
-                                </Link>
-                            </li>
-                        ))}
-                    </ul>
-                </section>
+            {/* Given and received live on their own page now ("Mijn bonnen"). */}
+            {mineCount > 0 && (
+                <Link href={mineUrl} className="vc-btn vc-btn-line mt-12 w-full">
+                    {t('vouchers.index.mine_link', { count: String(mineCount) })}
+                </Link>
             )}
         </>
     )

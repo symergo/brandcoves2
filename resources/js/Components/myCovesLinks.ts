@@ -35,6 +35,8 @@ export function myCovesLinks(base: string, t: (key: string) => string, signedIn:
                   // Your own gift taste, which friends' searches start from (MyTasteController).
                   { href: `${base}/my-taste`, icon: 'taste', label: t('my_taste.title') },
                   { href: `${base}/santa`, icon: 'santa', label: t('nav.santa') },
+                  // Vouchers given and received (owner, 2026-12-26), on every market.
+                  { href: `${base}/vouchers/mine`, icon: 'gift', label: t('vouchers.nav_mine') },
               ] as AccountLink[])
             : []),
     ]

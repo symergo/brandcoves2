@@ -1,7 +1,7 @@
 ---
 title: Privacy policy
 summary: What GiftCoves stores about you, on what legal basis, for how long, and how to get rid of it.
-updated: 2026-09-29
+updated: 2026-12-26
 ---
 
 ## The short version
@@ -163,6 +163,30 @@ when you delete your account. A suggestion that is on the page stays there
 after you delete your account, without any link to you; one we did not put on
 the page is deleted 365 days after that decision.
 
+### Vouchers
+
+Since 25 December 2026 you can make a voucher on GiftCoves: a promise or a
+wrapped link that you send to someone as a link. For that we store what you fill
+in: the two first names, the promise, the line with it, the end date, the design
+and, for a wrapped link, the link itself (encrypted). No account needed; the
+visitor cookie remembers which vouchers you made or opened on this device, so
+they show under My vouchers. Signed in, you find them on any device.
+
+Giving an email address on a voucher is optional. If you do, we email that
+address about that one voucher only: the links, and a note when something
+happens (opened, asked for, a day picked, it happened). The legal basis is your
+consent, given by typing the address in or ticking the box. Every email has a
+"No more emails about this voucher" link that works without an account; we then
+delete the address straight away. We keep the address encrypted, with a one-way
+code of it to find your vouchers when you sign in with the same address. We
+never put the promise itself in an email, and never send anything other than
+news about that voucher.
+
+A voucher is deleted, with everything that belongs to it including the email
+addresses, 90 days after it happened, expired or was withdrawn; a wrapped link
+365 days after it was opened. What we keep longer are counts per market (how
+many vouchers were made, opened or followed), without names, texts or addresses.
+
 ### No automated decision-making
 
 Nothing here makes a decision that produces legal effects for you or similarly
@@ -271,6 +295,8 @@ safeguards above.
 | Record of the invitations a member sent (a one-way code, not the address) | 90 days |
 | "Not asked for" report about an invitation | 365 days |
 | "No more invitations" request (a one-way code, not the address) | Until it is undone |
+| A voucher (names, promise, link, design) | 90 days after it happened, expired or was withdrawn; a wrapped link 365 days after it was opened |
+| Email address on a voucher | Until you unsubscribe with the link in every email, or with the voucher |
 | Server logs | 30 days |
 | Analytics cookie, if you allowed it | 13 months |
 | Advertising measurement cookie, if you allowed it | 90 days |
