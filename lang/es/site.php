@@ -3059,6 +3059,7 @@ return [
         ],
         'receiver' => [
             'meta_title' => ':name tiene un vale para ti',
+            'meta_description' => 'Rompe el papel y mira qué hay dentro. Una promesa entre amigos, gratis y sin cuenta.',
             'hold' => 'Mantén pulsado para rasgarlo',
             'hold_keys' => 'o mantén pulsada la tecla Intro',
             'redeem_title' => '¿Lo quieres?',

@@ -8,6 +8,7 @@ use App\Enums\VoucherStatus;
 use App\Mail\VoucherLinksMail;
 use App\Models\Voucher;
 use App\Services\Seo\PageMeta;
+use App\Services\Seo\SocialCard;
 use App\Services\Vouchers\LinkSafety;
 use App\Services\Vouchers\VoucherBook;
 use App\Services\Vouchers\VoucherClock;
@@ -45,6 +46,7 @@ class VoucherController extends Controller
         $meta->set(
             title: __('site.vouchers.meta_title'),
             description: __('site.vouchers.meta_description'),
+            image: $this->card($current),
             robots: 'noindex, nofollow',
         );
 
@@ -71,7 +73,7 @@ class VoucherController extends Controller
     /** The maker. `?to=&from=` fill the names in, for "Return the favour". */
     public function create(Request $request, CurrentMarket $current, PageMeta $meta): Response
     {
-        $meta->set(title: __('site.vouchers.make.title'), description: __('site.vouchers.meta_description'), robots: 'noindex, nofollow');
+        $meta->set(title: __('site.vouchers.make.title'), description: __('site.vouchers.meta_description'), image: $this->card($current), robots: 'noindex, nofollow');
 
         $today = VoucherClock::today($current->get());
 
@@ -155,7 +157,14 @@ class VoucherController extends Controller
     public function show(string $market, string $token, CurrentMarket $current, PageMeta $meta): Response
     {
         $voucher = $this->book->expireIfDue($this->byToken($token, $current));
-        $meta->set(title: __('site.vouchers.receiver.meta_title', ['name' => $voucher->from_name]), robots: 'noindex, nofollow');
+        // What WhatsApp shows when the giver sends this link: who it is from,
+        // the closed ticket, and nothing of the promise (the surprise).
+        $meta->set(
+            title: __('site.vouchers.receiver.meta_title', ['name' => $voucher->from_name]),
+            description: __('site.vouchers.receiver.meta_description'),
+            image: $this->card($current),
+            robots: 'noindex, nofollow',
+        );
 
         $base = $current->url('vouchers/v/'.$token);
 
@@ -208,7 +217,7 @@ class VoucherController extends Controller
     public function giver(string $market, string $key, CurrentMarket $current, PageMeta $meta): Response
     {
         $voucher = $this->book->expireIfDue($this->byKey($key, $current));
-        $meta->set(title: __('site.vouchers.giver.meta_title', ['name' => $voucher->to_name]), robots: 'noindex, nofollow');
+        $meta->set(title: __('site.vouchers.giver.meta_title', ['name' => $voucher->to_name]), image: $this->card($current), robots: 'noindex, nofollow');
 
         $base = $current->url('vouchers/g/'.$key);
 
@@ -325,6 +334,17 @@ class VoucherController extends Controller
         }
 
         return ['link' => $v->link, 'host' => WrappedLink::host($v->link), 'linkBlocked' => false];
+    }
+
+    /**
+     * The share card for voucher pages: the closed ticket, "for you", in the
+     * market's language (public/cards, drawn by scripts/voucher-cards.py).
+     * One image for every voucher, so the voucher's own link never appears in
+     * an image address.
+     */
+    private function card(CurrentMarket $current): string
+    {
+        return SocialCard::versioned(url('cards/voucher-'.$current->get()->language().'.png'));
     }
 
     private function act(Closure $move, ?string $success = null): RedirectResponse

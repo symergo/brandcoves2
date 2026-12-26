@@ -3059,6 +3059,7 @@ return [
         ],
         'receiver' => [
             'meta_title' => ':name a un bon pour toi',
+            'meta_description' => 'Déchire le papier et découvre ce qu’il y a dedans. Une promesse entre amis, gratuite et sans compte.',
             'hold' => 'Maintiens pour déchirer',
             'hold_keys' => 'ou maintiens la touche Entrée',
             'redeem_title' => 'Tu le veux ?',

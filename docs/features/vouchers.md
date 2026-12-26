@@ -155,6 +155,20 @@ then scrolls the focused field ("Voor wie?", at the top) back into view. Now
 `100svh` (with `100vh` before it for older browsers), which does not change
 while scrolling. Not reproducible with a mouse wheel; to be confirmed on the owner's iPhone.
 
+## Shared link preview (2026-12-26)
+
+Owner: "Sharing link of voucher does not have a social media image when sharing
+in WhatsApp". WhatsApp did fetch the page and the generic GiftCoves card
+(Cloudflare log), but the receiver page had no description and only the
+site's generic card. Now every voucher page has its own card,
+`public/cards/voucher-<lang>.png` (the closed ticket on the dark table, "Voor
+jou" / "Scheur hier af", "Iemand heeft iets voor je."), and the receiver page
+has `vouchers.receiver.meta_description`. One image per language on purpose:
+the promise stays a surprise, and the voucher's link (its key) never appears in
+an image address. Drawn with headless Chrome by `scripts/voucher-cards.py`;
+run it again after changing those lines. WhatsApp keeps an old preview of a link
+it already saw; a new voucher link shows the new card.
+
 ## On the home page (2026-12-26)
 
 Owner: "put the voucher feature on homepage". A band under the Secret Friend

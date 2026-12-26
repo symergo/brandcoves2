@@ -3327,6 +3327,7 @@ return [
         ],
         'receiver' => [
             'meta_title' => ':name has a voucher for you',
+            'meta_description' => 'Tear the paper off and see what\'s inside. A promise between friends, free and without an account.',
             'hold' => 'Hold to tear it open',
             'hold_keys' => 'or hold Enter',
             'redeem_title' => 'Want it?',

@@ -286,6 +286,25 @@ class VoucherTest extends TestCase
     }
 
     #[Test]
+    public function a_shared_link_shows_the_voucher_card_and_not_the_promise(): void
+    {
+        // WhatsApp builds its preview from these tags (owner, 2026-12-26: no
+        // image when sharing). The card is one image per language, so the
+        // voucher's link is never in an image address.
+        [$voucher] = $this->make(['promise' => 'Geheime verrassing']);
+        $html = (string) $this->get('/be-nl/vouchers/v/'.$voucher->token)->getContent();
+
+        $this->assertMatchesRegularExpression('~<meta property="og:image" content="[^"]*/cards/voucher-nl\.png~', $html);
+        $this->assertStringContainsString('<meta property="og:title" content="Sam heeft een bon voor je">', $html);
+        $this->assertStringContainsString('<meta property="og:description" content="Scheur het papier eraf', $html);
+        $this->assertStringNotContainsString('Geheime verrassing', $html);
+        $this->assertStringNotContainsString($voucher->token.'.png', $html);
+        $this->assertFileExists(public_path('cards/voucher-nl.png'));
+
+        $this->assertStringContainsString('/cards/voucher-en.png', (string) $this->get('/en/vouchers')->getContent());
+    }
+
+    #[Test]
     public function the_unprefixed_address_goes_to_the_visitors_market(): void
     {
         $this->withHeader('Accept-Language', 'nl-BE')->get('/vouchers')

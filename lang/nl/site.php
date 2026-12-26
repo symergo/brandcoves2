@@ -3075,6 +3075,7 @@ return [
         ],
         'receiver' => [
             'meta_title' => ':name heeft een bon voor je',
+            'meta_description' => 'Scheur het papier eraf en kijk wat erin zit. Een belofte tussen vrienden, gratis en zonder account.',
             'hold' => 'Houd vast om open te scheuren',
             'hold_keys' => 'of houd Enter ingedrukt',
             'redeem_title' => 'Wil je hem?',
