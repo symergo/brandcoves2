@@ -2414,9 +2414,10 @@ return [
     | price comes when a price does.
     */
     'vouchers' => [
-        // Markets with voucher pages. Phase 1 is Dutch and English; be-fr
-        // and es follow once their copy is written (other markets 404).
-        'markets' => ['be-nl', 'nl-nl', 'en'],
+        // Markets with voucher pages (a route constraint: other markets 404).
+        // Phase 1 was Dutch and English; French and Spanish since 2026-12-26
+        // (owner: "Also french and spanish").
+        'markets' => ['be-nl', 'nl-nl', 'en', 'be-fr', 'es'],
         'timezones' => [
             'be-nl' => 'Europe/Brussels',
             'be-fr' => 'Europe/Brussels',

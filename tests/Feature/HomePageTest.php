@@ -58,6 +58,7 @@ class HomePageTest extends TestCase
         $this->assertSame(['url' => '/be-nl/vouchers', 'make' => '/be-nl/vouchers/new'], $props['vouchers']);
         $this->get($props['vouchers']['make'])->assertOk();
 
+        config()->set('giftcoves.vouchers.markets', ['be-nl', 'nl-nl', 'en']);
         $this->assertNull($this->get('/be-fr')->assertOk()->viewData('page')['props']['vouchers']);
     }
 

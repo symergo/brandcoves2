@@ -297,13 +297,13 @@ class VoucherTest extends TestCase
     }
 
     #[Test]
-    public function the_pages_exist_only_on_the_phase_one_markets(): void
+    public function the_pages_exist_on_every_voucher_market(): void
     {
-        $this->get('/be-nl/vouchers')->assertOk();
-        $this->get('/en/vouchers')->assertOk();
-        $this->get('/nl-nl/vouchers')->assertOk();
-        $this->get('/be-fr/vouchers')->assertNotFound();
-        $this->get('/es/vouchers')->assertNotFound();
+        // French and Spanish since 2026-12-26; all five markets now.
+        foreach (['be-nl', 'nl-nl', 'en', 'be-fr', 'es'] as $market) {
+            $this->get('/'.$market.'/vouchers')->assertOk();
+            $this->get('/'.$market.'/vouchers/new')->assertOk();
+        }
     }
 
     #[Test]
@@ -336,6 +336,8 @@ class VoucherTest extends TestCase
     #[Test]
     public function a_market_without_vouchers_is_sent_to_the_english_pages(): void
     {
+        // Every market has them now; the fallback stays for a market added later.
+        config()->set('giftcoves.vouchers.markets', ['be-nl', 'nl-nl', 'en']);
         $this->withHeader('Accept-Language', 'es-ES')->get('/vouchers')->assertRedirect('/en/vouchers');
         $this->withHeader('Accept-Language', 'fr-BE')->get('/vouchers')->assertRedirect('/en/vouchers');
     }

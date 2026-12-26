@@ -228,10 +228,11 @@ the window's: with `vw` the narrower ticket in the band broke "LEN-A".
 
 ## Markets
 
-Phase 1: be-nl, nl-nl, en (`giftcoves.vouchers.markets`, a route constraint, so
-other markets 404). French and Spanish keys exist because every language must
-define every key; they are drafts, written before the Dutch and English wording
-was approved.
+All five markets since 2026-12-26 (owner: "Also french and spanish"): be-nl,
+nl-nl, en, be-fr, es (`giftcoves.vouchers.markets`, a route constraint, so a
+market not listed 404s, and `/vouchers` sends a visitor from such a market to
+the English pages). Phase 1 was be-nl, nl-nl and en; the French and Spanish
+texts were written then as drafts and went live with this step.
 
 ## Files
 
