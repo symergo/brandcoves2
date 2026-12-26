@@ -294,6 +294,13 @@ class VoucherTest extends TestCase
     }
 
     #[Test]
+    public function a_market_without_vouchers_is_sent_to_the_english_pages(): void
+    {
+        $this->withHeader('Accept-Language', 'es-ES')->get('/vouchers')->assertRedirect('/en/vouchers');
+        $this->withHeader('Accept-Language', 'fr-BE')->get('/vouchers')->assertRedirect('/en/vouchers');
+    }
+
+    #[Test]
     public function the_givers_list_shows_their_own_vouchers_only(): void
     {
         $visitor = AnonymousIdentity::create(['last_seen_at' => now()]);

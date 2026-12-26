@@ -187,8 +187,15 @@ Route::get('/', function (Request $request) {
 
 // giftcoves.com/vouchers, the address the vouchers are announced with, goes
 // to the visitor's market like the root does (302, per visitor, not cached).
+// A market without vouchers yet (be-fr, es) gets the English pages rather than
+// a 404: found on staging, where a visitor from Spain landed on /es/vouchers.
 Route::get('/vouchers', function (Request $request) {
-    return redirect('/'.MarketPreference::resolve($request)->value.'/vouchers', 302)
+    $market = MarketPreference::resolve($request)->value;
+    if (! in_array($market, (array) config('giftcoves.vouchers.markets'), true)) {
+        $market = 'en';
+    }
+
+    return redirect('/'.$market.'/vouchers', 302)
         ->header('Cache-Control', 'no-store, private');
 })->name('vouchers.root');
 
