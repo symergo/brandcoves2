@@ -102,6 +102,9 @@ FROM dunglas/frankenphp:php8.4-alpine@sha256:0b9e020d7c3c17157d8fb051f67ce329b81
 
 # pcntl and posix are what Horizon needs to supervise its workers — they have no
 # Windows build, which is why dev uses `queue:work` and production uses Horizon.
+# redis is pinned: on 2026-12-26 the next phpredis release failed to configure
+# here ("Cannot find php_phpser_api.h") and broke every build. 6.3.0 is what the
+# 2026-12-19 images run. Raise it on purpose, after a staging build passes.
 RUN install-php-extensions \
         pdo_pgsql \
         pgsql \
@@ -111,7 +114,7 @@ RUN install-php-extensions \
         opcache \
         pcntl \
         posix \
-        redis
+        redis-6.3.0
 
 WORKDIR /app
 
