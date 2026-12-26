@@ -18,13 +18,20 @@ class VoucherFollower extends Model
     /** At most this many addresses per side of one voucher: enough for a couple, too few to spam with. */
     public const PER_SIDE = 3;
 
+    /**
+     * How long the "Add to my vouchers" button in the first mail works. Longer
+     * than a sign-in link (15 minutes) because a voucher mail is often read
+     * the next day; one use, and only for this one voucher.
+     */
+    public const CLAIM_DAYS = 7;
+
     protected $guarded = [];
 
     protected $hidden = ['email', 'email_hash'];
 
     protected function casts(): array
     {
-        return ['email' => 'encrypted'];
+        return ['email' => 'encrypted', 'claimed_at' => 'datetime'];
     }
 
     /**

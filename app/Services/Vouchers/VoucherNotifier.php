@@ -7,6 +7,7 @@ namespace App\Services\Vouchers;
 use App\Enums\VoucherStatus;
 use App\Mail\VoucherActivityMail;
 use App\Mail\VoucherLinksMail;
+use App\Models\User;
 use App\Models\Voucher;
 use App\Models\VoucherFollower;
 use Carbon\CarbonImmutable;
@@ -62,9 +63,10 @@ final class VoucherNotifier
                 receiverUrl: $this->receiverUrl($voucher),
                 language: $language,
                 stopUrl: $this->stopUrl($voucher, $follower),
+                claimUrl: $this->claimUrl($voucher, $follower),
             ));
         } else {
-            $this->mail($voucher, $follower, 'following', ['name' => $voucher->from_name]);
+            $this->mail($voucher, $follower, 'following', ['name' => $voucher->from_name], $this->claimUrl($voucher, $follower));
         }
 
         return true;
@@ -97,7 +99,7 @@ final class VoucherNotifier
     }
 
     /** @param array<string, string> $params */
-    private function mail(Voucher $voucher, VoucherFollower $follower, string $event, array $params): void
+    private function mail(Voucher $voucher, VoucherFollower $follower, string $event, array $params, ?string $claimUrl = null): void
     {
         $language = $voucher->market->language();
 
@@ -108,6 +110,7 @@ final class VoucherNotifier
             pageUrl: $follower->side === 'giver' ? $this->giverUrl($voucher) : $this->receiverUrl($voucher),
             stopUrl: $this->stopUrl($voucher, $follower),
             language: $language,
+            claimUrl: $claimUrl,
         ));
     }
 
@@ -128,6 +131,26 @@ final class VoucherNotifier
     private function receiverUrl(Voucher $voucher): string
     {
         return url('/'.$voucher->market->value.'/vouchers/v/'.$voucher->token);
+    }
+
+    /**
+     * The "Add to my vouchers" button of the first mail: a one-use link,
+     * valid CLAIM_DAYS, that proves the address and puts the voucher on its
+     * account, on any device (owner, 2026-12-26). Left out when the voucher
+     * is on that address's account already.
+     */
+    private function claimUrl(Voucher $voucher, VoucherFollower $follower): ?string
+    {
+        $voucher = $voucher->fresh() ?? $voucher;
+        $user = User::query()->whereRaw('lower(email) = ?', [mb_strtolower(trim((string) $follower->email))])->first();
+        $linked = $user !== null
+            && (int) ($follower->side === 'giver' ? $voucher->owner_user_id : $voucher->receiver_user_id) === (int) $user->getKey();
+
+        return $linked ? null : URL::temporarySignedRoute(
+            'vouchers.claim',
+            now()->addDays(VoucherFollower::CLAIM_DAYS),
+            ['market' => $voucher->market->value, 'follower' => $follower->getKey()],
+        );
     }
 
     private function stopUrl(Voucher $voucher, VoucherFollower $follower): string

@@ -169,13 +169,17 @@ final class VoucherBook
             return;
         }
 
-        $byGiver = (int) $voucher->owner_user_id === (int) $user->getKey()
-            || VoucherFollower::query()->where('voucher_id', $voucher->getKey())->where('side', 'giver')
-                ->where('email_hash', VoucherFollower::hashEmail($user->email))->exists();
-
-        if (! $byGiver) {
+        if (! $this->isGiver($voucher, $user)) {
             Voucher::query()->whereKey($voucher->getKey())->whereNull('receiver_user_id')->update(['receiver_user_id' => $user->getKey()]);
         }
+    }
+
+    /** Whether this account made the voucher, or its address gets the giver's mail. */
+    public function isGiver(Voucher $voucher, User $user): bool
+    {
+        return (int) $voucher->owner_user_id === (int) $user->getKey()
+            || VoucherFollower::query()->where('voucher_id', $voucher->getKey())->where('side', 'giver')
+                ->where('email_hash', VoucherFollower::hashEmail((string) $user->email))->exists();
     }
 
     /** Somebody asked for mail about a voucher: a count only (voucher_events), never the address. */

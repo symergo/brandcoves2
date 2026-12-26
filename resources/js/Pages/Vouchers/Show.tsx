@@ -1,8 +1,9 @@
-import { Head, Link, router, useForm } from '@inertiajs/react'
+import { Head, Link, router, useForm, usePage } from '@inertiajs/react'
 import { type ReactElement, type ReactNode, useEffect, useRef, useState } from 'react'
 import VoucherCard from '../../Components/VoucherDesigns'
 import { useDay, type VoucherView } from '../../Components/VoucherTicket'
 import VoucherLayout from '../../Layouts/VoucherLayout'
+import type { SharedProps } from '../../types'
 import { useTranslations } from '../../useTranslations'
 
 interface Props {
@@ -182,10 +183,18 @@ export default function Show({ voucher, side, receiverUrl, urls, today, accountE
                         <ReturnFavour voucher={voucher} urls={urls} />
                     </>
                 )}
+                {/* Moment one: just opened, keep it (owner, 2026-12-26). */}
+                {!giver && !isLink && s === 'opened' && !accountEmail && !following && (
+                    <Keep url={urls.follow} google={urls.google} title={t('vouchers.receiver.keep_title')} lead={t('vouchers.receiver.keep_lead', { name: voucher.from })} />
+                )}
                 {!giver && !isLink && s === 'opened' && <Redeem voucher={voucher} urls={urls} today={today} />}
                 {!giver && s === 'redemption_requested' && (
                     <>
                         <Say>{voucher.proposedDate ? t('vouchers.receiver.waiting_date', { name: voucher.from, date: day(voucher.proposedDate) }) : t('vouchers.receiver.waiting', { name: voucher.from })}</Say>
+                        {/* Moment two: just asked, so they wait for an answer. */}
+                        {!accountEmail && !following && (
+                            <Keep url={urls.follow} google={urls.google} title={t('vouchers.receiver.answer_title')} lead={t('vouchers.receiver.answer_lead', { name: voucher.from })} />
+                        )}
                         <Tell voucher={voucher} />
                     </>
                 )}
@@ -203,7 +212,7 @@ export default function Show({ voucher, side, receiverUrl, urls, today, accountE
                 {!giver && s === 'withdrawn' && <Say>{t('vouchers.receiver.withdrawn', { name: voucher.from })}</Say>}
 
                 {/* Mail about the day and "it happened": a promise only; a wrapped link is done once opened. */}
-                {!giver && !isLink && ['opened', 'redemption_requested', 'date_agreed'].includes(s) && (
+                {!giver && !isLink && (accountEmail || following || s === 'date_agreed') && ['opened', 'redemption_requested', 'date_agreed'].includes(s) && (
                     <Follow
                         url={urls.follow}
                         title={t('vouchers.receiver.follow_title')}
@@ -313,6 +322,57 @@ function Tell({ voucher }: { voucher: VoucherView }) {
         <a href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer" className="vc-btn vc-btn-chalk w-full">
             {t('vouchers.receiver.tell', { name: voucher.from })}
         </a>
+    )
+}
+
+/**
+ * "Keep this voucher", for a receiver who is not signed in, at the two
+ * moments they have a reason: right after opening, and right after asking
+ * (owner, 2026-12-26). Google first when the site has it (one tap, and a
+ * proven address), then the address. Typing it signs a new address in; an
+ * address with an account gets the button in the mail instead.
+ */
+function Keep({ url, google, title, lead }: { url: string; google: string; title: string; lead: string }) {
+    const { t } = useTranslations()
+    const googleEnabled = usePage<SharedProps>().props.auth.googleEnabled
+    const mail = useForm({ email: '' })
+
+    return (
+        <form
+            onSubmit={(e) => {
+                e.preventDefault()
+                mail.post(url, { preserveScroll: true, onSuccess: () => mail.reset() })
+            }}
+            className="space-y-3 border-2 border-[#ffd60a] p-5"
+            style={{ borderRadius: 3 }}
+        >
+            <h2 className="vc-condensed text-[32px] leading-none">{title}</h2>
+            <p className="text-[15px] leading-snug text-[#c9c3b8]">{lead}</p>
+            {googleEnabled && (
+                <>
+                    {/* A plain link: the Google round trip is a full page load. */}
+                    <a href={google} className="vc-btn vc-btn-chalk w-full">
+                        {t('vouchers.receiver.keep_google')}
+                    </a>
+                    <p className="text-center text-sm text-[color:var(--vc-dim)]">{t('vouchers.receiver.keep_or')}</p>
+                </>
+            )}
+            <input
+                type="email"
+                className="vc-field"
+                value={mail.data.email}
+                aria-invalid={mail.errors.email ? true : undefined}
+                onChange={(e) => mail.setData('email', e.target.value)}
+                placeholder={t('vouchers.giver.mail_placeholder')}
+                required
+                autoComplete="email"
+            />
+            {mail.errors.email && <p className="text-sm font-semibold text-[#ff8a80]">{mail.errors.email}</p>}
+            {/* Not red: "Ik wil hem" just below is the page's main button. */}
+            <button type="submit" className="vc-btn vc-btn-line w-full" disabled={mail.processing}>
+                {t('vouchers.receiver.keep_button')}
+            </button>
+        </form>
     )
 }
 

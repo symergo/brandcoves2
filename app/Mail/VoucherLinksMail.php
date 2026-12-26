@@ -28,6 +28,7 @@ class VoucherLinksMail extends Mailable
         public readonly string $receiverUrl,
         public readonly string $language,
         public readonly ?string $stopUrl = null,
+        public readonly ?string $claimUrl = null,
     ) {}
 
     public function headers(): Headers
@@ -55,6 +56,7 @@ class VoucherLinksMail extends Mailable
             'giverUrl' => $this->giverUrl,
             'receiverUrl' => $this->receiverUrl,
             'stopUrl' => $this->stopUrl,
+            'claimUrl' => $this->claimUrl,
         ]);
     }
 }

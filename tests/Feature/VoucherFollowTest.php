@@ -35,7 +35,7 @@ class VoucherFollowTest extends TestCase
     private function make(array $input = []): array
     {
         return app(VoucherBook::class)->make(Market::BeNl, new Owner(null, null), $input + [
-            'to_name' => 'Lena', 'from_name' => 'Sam', 'promise' => 'Eén zelfgemaakte lasagne',
+            'to_name' => 'Lena', 'from_name' => 'Sam', 'promise' => 'EÃ©n zelfgemaakte lasagne',
         ]);
     }
 
@@ -60,10 +60,12 @@ class VoucherFollowTest extends TestCase
         $this->assertSame('Sam@Example.com', $follower->email);
         $this->assertStringNotContainsString('Example.com', (string) DB::table('voucher_followers')->value('email'));
         $this->assertSame(VoucherFollower::hashEmail('sam@example.com'), $follower->email_hash);
-        Mail::assertQueued(VoucherLinksMail::class, fn ($m) => $m->hasTo('Sam@Example.com'));
+        // A new address: signed in at once, so the voucher is on the account and
+        // the mail needs no "Add to my vouchers" button.
+        Mail::assertQueued(VoucherLinksMail::class, fn ($m) => $m->hasTo('Sam@Example.com') && $m->claimUrl === null);
 
         // Left empty: nothing stored, nothing sent.
-        $this->post('/logout');
+        $this->post('/be-nl/logout');
         $this->post('/be-nl/vouchers', ['to_name' => 'Noor', 'from_name' => 'Sam', 'promise' => 'Ontbijt', 'email' => '']);
         $this->assertSame(1, VoucherFollower::query()->count());
         Mail::assertQueuedCount(1);
@@ -150,19 +152,23 @@ class VoucherFollowTest extends TestCase
     }
 
     #[Test]
-    public function a_member_ticks_a_box_and_the_account_address_is_used(): void
+    public function a_member_is_not_asked_and_the_account_address_is_used(): void
     {
         Mail::fake();
         $user = User::factory()->create(['email' => 'member@example.com']);
 
         $this->actingAs($user)->get('/be-nl/vouchers/new')->assertInertia(fn ($p) => $p->where('accountEmail', 'member@example.com'));
-        $this->actingAs($user)->post('/be-nl/vouchers', ['to_name' => 'Lena', 'from_name' => 'Sam', 'promise' => 'Ontbijt', 'notify' => '1']);
+        // No box, no field: whatever else is sent, the account's address is used.
+        $this->actingAs($user)->post('/be-nl/vouchers', ['to_name' => 'Lena', 'from_name' => 'Sam', 'promise' => 'Ontbijt', 'email' => 'other@example.com'])
+            ->assertSessionHas('success', __('site.vouchers.giver.made_following'));
 
         $this->assertSame('member@example.com', VoucherFollower::query()->sole()->email);
         $voucher = Voucher::query()->sole();
+        $this->assertSame($user->id, $voucher->owner_user_id);
         $this->actingAs($user)->get('/be-nl/vouchers/mine')
             ->assertInertia(fn ($p) => $p->has('sent', 1)->where('sent.0.name', 'Lena'));
-        $this->assertSame($user->id, $voucher->owner_user_id);
+        Mail::assertQueued(VoucherLinksMail::class, fn ($m) => $m->hasTo('member@example.com') && $m->claimUrl === null);
+        $this->assertSame(0, User::query()->where('email', 'other@example.com')->count());
     }
 
     #[Test]
@@ -177,7 +183,7 @@ class VoucherFollowTest extends TestCase
         $this->assertSame($visitor->getKey(), $voucher->fresh()->receiver_anon_id);
         $this->get('/be-nl/vouchers/mine')->assertInertia(fn ($p) => $p->has('received', 1)
             ->where('received.0.name', 'Sam')
-            ->where('received.0.line', 'Eén zelfgemaakte lasagne'));
+            ->where('received.0.line', 'EÃ©n zelfgemaakte lasagne'));
 
         // Signing in takes it into the account.
         $user = User::factory()->create();
@@ -187,22 +193,106 @@ class VoucherFollowTest extends TestCase
     }
 
     #[Test]
-    public function a_signed_in_account_finds_the_vouchers_its_address_follows_from_any_device(): void
+    public function a_typed_address_alone_never_fills_an_account_list_the_mail_button_does(): void
     {
         Mail::fake();
-        [$given] = $this->make(['to_name' => 'Noor']);
-        [$received] = $this->make(['from_name' => 'Ada']);
-        $notifier = app(VoucherNotifier::class);
-        $notifier->follow($given, 'giver', 'me@example.com');
-        app(VoucherBook::class)->open($received);
-        $notifier->follow($received, 'receiver', 'ME@example.com');
-        $this->make(['to_name' => 'Somebody else']);
+        $me = User::factory()->create(['email' => 'me@example.com']);
 
-        $user = User::factory()->create(['email' => 'me@example.com']);
-        $this->actingAs($user)->get('/be-nl/vouchers/mine')->assertInertia(fn ($p) => $p
-            ->where('signedIn', true)
-            ->has('sent', 1)->where('sent.0.name', 'Noor')
-            ->has('received', 1)->where('received.0.name', 'Ada'));
+        // A stranger (or me, on another device) types my address.
+        $this->post('/be-nl/vouchers', ['to_name' => 'Noor', 'from_name' => 'Sam', 'promise' => 'Ontbijt', 'email' => 'ME@example.com'])
+            ->assertSessionHas('success', __('site.vouchers.giver.made_existing'));
+        $this->assertGuest();
+        $this->actingAs($me)->get('/be-nl/vouchers/mine')->assertInertia(fn ($p) => $p->has('sent', 0));
+        $this->post('/be-nl/logout');
+
+        $claim = null;
+        Mail::assertQueued(VoucherLinksMail::class, function ($m) use (&$claim) {
+            $claim = $m->claimUrl;
+
+            return $m->hasTo('ME@example.com') && $m->claimUrl !== null;
+        });
+
+        // Opening the link (a mail scanner does) changes nothing.
+        $this->get($claim)->assertOk()->assertInertia(fn ($p) => $p->component('Vouchers/Claim')->where('usable', true)->where('name', 'Noor'));
+        $this->assertGuest();
+        $this->assertNull(Voucher::query()->sole()->owner_user_id);
+
+        // The button: signed in as the mailbox's account, voucher on its list.
+        $voucher = Voucher::query()->sole();
+        $this->post($claim)->assertRedirect('/be-nl/vouchers/g/'.$voucher->giver_key)->assertSessionHas('success', __('site.vouchers.claim.done'));
+        $this->assertAuthenticatedAs($me);
+        $this->assertSame($me->id, $voucher->fresh()->owner_user_id);
+        $this->get('/be-nl/vouchers/mine')->assertInertia(fn ($p) => $p->has('sent', 1)->where('sent.0.name', 'Noor'));
+
+        // One use.
+        $this->post('/be-nl/logout');
+        $this->post($claim)->assertSessionHas('error', __('site.vouchers.claim.used'));
+        $this->assertGuest();
+        $this->get($claim)->assertInertia(fn ($p) => $p->where('usable', false));
+    }
+
+    #[Test]
+    public function the_claim_link_needs_its_signature(): void
+    {
+        Mail::fake();
+        [$voucher] = $this->make();
+        app(VoucherNotifier::class)->follow($voucher, 'giver', 'sam@example.com');
+        $id = VoucherFollower::query()->sole()->getKey();
+
+        $this->get('/be-nl/vouchers/claim/'.$id)->assertForbidden();
+        $this->post('/be-nl/vouchers/claim/'.$id)->assertForbidden();
+        $this->assertNull(VoucherFollower::query()->sole()->claimed_at);
+    }
+
+    #[Test]
+    public function a_signed_in_receiver_hears_the_day_without_being_asked(): void
+    {
+        Mail::fake();
+        [$voucher] = $this->make();
+        $lena = User::factory()->create(['email' => 'lena@example.com']);
+
+        $this->actingAs($lena)->post('/be-nl/vouchers/v/'.$voucher->token.'/open');
+
+        $this->assertSame('lena@example.com', VoucherFollower::query()->where('side', 'receiver')->sole()->email);
+        $this->assertSame($lena->id, $voucher->fresh()->receiver_user_id);
+        Mail::assertQueued(VoucherActivityMail::class, fn ($m) => $m->event === 'following' && $m->hasTo('lena@example.com') && $m->claimUrl === null);
+        $this->actingAs($lena)->get('/be-nl/vouchers/v/'.$voucher->token)->assertInertia(fn ($p) => $p->where('following', true));
+    }
+
+    #[Test]
+    public function the_giver_opening_their_own_link_signed_in_gets_no_receiver_mail(): void
+    {
+        Mail::fake();
+        $sam = User::factory()->create(['email' => 'sam@example.com']);
+        $this->actingAs($sam)->post('/be-nl/vouchers', ['to_name' => 'Lena', 'from_name' => 'Sam', 'promise' => 'Ontbijt']);
+        $voucher = Voucher::query()->sole();
+
+        $this->actingAs($sam)->post('/be-nl/vouchers/v/'.$voucher->token.'/open');
+
+        $this->assertSame(0, VoucherFollower::query()->where('side', 'receiver')->count());
+        $this->assertNull($voucher->fresh()->receiver_user_id);
+    }
+
+    #[Test]
+    public function keep_it_with_google_comes_back_to_the_voucher_and_follows_it(): void
+    {
+        Mail::fake();
+        config(['services.google.client_id' => 'id', 'services.google.client_secret' => 'secret']);
+        [$voucher] = $this->make();
+
+        // Closed: nothing to keep yet.
+        $this->get('/be-nl/vouchers/v/'.$voucher->token.'/google')->assertNotFound();
+
+        app(VoucherBook::class)->open($voucher);
+        $this->get('/be-nl/vouchers/v/'.$voucher->token.'/google')->assertRedirect('/be-nl/auth/google');
+        $this->assertSame('/be-nl/vouchers/v/'.$voucher->token, parse_url((string) session('url.intended'), PHP_URL_PATH));
+
+        // What the Google callback does: signs in, then the intended page.
+        $lena = User::factory()->create(['email' => 'lena@example.com']);
+        $this->actingAs($lena)->get('/be-nl/vouchers/v/'.$voucher->token)->assertOk();
+
+        $this->assertSame('lena@example.com', VoucherFollower::query()->where('side', 'receiver')->sole()->email);
+        $this->assertSame($lena->id, $voucher->fresh()->receiver_user_id);
     }
 
     #[Test]
@@ -309,15 +399,13 @@ class VoucherFollowTest extends TestCase
         $owner = User::factory()->create(['email' => 'sam@example.com']);
 
         $this->post('/be-nl/vouchers', ['to_name' => 'Lena', 'from_name' => 'Sam', 'promise' => 'Ontbijt', 'email' => 'SAM@example.com'])
-            ->assertSessionHas('success', __('site.vouchers.giver.made_following'))
-            ->assertSessionHas('action', fn ($a) => str_ends_with($a['href'], '/be-nl/vouchers/sign-in'));
+            ->assertSessionHas('success', __('site.vouchers.giver.made_existing'));
 
         $this->assertGuest();
         $this->assertNull(Voucher::query()->sole()->owner_user_id);
-
-        // Once the real owner signs in, Mijn bonnen finds it by the address.
+        // Not on their list either, until they press the button in the mail.
         $this->actingAs($owner)->get('/be-nl/vouchers/mine')
-            ->assertInertia(fn ($page) => $page->has('sent', 1));
+            ->assertInertia(fn ($page) => $page->has('sent', 0));
     }
 
     #[Test]
@@ -342,6 +430,7 @@ class VoucherFollowTest extends TestCase
         Mail::fake();
         $me = User::factory()->create(['email' => 'me@example.com']);
 
+        $this->actingAs($me)->post('/be-nl/vouchers/v/'.$this->make()[0]->token.'/open');
         $this->actingAs($me)->post('/be-nl/vouchers', ['to_name' => 'Lena', 'from_name' => 'Sam', 'promise' => 'Ontbijt', 'email' => 'other@example.com']);
 
         $this->assertAuthenticatedAs($me);

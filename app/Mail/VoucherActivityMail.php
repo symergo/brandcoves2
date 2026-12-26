@@ -30,6 +30,7 @@ class VoucherActivityMail extends Mailable
         public readonly string $pageUrl,
         public readonly string $stopUrl,
         public readonly string $language,
+        public readonly ?string $claimUrl = null,
     ) {}
 
     public function envelope(): Envelope
@@ -55,6 +56,7 @@ class VoucherActivityMail extends Mailable
             'params' => $this->params,
             'pageUrl' => $this->pageUrl,
             'stopUrl' => $this->stopUrl,
+            'claimUrl' => $this->claimUrl,
         ]);
     }
 }

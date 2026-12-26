@@ -73,8 +73,9 @@ class VoucherController extends Controller
     /**
      * "Mijn bonnen": what this browser or account gave and received. A guest
      * sees this browser's; signing in (the site's own sign-in) adds what the
-     * account made and opened, and every voucher where the account's address
-     * asked for mail, from any device.
+     * account made, opened, or took in with the "Add to my vouchers" button
+     * of a voucher mail. Never by a typed address alone (owner, 2026-12-26):
+     * anybody can type anybody's address.
      */
     public function mine(Request $request, CurrentMarket $current, PageMeta $meta): Response
     {
@@ -118,23 +119,15 @@ class VoucherController extends Controller
     /** @return Builder<Voucher> */
     private function sentQuery(Owner $owner): Builder
     {
-        return Voucher::query()->where(function (Builder $q) use ($owner): void {
-            $owner->scope($q);
-            if ($owner->user !== null) {
-                $q->orWhereIn('id', VoucherFollower::query()->select('voucher_id')->where('side', 'giver')->where('email_hash', VoucherFollower::hashEmail($owner->user->email)));
-            }
-        });
+        return $owner->scope(Voucher::query());
     }
 
     /** @return Builder<Voucher> */
     private function receivedQuery(Owner $owner): Builder
     {
-        return Voucher::query()->where(function (Builder $q) use ($owner): void {
-            $owner->scope($q, 'receiver_user_id', 'receiver_anon_id');
-            if ($owner->user !== null) {
-                $q->orWhereIn('id', VoucherFollower::query()->select('voucher_id')->where('side', 'receiver')->where('email_hash', VoucherFollower::hashEmail($owner->user->email)));
-            }
-        })->where('status', '!=', 'withdrawn');
+        return Voucher::query()
+            ->where(fn (Builder $q) => $owner->scope($q, 'receiver_user_id', 'receiver_anon_id'))
+            ->where('status', '!=', 'withdrawn');
     }
 
     /** The maker. `?to=&from=` fill the names in, for "Return the favour". */
@@ -154,7 +147,7 @@ class VoucherController extends Controller
                 // ?wrap=1 opens the maker on "wrap a link".
                 'kind' => $request->query('wrap') === '1' ? 'link' : 'promise',
             ],
-            // A signed-in member ticks a box instead of typing their address.
+            // Signed in: no field, the account's address gets the mail.
             'accountEmail' => $request->user()?->email,
         ]);
     }
@@ -187,7 +180,6 @@ class VoucherController extends Controller
             // Optional: updates about this voucher. Typing it in (or ticking
             // the box, signed in) is the consent, for this voucher only.
             'email' => ['nullable', 'email:rfc', 'max:190'],
-            'notify' => ['nullable', 'boolean'],
         ], [
             'not_regex' => __('site.vouchers.make.no_links'),
             'until.after_or_equal' => __('site.vouchers.make.until_past'),
@@ -226,19 +218,20 @@ class VoucherController extends Controller
             ...($link === null ? [] : ['link' => $link]),
         ]);
 
-        $email = ($validated['email'] ?? null) ?: ($request->boolean('notify') ? $request->user()?->email : null);
-        if ($email !== null) {
-            $this->notifier->follow($voucher, 'giver', $email);
-            $this->book->recordFollow($voucher, 'giver');
-            $this->rememberFollow($request, $voucher, 'giver');
-            $signedIn = $this->signInByEmail($request, $voucher, 'giver', $email, $voucher->from_name);
+        if ($request->user() !== null) {
+            // Signed in: the address is known, so it is not asked (owner,
+            // 2026-12-26: "Dont ask for email if logged in").
+            $this->followAsAccount($request, $voucher, 'giver');
+            $message = 'site.vouchers.giver.made_following';
+        } elseif (filled($validated['email'] ?? null)) {
+            $message = match ($this->followByEmail($request, $voucher, 'giver', (string) $validated['email'])) {
+                'new' => 'site.vouchers.giver.made_signed_in',
+                'existing' => 'site.vouchers.giver.made_existing',
+                default => 'site.vouchers.giver.made_following',
+            };
+        } else {
+            $message = 'site.vouchers.giver.made';
         }
-
-        $message = match (true) {
-            $email === null => 'site.vouchers.giver.made',
-            $signedIn ?? false => 'site.vouchers.giver.made_signed_in',
-            default => 'site.vouchers.giver.made_following',
-        };
 
         return redirect($current->url('vouchers/g/'.$key))->with('success', __($message));
     }
@@ -250,6 +243,10 @@ class VoucherController extends Controller
         // Signed in: the voucher joins this account's "Mijn bonnen".
         if ($request->user() !== null) {
             $this->book->addToAccount($voucher, $request->user(), 'receiver');
+            // Back from "Keep it with Google": what they pressed was "keep it".
+            if ($request->session()->pull('vouchers.keep') === $voucher->getKey()) {
+                $this->followAsAccount($request, $voucher, 'receiver');
+            }
         }
         // What WhatsApp shows when the giver sends this link: who it is from,
         // the closed ticket, and nothing of the promise (the surprise).
@@ -271,6 +268,7 @@ class VoucherController extends Controller
                 'done' => $base.'/done',
                 'report' => $base.'/report',
                 'follow' => $base.'/follow',
+                'google' => $base.'/google',
                 'make' => $current->url('vouchers/new'),
                 'mine' => $current->url('vouchers/mine'),
             ],
@@ -282,7 +280,31 @@ class VoucherController extends Controller
 
     public function open(Request $request, string $market, string $token, CurrentMarket $current): RedirectResponse
     {
-        return $this->act(fn () => $this->book->open($this->byToken($token, $current), Owner::fromRequest($request)));
+        $voucher = $this->byToken($token, $current);
+        $response = $this->act(fn () => $this->book->open($voucher, Owner::fromRequest($request)));
+
+        // Signed in: opening it is reason enough to hear the day; the
+        // address is known, so it is not asked.
+        if ($request->user() !== null) {
+            $this->followAsAccount($request, $voucher->fresh(), 'receiver');
+        }
+
+        return $response;
+    }
+
+    /**
+     * "Keep it with Google" on the opened voucher: the site's own Google
+     * sign-in, and back here, where show() follows it with the account.
+     */
+    public function keepWithGoogle(Request $request, string $market, string $token, CurrentMarket $current): RedirectResponse
+    {
+        $voucher = $this->byToken($token, $current);
+        abort_if(blank(config('services.google.client_id')) || $voucher->opened_at === null, 404);
+
+        $request->session()->put('vouchers.keep', $voucher->getKey());
+        redirect()->setIntendedUrl($current->url('vouchers/v/'.$token));
+
+        return redirect($current->url('auth/google'));
     }
 
     /** The receiver asks for mail about this voucher (after opening it). */
@@ -304,6 +326,57 @@ class VoucherController extends Controller
         return redirect($current->url('vouchers'))->with('success', __('site.vouchers.activity.stopped'));
     }
 
+    /**
+     * "Add to my vouchers", from the first voucher mail: a page with one
+     * button. Opening the link changes nothing, because mail scanners open
+     * every link; pressing the button proves the address.
+     */
+    public function claim(Request $request, string $market, string $follower, CurrentMarket $current, PageMeta $meta): Response
+    {
+        $meta->set(title: __('site.vouchers.claim.title'), robots: 'noindex, nofollow');
+        $row = VoucherFollower::query()->with('voucher')->find((int) $follower);
+        $usable = $row !== null && $row->claimed_at === null && $row->voucher !== null;
+
+        return Inertia::render('Vouchers/Claim', [
+            'usable' => $usable,
+            'side' => $usable ? $row->side : null,
+            // The other person's name: "je bon voor Lena" / "je bon van Sam".
+            'name' => $usable ? ($row->side === 'giver' ? $row->voucher->to_name : $row->voucher->from_name) : null,
+            'confirmUrl' => $request->fullUrl(),
+            'signInUrl' => $current->url('vouchers/sign-in'),
+        ]);
+    }
+
+    /**
+     * The button: signs in with the address the mail went to (proven: whoever
+     * pressed it has the mailbox), on this device, and puts the voucher on
+     * that account. One use.
+     */
+    public function claimConfirm(Request $request, string $market, string $follower, CurrentMarket $current): RedirectResponse
+    {
+        $row = VoucherFollower::query()->with('voucher')->find((int) $follower);
+        $used = fn () => redirect($current->url('vouchers/mine'))->with('error', __('site.vouchers.claim.used'));
+
+        if ($row === null || $row->voucher === null) {
+            return $used();
+        }
+        // The update is the lock: of two presses at once, one wins.
+        if (VoucherFollower::query()->whereKey($row->getKey())->whereNull('claimed_at')->update(['claimed_at' => now()]) === 0) {
+            return $used();
+        }
+
+        $voucher = $row->voucher;
+        $user = $this->emailSignIn->signIn($request, (string) $row->email, $row->side === 'giver' ? $voucher->from_name : $voucher->to_name, $voucher->market->value);
+        if ($user === null) {
+            return $used();
+        }
+        $this->book->addToAccount($voucher, $user, $row->side);
+
+        $path = $row->side === 'giver' ? 'vouchers/g/'.$voucher->giver_key : 'vouchers/v/'.$voucher->token;
+
+        return redirect($current->url($path))->with('success', __('site.vouchers.claim.done'));
+    }
+
     public function redeem(Request $request, string $market, string $token, CurrentMarket $current): RedirectResponse
     {
         $validated = $request->validate([
@@ -312,10 +385,16 @@ class VoucherController extends Controller
 
         $voucher = $this->byToken($token, $current);
 
-        return $this->act(
+        $response = $this->act(
             fn () => $this->book->redeem($voucher, $validated['date'] ?? null),
             __('site.vouchers.receiver.redeemed', ['name' => $voucher->from_name]),
         );
+
+        if ($request->user() !== null) {
+            $this->followAsAccount($request, $voucher->fresh(), 'receiver');
+        }
+
+        return $response;
     }
 
     public function receiverDone(string $market, string $token, CurrentMarket $current): RedirectResponse
@@ -392,21 +471,66 @@ class VoucherController extends Controller
 
     private function followFrom(Request $request, Voucher $voucher, string $side): RedirectResponse
     {
-        $validated = $request->validate(['email' => ['nullable', 'email:rfc', 'max:190', 'required_without:account']]);
-        // Signed in: "use my address" sends the account's address, not a typed one.
-        $email = ($validated['email'] ?? null) ?: ($request->boolean('account') ? $request->user()?->email : null);
-        if ($email === null) {
-            return back()->withErrors(['email' => __('validation.required', ['attribute' => 'email'])]);
+        // Signed in: one button, the account's address (it is not asked).
+        if ($request->user() !== null) {
+            return $this->followAsAccount($request, $voucher, $side)
+                ? back()->with('success', __('site.vouchers.activity.following_flash'))
+                : back()->with('error', __('site.vouchers.activity.full'));
         }
 
-        if (! $this->notifier->follow($voucher, $side, $email)) {
-            return back()->with('error', __('site.vouchers.activity.full'));
+        $validated = $request->validate(['email' => ['required', 'email:rfc', 'max:190']]);
+
+        return match ($this->followByEmail($request, $voucher, $side, $validated['email'])) {
+            'full' => back()->with('error', __('site.vouchers.activity.full')),
+            'new' => back()->with('success', __('site.vouchers.activity.following_signed_in')),
+            'existing' => back()->with('success', __('site.vouchers.activity.following_existing')),
+            default => back()->with('success', __('site.vouchers.activity.following_flash')),
+        };
+    }
+
+    /**
+     * Signed in: mail about this side goes to the account's address, without
+     * asking for it (owner, 2026-12-26: "Dont ask for email if logged in").
+     * Not for the giver trying their own receiver link, and not for a
+     * wrapped link's receiver (nothing more happens to it). False when the
+     * side is full.
+     */
+    private function followAsAccount(Request $request, Voucher $voucher, string $side): bool
+    {
+        $user = $request->user();
+        if ($user === null || blank($user->email) || $this->accountFollows($request, $voucher, $side)) {
+            return true;
+        }
+        if ($side === 'receiver' && ($voucher->isLink() || $voucher->opened_at === null || $this->book->isGiver($voucher, $user))) {
+            return true;
+        }
+
+        $this->book->addToAccount($voucher, $user, $side);
+        if (! $this->notifier->follow($voucher, $side, (string) $user->email)) {
+            return false;
         }
         $this->book->recordFollow($voucher, $side);
         $this->rememberFollow($request, $voucher, $side);
-        $signedIn = $this->signInByEmail($request, $voucher, $side, $email, $side === 'giver' ? $voucher->from_name : $voucher->to_name);
 
-        return back()->with('success', __($signedIn ? 'site.vouchers.activity.following_signed_in' : 'site.vouchers.activity.following_flash'));
+        return true;
+    }
+
+    /**
+     * A guest typed their address: sign them in by it first (see
+     * signInByEmail), then follow, so the first mail knows whether the
+     * voucher is on the account already. 'new', 'existing' or 'full'.
+     */
+    private function followByEmail(Request $request, Voucher $voucher, string $side, string $email): string
+    {
+        $result = $this->signInByEmail($request, $voucher, $side, $email, $side === 'giver' ? $voucher->from_name : $voucher->to_name);
+
+        if (! $this->notifier->follow($voucher, $side, $email)) {
+            return 'full';
+        }
+        $this->book->recordFollow($voucher, $side);
+        $this->rememberFollow($request, $voucher, $side);
+
+        return $result;
     }
 
     /**
@@ -418,35 +542,26 @@ class VoucherController extends Controller
      * - an address with no account yet gets one at once, unconfirmed, and the
      *   voucher goes on its Mijn bonnen. Pressing a sign-in link later
      *   confirms it, as everywhere on the site;
-     * - an address that already has an account is NOT signed in: typing
-     *   somebody's address must never open their account. The message then
-     *   offers "sign in" instead, and once in they find the voucher anyway
-     *   (Mijn bonnen matches followers on the address).
+     * - an address that already has an account is NOT signed in and the
+     *   voucher is NOT put on it: typing somebody's address must never open
+     *   their account or fill their list. The first mail carries the "Add to
+     *   my vouchers" button for that (claim()), the proof on any device.
      *
-     * True when this request signed somebody in.
+     * 'new' when this request signed somebody in, else 'existing'.
      */
-    private function signInByEmail(Request $request, Voucher $voucher, string $side, string $email, ?string $name): bool
+    private function signInByEmail(Request $request, Voucher $voucher, string $side, string $email, ?string $name): string
     {
-        if ($request->user() !== null) {
-            return false;
-        }
-
         $user = $this->emailSignIn->signIn($request, $email, $name, $voucher->market->value, proven: false);
 
         if ($user === null) {
-            $request->session()->flash('action', [
-                'label' => __('site.vouchers.activity.sign_in'),
-                'href' => app(CurrentMarket::class)->url('vouchers/sign-in'),
-            ]);
-
-            return false;
+            return 'existing';
         }
 
         // The voucher this browser made or opened as a guest moved across
         // with the merge; this covers the side typed just now as well.
         $this->book->addToAccount($voucher->fresh(), $user, $side);
 
-        return true;
+        return 'new';
     }
 
     /**

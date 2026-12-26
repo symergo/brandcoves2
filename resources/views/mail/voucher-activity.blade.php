@@ -13,5 +13,13 @@
 {{ __('site.vouchers.activity.button') }}
 </x-mail::button>
 
+@if ($claimUrl)
+{{ __('site.vouchers.mail.claim_line') }}
+
+<x-mail::button :url="$claimUrl" color="success">
+{{ __('site.vouchers.mail.claim_button') }}
+</x-mail::button>
+
+@endif
 <small>{{ __('site.vouchers.activity.why') }} [{{ __('site.vouchers.activity.stop') }}]({{ $stopUrl }})</small>
 </x-mail::message>

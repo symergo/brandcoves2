@@ -239,10 +239,26 @@ Owner: "allow providing email to stay informed about voucher activity", then
 
 - **Who can ask.** The giver: in the maker (optional field, "Van jou") or on
   the giver page. The receiver: on the receiver page once it is open, promises
-  only (a wrapped link has nothing to follow after opening). A signed-in member
-  gets a box to tick (maker) or one button ("Gebruik jij@..."), which uses the
-  account's address; nobody types it twice, and nothing is ticked for them.
-- **The consent is the act**: typing the address in, or ticking. It covers this
+  only (a wrapped link has nothing to follow after opening).
+- **Signed in, the address is never asked** (owner, 2026-12-26: "Dont ask for
+  email if logged in"). The account's address is used without a field or a box:
+  making a voucher, opening one (promises only, not the giver trying their own
+  link) and asking for it follow it automatically; the maker says where mail
+  goes ("Updates over deze bon gaan naar :email"). Elsewhere a signed-in person
+  sees one button with their address instead of a field. Every mail still has
+  the one-click way out, which is the safeguard for not asking.
+- **The receiver is asked at the two moments they have a reason** (owner,
+  2026-12-26: "How can we capture the receivers email?"): right after opening
+  ("Bewaar deze bon", under the ticket, above "Wil je hem?") and right after
+  asking for it ("Hoor het antwoord"). Google first when the site has it (one
+  tap, a proven address: `vouchers.google` sets the way back, the site's Google
+  sign-in returns to the voucher, which then follows it), then the address.
+  Never before opening: an e-mail wall in front of the surprise kills it. **The
+  giver cannot type the receiver's address** for us to mail, on purpose: the
+  receiver never agreed to mail from us, it would make the site a mailer for
+  strangers' messages (phishing and spam, and the deliverability of every
+  GiftCoves mail with it), and sending the link is the giver's own moment.
+- **The consent is the act**: typing the address in. It covers this
   one voucher only. Every mail has "Geen mails meer over deze bon": a signed
   link (`vouchers.stop`, GET and the RFC 8058 one-click POST, exempt from CSRF
   like the reminders' link) that deletes the row at once, plus the
@@ -269,23 +285,38 @@ Owner: "allow providing email to stay informed about voucher activity", then
 the landing page (a button with the count) and the site's account menu
 (`myCovesLinks`). Built on the site's own accounts, no voucher accounts:
 
-- **Given**: the owner columns (this browser, or the account) plus, signed in,
-  every voucher where the account's address follows the giver side.
+- **Given**: the owner columns (this browser, or the account).
 - **Received**: `vouchers.receiver_user_id` / `receiver_anon_id`, set when the
-  voucher is opened (not when the giver opens their own link to try it), plus,
-  signed in, every voucher the account's address follows as receiver.
-  Withdrawn ones are left out. A received voucher that is still closed shows
+  voucher is opened (not when the giver opens their own link to try it).
+  Withdrawn ones are left out.
+- **Never by a typed address alone** (owner, 2026-12-26). Until then the list
+  also took every voucher the account's address followed; but anybody can type
+  anybody's address, so a stranger could put vouchers with their own words on
+  someone's account. Now a voucher reaches an account only by being made,
+  opened or followed by it signed in, by a new address signing in (below), or
+  by the button in the mail (next point). A received voucher that is still closed shows
   "Nog dicht", never the promise.
 - **Typing an address signs a guest in** (owner, 2026-12-26: "When entering an email on a
   voucher, log the person in"). In the maker, the giver's "Mail me" and the receiver's field, by the
   site's own rule for a typed address (auth.md, "Unconfirmed accounts"): an address with no account
   gets one at once, unconfirmed (no site mail until a sign-in link is pressed; the voucher mails
   were asked for, so they go), and the voucher lands on its Mijn bonnen. An address that already
-  has an account is **not** signed in: typing somebody's address must never open their account.
-  The message then ends in "Meld je aan om hem bij Mijn bonnen te zien", and once signed in they
-  find it by the address. Already signed in: nothing changes, whatever is typed. It does tell a
+  has an account is **not** signed in and the voucher is not put on it: typing somebody's address
+  must never open their account or fill their list. The message says the button in the mail does
+  it. Already signed in: the typed address is ignored, the account's is used. It does tell a
   stranger whether an address has an account here, the same trade-off the owner accepted on the
   sign-in form. `VoucherController::signInByEmail`.
+- **"Bewaar bij Mijn bonnen", the button in the first mail** (owner, 2026-12-26: "To link it to
+  the account on another device requires a magic link"). The first mail of each address (the
+  giver's links, the receiver's "Je bon van ...") carries it unless the voucher is on that
+  address's account already. It is a signed link (`vouchers.claim`), valid 7 days
+  (`VoucherFollower::CLAIM_DAYS`; a sign-in link lasts 15 minutes, too short for a mail read the
+  next day), one use (`voucher_followers.claimed_at`, the update is the lock), for this one voucher.
+  Opening it shows a page with one button, because mail scanners open every link; the button
+  signs in with that address, proven (a new account is confirmed by it), on this device, and puts
+  the voucher on the account. Used or expired: the page says so and offers the site's sign-in.
+  The language links on that page lead to a 403 (the signature covers the market in the path);
+  nobody needs them there.
 - **Following a link while signed in** puts the voucher on the list (owner,
   2026-12-26): the receiver's link fills `receiver_user_id`, the giver's link
   `owner_user_id`, only when empty (never taking it off another account), and
@@ -327,7 +358,7 @@ texts were written then as drafts and went live with this step.
 
 `app/Enums/VoucherStatus.php`, `app/Models/Voucher.php`, `app/Models/VoucherFollower.php`,
 `app/Services/Vouchers/VoucherNotifier.php`, `app/Mail/VoucherActivityMail.php`,
-`resources/views/mail/voucher-activity.blade.php`, `resources/js/Pages/Vouchers/Mine.tsx`,
+`resources/views/mail/voucher-activity.blade.php`, `resources/js/Pages/Vouchers/Mine.tsx`, `resources/js/Pages/Vouchers/Claim.tsx`,
 migration `2026_12_27_000100_voucher_followers.php`, tests `tests/Feature/VoucherFollowTest.php`,
 `app/Services/Vouchers/{VoucherBook,VoucherClock,VoucherRefused}.php`,
 `app/Http/Controllers/VoucherController.php`, `app/Mail/VoucherLinksMail.php`,

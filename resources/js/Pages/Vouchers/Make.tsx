@@ -58,7 +58,6 @@ export default function Make({ storeUrl, today, lastDay, prefill, accountEmail }
         link: '',
         design: 'ticket' as Design,
         email: '',
-        notify: false,
     })
     const wrap = kind === 'link'
     const someone = form.data.to_name.trim() || t('vouchers.make.someone')
@@ -80,8 +79,9 @@ export default function Make({ storeUrl, today, lastDay, prefill, accountEmail }
         e.preventDefault()
         // Only what this kind of voucher has: a link with no end date, a promise with no link.
         form.transform((data) => {
-            const { link, until: day, email, notify, ...rest } = data
-            const mail = accountEmail ? { notify } : { email }
+            const { link, until: day, email, ...rest } = data
+            // Signed in: nothing to send, the server uses the account's address.
+            const mail = accountEmail ? {} : { email }
             return wrap ? { ...rest, ...mail, link } : { ...rest, ...mail, until: day }
         })
         form.post(storeUrl)
@@ -207,15 +207,14 @@ export default function Make({ storeUrl, today, lastDay, prefill, accountEmail }
                     </label>
 
                     {/*
-                     * Updates about this voucher (owner, 2026-12-26). Optional, and
-                     * the consent is the act itself: typing the address in, or
-                     * ticking the box when signed in. Never ticked for them.
+                     * Updates about this voucher (owner, 2026-12-26). A guest
+                     * types an address (optional; that is the consent). Signed
+                     * in, the address is known and not asked ("Dont ask for
+                     * email if logged in"): one line says where mail goes, and
+                     * every mail has the way out.
                      */}
                     {accountEmail ? (
-                        <label className="flex items-start gap-3 text-[15px] leading-snug">
-                            <input type="checkbox" className="mt-1 h-5 w-5 shrink-0 accent-[#ffd60a]" checked={form.data.notify} onChange={(e) => form.setData('notify', e.target.checked)} />
-                            <span>{t('vouchers.make.notify_account', { name: someone, email: accountEmail })}</span>
-                        </label>
+                        <p className="text-[15px] leading-snug text-[color:var(--vc-dim)]">{t('vouchers.make.account_line', { email: accountEmail })}</p>
                     ) : (
                         <label className="block">
                             <Label>{t('vouchers.make.email_label')}</Label>

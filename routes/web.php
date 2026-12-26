@@ -1119,6 +1119,17 @@ Route::prefix('{market}')->group(function () {
             ->whereNumber('follower')
             ->middleware(['signed', 'throttle:30,1,voucher-stop'])
             ->name('vouchers.stop');
+        // "Add to my vouchers" from the first voucher mail: signed, one use,
+        // CLAIM_DAYS valid. Opening shows a button; only the button signs in
+        // (mail scanners open links, they do not press buttons).
+        Route::get('/vouchers/claim/{follower}', [VoucherController::class, 'claim'])
+            ->whereNumber('follower')
+            ->middleware(['signed', 'throttle:20,1,voucher-claim'])
+            ->name('vouchers.claim');
+        Route::post('/vouchers/claim/{follower}', [VoucherController::class, 'claimConfirm'])
+            ->whereNumber('follower')
+            ->middleware(['signed', 'throttle:20,1,voucher-claim'])
+            ->name('vouchers.claim.confirm');
         Route::post('/vouchers', [VoucherController::class, 'store'])
             ->middleware('throttle:10,1,voucher-make')
             ->name('vouchers.store');
@@ -1143,6 +1154,10 @@ Route::prefix('{market}')->group(function () {
                 ->middleware('throttle:3,10,voucher-mail')->name('vouchers.mail');
             Route::post('/vouchers/v/{token}/follow', [VoucherController::class, 'receiverFollow'])
                 ->middleware('throttle:3,10,voucher-mail')->name('vouchers.follow');
+            // "Keep it with Google": back to this voucher after the site's
+            // Google sign-in, which then follows it with the account's address.
+            Route::get('/vouchers/v/{token}/google', [VoucherController::class, 'keepWithGoogle'])
+                ->middleware(['guest', 'throttle:20,1,voucher-move'])->name('vouchers.google');
         });
     });
 
