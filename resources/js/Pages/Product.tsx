@@ -30,6 +30,16 @@ interface Offer {
     /** Set only on direct links, which bypass the click-recording redirector. */
     beacon: string | null
     needsPriceTimestamp: boolean
+    /** The day a shop last confirmed this offer, when too long ago to say "in stock". */
+    checkedOn: string | null
+}
+
+interface RowProduct {
+    id: number
+    title: string
+    image: string | null
+    price: number | null
+    url: string
 }
 
 interface Props {
@@ -69,6 +79,15 @@ interface Props {
     /** The same product on Amazon by its matched ASIN, shown among the offers without a price. */
     amazonLink?: { url: string; host: string; icon: string; title: string } | null
     /**
+     * What the shops answered when the page asked them again, after it was shown.
+     * Null when nothing needed asking. See docs/features/offer-freshness.md.
+     */
+    liveCheck?: {
+        product: Pick<Props['product'], 'minPrice' | 'maxPrice' | 'previousPrice' | 'discountPercent' | 'inStock' | 'merchantCount'>
+        offers: Offer[]
+        similar: RowProduct[]
+    } | null
+    /**
      * The shop's own description, in paragraphs, plus whose it is. Null when no
      * offer on this group carries one worth a section — see ProductDescription.
      */
@@ -84,7 +103,7 @@ interface Props {
         coves: { title: string; url: string }[]
         band: { euros: number; url: string } | null
         /** Kept on the same lists as this one by enough different people. */
-        alsoOn: { id: number; title: string; image: string | null; price: number | null; url: string }[]
+        alsoOn: RowProduct[]
     }
 }
 
@@ -113,7 +132,11 @@ function reportClick(offer: Offer): void {
     }
 }
 
-export default function Product({ product, offers, giftTags, alert, amazonLink, description, signals }: Props) {
+export default function Product({ product: stored, offers: storedOffers, giftTags, alert, amazonLink, liveCheck, description, signals }: Props) {
+    // The page is shown with what we have stored; the shops' answer, when it comes, takes its place.
+    const product = { ...stored, ...liveCheck?.product }
+    const offers = liveCheck?.offers ?? storedOffers
+    const similar = liveCheck?.similar ?? []
     const { market, seoTitle, canonical } = usePage<SharedProps>().props
     const { t, n } = useTranslations()
     // Which picture's resized address failed, not a flag: Inertia keeps this
@@ -124,6 +147,8 @@ export default function Product({ product, offers, giftTags, alert, amazonLink, 
     const [wholeDescription, setWholeDescription] = useState(false)
     // The cheapest offer that can be bought: its button also stands beside the price.
     const best = offers.find((offer) => offer.isBuyable) ?? null
+    const soldOut = offers.length > 0 && best === null
+    const soldOutShops = [...new Set(offers.map((offer) => offer.merchant))]
     const resizedFailed = hasResized(product.imageToken, product.imageSizes) && failedImage === product.image
 
     // Remembered on this device, for the "you looked at" band. After mount,
@@ -271,7 +296,15 @@ export default function Product({ product, offers, giftTags, alert, amazonLink, 
                       one step up, one step down, and tabular figures so a
                       price does not jog when it changes.
                     */}
-                    {product.minPrice !== null && (
+                    {/* Sold out takes the price's place: a price nobody can pay is not the answer. */}
+                    {soldOut && (
+                        <p role="status" className="mt-5 text-xl font-semibold sm:text-2xl">
+                            {soldOutShops.length === 1
+                                ? t('product.sold_out_at', { shop: soldOutShops[0] })
+                                : t('product.sold_out_everywhere')}
+                        </p>
+                    )}
+                    {!soldOut && product.minPrice !== null && (
                         <div className="mt-5 flex flex-wrap items-baseline gap-3">
                             <span className="text-3xl font-semibold tabular-nums sm:text-4xl">{formatPrice(product.minPrice, market)}</span>
 
@@ -300,7 +333,7 @@ export default function Product({ product, offers, giftTags, alert, amazonLink, 
                       big number above stays the lowest price: it is the answer
                       to "what does it cost". The range says the rest.
                     */}
-                    <p className="mt-2 text-sm text-ink-soft">
+                    {!soldOut && <p className="mt-2 text-sm text-ink-soft">
                         {product.merchantCount > 1 ? (
                             <>
                                 {product.maxPrice !== null && product.minPrice !== null && product.maxPrice > product.minPrice && (
@@ -316,7 +349,7 @@ export default function Product({ product, offers, giftTags, alert, amazonLink, 
                         ) : (
                             t('product.one_shop')
                         )}
-                    </p>
+                    </p>}
 
                     <div className="mt-5 flex flex-wrap items-start gap-3">
                         {/*
@@ -399,6 +432,9 @@ export default function Product({ product, offers, giftTags, alert, amazonLink, 
                 </div>
             </div>
 
+            {/* Sold out everywhere: the same kind of thing that can be bought (SimilarInStock). */}
+            {similar.length > 0 && <ProductRow id="similar-heading" title={t('product.similar_in_stock')} products={similar} />}
+
             {/*
               The offer table IS the product. Everything above gives it context.
             */}
@@ -408,28 +444,7 @@ export default function Product({ product, offers, giftTags, alert, amazonLink, 
               details, before the offers: it is where a gift-giver who is not
               sure about this one looks next.
             */}
-            {signals.alsoOn.length > 0 && (
-                <section className="mt-12" aria-labelledby="also-on-heading">
-                    <h2 id="also-on-heading" className="mb-4 text-xl font-semibold">{t('product.also_on')}</h2>
-                    <ul className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-                        {signals.alsoOn.map((other) => (
-                            <li key={other.id}>
-                                <Link href={other.url} className="group block">
-                                    <div className="aspect-square overflow-hidden rounded-lg border border-line bg-card">
-                                        {other.image && (
-                                            <img src={other.image} alt="" loading="lazy" className="h-full w-full object-contain transition group-hover:scale-105" />
-                                        )}
-                                    </div>
-                                    <div className="mt-2 line-clamp-2 text-sm group-hover:text-accent">{other.title}</div>
-                                    {other.price !== null && (
-                                        <div className="text-sm font-medium tabular-nums">{formatPrice(other.price, market)}</div>
-                                    )}
-                                </Link>
-                            </li>
-                        ))}
-                    </ul>
-                </section>
-            )}
+            {signals.alsoOn.length > 0 && <ProductRow id="also-on-heading" title={t('product.also_on')} products={signals.alsoOn} />}
 
             <section id="offers" className="mt-12 scroll-mt-8">
                 <h2 className="mb-4 text-xl font-semibold">{t('product.all_offers')}</h2>
@@ -503,8 +518,12 @@ export default function Product({ product, offers, giftTags, alert, amazonLink, 
                                             {formatPrice(offer.price, market)}
                                         </div>
                                     )}
-                                    <div className={`text-xs ${offer.isBuyable ? 'text-sage' : 'text-ink-soft'}`}>
-                                        {offer.isBuyable ? t('product.in_stock') : t('product.out_of_stock')}
+                                    <div className={`text-xs ${offer.isBuyable && !offer.checkedOn ? 'text-sage' : 'text-ink-soft'}`}>
+                                        {!offer.isBuyable
+                                            ? t('product.out_of_stock')
+                                            : offer.checkedOn
+                                              ? t('product.checked_on', { date: offer.checkedOn })
+                                              : t('product.in_stock')}
                                     </div>
                                     {/*
                                       Required where the programme mandates it
@@ -601,6 +620,33 @@ export default function Product({ product, offers, giftTags, alert, amazonLink, 
             {/* What this visitor looked at before this one. Client-side only. */}
             <RecentlyViewed excludeId={product.id} className="mt-12" />
         </>
+    )
+}
+
+function ProductRow({ id, title, products }: { id: string; title: string; products: RowProduct[] }) {
+    const { market } = usePage<SharedProps>().props
+
+    return (
+        <section className="mt-12" aria-labelledby={id}>
+            <h2 id={id} className="mb-4 text-xl font-semibold">{title}</h2>
+            <ul className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+                {products.map((other) => (
+                    <li key={other.id}>
+                        <Link href={other.url} className="group block">
+                            <div className="aspect-square overflow-hidden rounded-lg border border-line bg-card">
+                                {other.image && (
+                                    <img src={other.image} alt="" loading="lazy" className="h-full w-full object-contain transition group-hover:scale-105" />
+                                )}
+                            </div>
+                            <div className="mt-2 line-clamp-2 text-sm group-hover:text-accent">{other.title}</div>
+                            {other.price !== null && (
+                                <div className="text-sm font-medium tabular-nums">{formatPrice(other.price, market)}</div>
+                            )}
+                        </Link>
+                    </li>
+                ))}
+            </ul>
+        </section>
     )
 }
 

@@ -14,9 +14,12 @@ use App\Models\ProductGroup;
 use App\Models\RestockAlert;
 use App\Services\Alerts\AlertEligibility;
 use App\Services\Amazon\AmazonMatches;
+use App\Services\Catalogue\OfferFreshness;
+use App\Services\Catalogue\OfferRecheck;
 use App\Services\Catalogue\ProductDescription;
 use App\Services\Catalogue\ProductSignals;
 use App\Services\Catalogue\ProductTitle;
+use App\Services\Catalogue\SimilarInStock;
 use App\Services\Gift\GiftLandingLinks;
 use App\Services\Images\ImageProxy;
 use App\Services\Images\ShopImageSizes;
@@ -28,6 +31,7 @@ use App\Services\Seo\SocialCard;
 use App\Services\Seo\StructuredData;
 use App\Support\CurrentMarket;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Number;
 use Inertia\Inertia;
@@ -81,15 +85,20 @@ class ProductController extends Controller
             return Inertia::render('Product', ['amazonLink' => fn (): ?array => $this->amazonLink($productGroup, $current)]);
         }
 
-        $offers = $productGroup->offers()
-            ->with('merchant')
-            ->where('status', ProductStatus::Active->value)
-            ->orderByRaw("(availability = 'in_stock') DESC")
-            ->orderByRaw('price ASC NULLS LAST')
-            ->orderBy('id')
-            ->get();
+        /*
+         * Is it still for sale, and at this price? Asked by the page's own JavaScript after it is
+         * shown, for the same reason as the Amazon row above: the page never waits for a shop, and
+         * something that only fetches the HTML causes no request to one. See
+         * docs/features/offer-freshness.md.
+         */
+        if ((string) request()->header('X-Inertia-Partial-Data') === 'liveCheck') {
+            return Inertia::render('Product', ['liveCheck' => fn (): ?array => $this->liveCheck($productGroup, $current)]);
+        }
 
-        $this->seo($productGroup, $offers->all(), $current);
+        $offers = $this->offers($productGroup);
+        $unconfirmed = app(OfferFreshness::class)->unconfirmed($offers);
+
+        $this->seo($productGroup, $offers->all(), $unconfirmed, $current);
 
         return Inertia::render('Product', [
             'product' => [
@@ -126,18 +135,13 @@ class ProductController extends Controller
                 // off (ShopImageSizes, 2026-10-25). Null where the server takes no size.
                 'imageSizes' => ShopImageSizes::for($productGroup->image_url),
                 'category' => $productGroup->category,
-                'minPrice' => $productGroup->min_price,
-                'maxPrice' => $productGroup->max_price,
-                'previousPrice' => $productGroup->previous_price,
-                'discountPercent' => $productGroup->discountPercent(),
-                'inStock' => $productGroup->in_stock,
-                'merchantCount' => $productGroup->merchant_count,
+                ...$this->figures($productGroup),
                 'identityKind' => $productGroup->identity_kind?->value,
                 // Only shown when it is a real barcode — the title-fallback key
                 // is an internal string and would mean nothing to a shopper.
                 'ean' => $productGroup->identity_kind?->value === 'ean' ? $productGroup->identity_key : null,
             ],
-            'offers' => $this->presentOffers($offers),
+            'offers' => $this->presentOffers($offers, $unconfirmed),
 
             // What the product is a gift for and which way its taste goes, as
             // an editor tagged it (owner, 2026-09-30: show them on the page).
@@ -171,7 +175,67 @@ class ProductController extends Controller
             'amazonLink' => $productGroup->identity_kind?->value === 'ean' && app(AmazonMatches::class)->storefront($current->get()) !== null
                 ? Inertia::defer(fn (): ?array => $this->amazonLink($productGroup, $current), 'amazonLink')
                 : null,
+
+            // Only where there is something to ask or something else to suggest, so other pages
+            // make no follow-up request. A group of its own: a slow shop must not hold up Amazon's row.
+            'liveCheck' => app(OfferRecheck::class)->isDue($offers) || $this->isSoldOut($offers)
+                ? Inertia::defer(fn (): ?array => $this->liveCheck($productGroup, $current), 'liveCheck')
+                : null,
         ]);
+    }
+
+    /** @return Collection<int, Product> the active offers, buyable and cheapest first */
+    private function offers(ProductGroup $group): Collection
+    {
+        return $group->offers()
+            ->with('merchant')
+            ->where('status', ProductStatus::Active->value)
+            ->orderByRaw("(availability = 'in_stock') DESC")
+            ->orderByRaw('price ASC NULLS LAST')
+            ->orderBy('id')
+            ->get();
+    }
+
+    /**
+     * What a check can change about the product itself.
+     *
+     * @return array<string, mixed>
+     */
+    private function figures(ProductGroup $group): array
+    {
+        return [
+            'minPrice' => $group->min_price,
+            'maxPrice' => $group->max_price,
+            'previousPrice' => $group->previous_price,
+            'discountPercent' => $group->discountPercent(),
+            'inStock' => $group->in_stock,
+            'merchantCount' => $group->merchant_count,
+        ];
+    }
+
+    /** @param Collection<int, Product> $offers */
+    private function isSoldOut(Collection $offers): bool
+    {
+        return ! $offers->contains(fn (Product $offer): bool => $offer->availability->isBuyable());
+    }
+
+    /**
+     * Ask the live shops about this product and send what the page should now show.
+     *
+     * @return array{product: array<string, mixed>, offers: list<array<string, mixed>>, similar: list<array<string, mixed>>}|null
+     */
+    private function liveCheck(ProductGroup $group, CurrentMarket $current): ?array
+    {
+        app(OfferRecheck::class)->forPage($group, request()->userAgent(), request()->ip());
+
+        $group->refresh();
+        $offers = $this->offers($group);
+
+        return [
+            'product' => $this->figures($group),
+            'offers' => $this->presentOffers($offers, app(OfferFreshness::class)->unconfirmed($offers)),
+            'similar' => $this->isSoldOut($offers) ? app(SimilarInStock::class)->for($group, $current) : [],
+        ];
     }
 
     /**
@@ -223,8 +287,9 @@ class ProductController extends Controller
      * both what we uniquely know and what earns the click from a listing.
      *
      * @param  list<Product>  $offers
+     * @param  array<int, Carbon>  $unconfirmed  from OfferFreshness
      */
-    private function seo(ProductGroup $group, array $offers, CurrentMarket $current): void
+    private function seo(ProductGroup $group, array $offers, array $unconfirmed, CurrentMarket $current): void
     {
         $market = $current->get();
         $url = url($current->url("p/{$group->id}/{$group->slug}"));
@@ -303,7 +368,7 @@ class ProductController extends Controller
                 : [],
         );
 
-        $meta->addJsonLd(StructuredData::product($group, $offers, $market, $url));
+        $meta->addJsonLd(StructuredData::product($group, $offers, $market, $url, $unconfirmed));
         $meta->addJsonLd(StructuredData::breadcrumbs([
             ['name' => 'GiftCoves', 'url' => url($current->url())],
             ['name' => __('site.search.title'), 'url' => url($current->url('search'))],
@@ -365,7 +430,8 @@ class ProductController extends Controller
         ];
     }
 
-    private function presentOffers(Collection $offers): array
+    /** @param array<int, Carbon> $unconfirmed from OfferFreshness */
+    private function presentOffers(Collection $offers, array $unconfirmed): array
     {
         return $offers
             ->map(fn (Product $offer) => [
@@ -376,6 +442,8 @@ class ProductController extends Controller
                 'currency' => $offer->currency,
                 'availability' => $offer->availability->value,
                 'isBuyable' => $offer->availability->isBuyable(),
+                // The day a shop last confirmed it, when that is too long ago to say "in stock".
+                'checkedOn' => isset($unconfirmed[$offer->id]) ? $unconfirmed[$offer->id]->locale(app()->getLocale())->isoFormat('LL') : null,
                 'title' => $offer->title,
                 // Our redirector for most sources; a direct anchor where the
                 // programme requires an unobscured link (Amazon). Null when the

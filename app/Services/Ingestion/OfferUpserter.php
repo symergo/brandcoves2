@@ -9,6 +9,7 @@ use App\Enums\Source;
 use App\Models\Feed;
 use App\Models\Merchant;
 use App\Services\Catalogue\DescriptionLimit;
+use App\Services\Catalogue\OfferFreshness;
 use App\Services\Catalogue\TitleBrand;
 use App\Services\Connectors\Offer;
 use App\Services\Identity\IdentityResolver;
@@ -31,7 +32,10 @@ class OfferUpserter
     /** What a plain string column on `products` holds. */
     private const VARCHAR = 255;
 
-    public function __construct(private readonly TitleBrand $titleBrand) {}
+    public function __construct(
+        private readonly TitleBrand $titleBrand,
+        private readonly OfferFreshness $freshness,
+    ) {}
 
     /**
      * A feed value cut to what its column holds.
@@ -178,6 +182,12 @@ class OfferUpserter
                 self::COMPARED,
             );
         });
+
+        // Outside a feed the shop itself just answered: that is a check, also when nothing
+        // changed and no row was written. What feeds list is recorded by IngestFeed.
+        if ($feed === null) {
+            $this->freshness->recordRows($rows);
+        }
 
         return [
             'written' => count($rows),

@@ -68,8 +68,8 @@ site-relative paths, which a mail client has no origin to resolve against, so th
 They used to go to `/search?q={ean}`, on the reasoning that the search page queried Amazon live and so
 showed the fuller comparison. It does not: Amazon is not a live search connector, so a barcode search
 shows one result under a heading that reads "results for 6977728941431", which is what a reader saw
-after clicking a product in the mail. The product page holds every offer we have, re-checks bol at
-render, and carries the Amazon search hand-off for a group with a barcode. It is also the URL the
+after clicking a product in the mail. The product page holds every offer we have, asks bol and eBay
+again once it is shown ([offer-freshness.md](offer-freshness.md), since 2026-12-27), and carries the Amazon search hand-off for a group with a barcode. It is also the URL the
 editorial API already reports for a find. Changed 2026-09-09.
 
 ### The footer link is an HTML anchor

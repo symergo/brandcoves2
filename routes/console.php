@@ -10,6 +10,7 @@ use App\Jobs\CountOfflineIdeas;
 use App\Jobs\PlanPersonasFromDemand;
 use App\Jobs\PublishDueCoves;
 use App\Jobs\PullPopularCharts;
+use App\Jobs\RecheckShownOffers;
 use App\Jobs\RefreshCachedValue;
 use App\Jobs\RefreshPersonaTopLists;
 use App\Jobs\RefreshRecentSearches;
@@ -94,6 +95,13 @@ Schedule::command('bc:ebay-details --leftover --write')
     ->dailyAt('23:30')
     ->timezone('America/Los_Angeles')
     ->withoutOverlapping()
+    ->onOneServer();
+
+// The products on lists and in Coves, asked about at bol and eBay again. About an hour at two a
+// second, in slices, and done before the catalogue run (04:10). See docs/features/offer-freshness.md.
+Schedule::job(new RecheckShownOffers)
+    ->name('recheck-shown-offers')
+    ->dailyAt('01:30')
     ->onOneServer();
 
 // What people's lists teach the catalogue: crowd tags on products, and

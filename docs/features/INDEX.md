@@ -20,6 +20,7 @@ is true now.
 | [amazon-compliance.md](amazon-compliance.md) | Core / Compliance | Active — rules enforced in `Source`; read before touching Amazon data |
 | [amazon-links.md](amazon-links.md) | Commerce / Compliance | Active since 2026-11-23: "Bekijk op Amazon" on product pages and search cards (be-nl, be-fr, nl-nl), a barcode matched to its ASIN through ASIN Data API in the background; no price, ASIN only, capped per day |
 | [ingestion.md](ingestion.md) | Catalogue | Active |
+| [offer-freshness.md](offer-freshness.md) | Catalogue / SEO | Active since 2026-12-27: bol and eBay offers asked about again when a product page is opened and nightly for lists and Coves; sold out is said plainly with alternatives; after 7 days without a check no "in stock", on the page or to search engines |
 | [page-import.md](page-import.md) | Ingestion / Editorial | Active — Chrome extension in `extension/` |
 | [popularity-charts.md](popularity-charts.md) | Catalogue / Discovery | Active — bol; Amazon on the same seam |
 | [ebay-account-deletion.md](ebay-account-deletion.md) | Catalogue / Compliance | Active — live since the 2026-08-31 build; registering in eBay's portal still outstanding, see [TODO](../TODO.md) |

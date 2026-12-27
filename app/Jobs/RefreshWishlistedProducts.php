@@ -13,14 +13,13 @@ use App\Models\PriceAlert;
 use App\Models\Product;
 use App\Models\RestockAlert;
 use App\Models\WishlistItem;
+use App\Services\Catalogue\OfferRecheck;
 use App\Services\Connectors\ConnectorRegistry;
-use App\Services\Ingestion\OfferUpserter;
 use App\Services\Ingestion\ProductGrouper;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Queue\Attributes\Queue;
 use Illuminate\Support\Facades\Log;
-use Throwable;
 
 /**
  * Re-checks the products people actually care about, then has the alerts fired.
@@ -69,15 +68,15 @@ class RefreshWishlistedProducts implements ShouldQueue
         return 'all';
     }
 
-    public function handle(?ConnectorRegistry $registry = null, ?OfferUpserter $upserter = null, ?ProductGrouper $grouper = null): void
+    public function handle(?ConnectorRegistry $registry = null, ?OfferRecheck $recheck = null, ?ProductGrouper $grouper = null): void
     {
         // Injected by the queue; resolved here for the tests that run the job
         // by hand, as they did before it had dependencies.
         $registry ??= app(ConnectorRegistry::class);
-        $upserter ??= app(OfferUpserter::class);
+        $recheck ??= app(OfferRecheck::class);
         $grouper ??= app(ProductGrouper::class);
 
-        [$refreshed, $touched] = $this->refreshLiveOffers($registry, $upserter);
+        [$refreshed, $touched] = $this->refreshLiveOffers($registry, $recheck);
 
         foreach ($touched as $market => $groupIds) {
             $grouper->recomputeGroups(Market::from($market), $groupIds);
@@ -115,10 +114,10 @@ class RefreshWishlistedProducts implements ShouldQueue
      * price never moved. The job cannot make that choice itself — which key a
      * source accepts is a fact about the source.
      *
-     * @return array{0: int, 1: array<string, list<int>>} rows written, and the
+     * @return array{0: int, 1: array<string, list<int>>} offers answered for, and the
      *                                                    groups they belong to per market
      */
-    private function refreshLiveOffers(ConnectorRegistry $registry, OfferUpserter $upserter): array
+    private function refreshLiveOffers(ConnectorRegistry $registry, OfferRecheck $recheck): array
     {
         $groupIds = PriceAlert::query()
             ->whereIn('state', [AlertState::Active->value, AlertState::Triggered->value])
@@ -150,7 +149,6 @@ class RefreshWishlistedProducts implements ShouldQueue
             return [0, []];
         }
 
-        $fetched = [];
         $asked = 0;
         $written = 0;
         $touched = [];
@@ -162,48 +160,29 @@ class RefreshWishlistedProducts implements ShouldQueue
             ->where('status', ProductStatus::Active->value)
             // `ean` rides along because it is the only key bol can be asked
             // with; every other column here was already needed.
-            ->select(['id', 'source', 'external_id', 'ean', 'market', 'group_id'])
+            ->select(['id', 'source', 'external_id', 'ean', 'market', 'group_id', 'currency'])
             ->orderBy('id')
-            ->chunkById(100, function ($products) use ($registry, $upserter, &$fetched, &$asked, &$written, &$touched, $deadline): bool {
-                $stop = false;
-
+            ->chunkById(100, function ($products) use ($recheck, &$asked, &$written, &$touched, $deadline): bool {
                 foreach ($products as $product) {
                     if ($asked >= self::REFRESH_CAP || microtime(true) >= $deadline) {
-                        $stop = true;
-
-                        break;
+                        return false;
                     }
 
-                    $connector = $registry->live($product->source);
-
-                    if ($connector === null || $connector->isCoolingDown() || ! $connector->supports($product->market)) {
+                    if ($recheck->connectorFor($product) === null) {
                         continue;
                     }
 
                     $asked++;
 
-                    try {
-                        $offer = $connector->refresh($product->external_id, $product->ean, $product->market);
-                    } catch (Throwable $e) {
-                        report($e);
-
-                        continue;
-                    }
-
-                    if ($offer !== null) {
-                        $fetched[] = $offer;
+                    // Price and stock only, written at once (OfferRecheck, 2026-12-27). Until then the
+                    // whole offer was replaced, which blanked the brand search had filled in.
+                    if ($recheck->ask($product) !== null) {
+                        $written++;
                         $touched[$product->market->value][] = (int) $product->group_id;
                     }
                 }
 
-                // Written per chunk, and also when the budget ran out, so
-                // nothing already fetched is thrown away.
-                if ($fetched !== []) {
-                    $written += (int) ($upserter->upsert($fetched)['written'] ?? 0);
-                    $fetched = [];
-                }
-
-                return ! $stop;
+                return true;
             });
 
         return [$written, array_map(fn (array $ids) => array_values(array_unique($ids)), $touched)];

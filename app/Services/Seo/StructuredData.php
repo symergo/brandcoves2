@@ -7,6 +7,7 @@ namespace App\Services\Seo;
 use App\Enums\Market;
 use App\Models\Product;
 use App\Models\ProductGroup;
+use App\Services\Catalogue\OfferFreshness;
 use Carbon\CarbonInterface;
 
 /**
@@ -25,9 +26,11 @@ class StructuredData
 {
     /**
      * @param  list<Product>  $offers
+     * @param  array<int, CarbonInterface>  $unconfirmed  offers no shop confirmed lately, by id: their price is
+     *                                                    still named, that they are available is not
      * @return array<string, mixed>
      */
-    public static function product(ProductGroup $group, array $offers, Market $market, string $url): array
+    public static function product(ProductGroup $group, array $offers, Market $market, string $url, array $unconfirmed = []): array
     {
         $buyable = array_values(array_filter($offers, fn (Product $o) => $o->availability->isBuyable() && $o->price !== null));
 
@@ -71,14 +74,18 @@ class StructuredData
             'highPrice' => number_format(max($prices) / 100, 2, '.', ''),
             'offerCount' => count($buyable),
             'availability' => 'https://schema.org/InStock',
-            'offers' => array_map(fn (Product $o) => [
+            'offers' => array_map(fn (Product $o) => array_filter([
                 '@type' => 'Offer',
                 'price' => number_format((int) $o->price / 100, 2, '.', ''),
                 'priceCurrency' => $o->currency,
-                'availability' => 'https://schema.org/InStock',
+                'availability' => isset($unconfirmed[$o->id]) ? null : 'https://schema.org/InStock',
                 'seller' => ['@type' => 'Organization', 'name' => $o->merchant?->name ?? $o->source->label()],
-            ], $buyable),
+            ], fn ($value) => $value !== null), $buyable),
         ];
+
+        if (array_filter($buyable, fn (Product $o) => ! isset($unconfirmed[$o->id])) === []) {
+            unset($data['offers']['availability']);
+        }
 
         return $data;
     }
@@ -106,18 +113,15 @@ class StructuredData
      */
     public static function productSnippets(iterable $groups, Market $market, int $limit = 5): array
     {
+        // A pick whose product has gone, or one that is not a catalogue product, has no page to point at.
         $snippets = [];
+        $groups = collect($groups)->filter(fn ($group) => $group instanceof ProductGroup)->take($limit);
+
+        // Which of them a shop confirmed lately; the others are named with their price and no
+        // promise that they are in stock (docs/features/offer-freshness.md).
+        $confirmed = app(OfferFreshness::class)->confirmedGroups($groups->pluck('id')->map(fn ($id): int => (int) $id)->values()->all());
 
         foreach ($groups as $group) {
-            if (count($snippets) >= $limit) {
-                break;
-            }
-
-            // A pick whose product has gone, or one that is not a catalogue product, has no page to point at.
-            if (! $group instanceof ProductGroup) {
-                continue;
-            }
-
             $data = [
                 '@context' => 'https://schema.org',
                 '@type' => 'Product',
@@ -144,8 +148,11 @@ class StructuredData
                     'lowPrice' => number_format($group->min_price / 100, 2, '.', ''),
                     'highPrice' => number_format(max($group->max_price ?? 0, $group->min_price) / 100, 2, '.', ''),
                     'offerCount' => max(1, (int) $group->offer_count),
-                    'availability' => 'https://schema.org/InStock',
                 ];
+
+                if (isset($confirmed[$group->id])) {
+                    $data['offers']['availability'] = 'https://schema.org/InStock';
+                }
             }
 
             $snippets[] = $data;

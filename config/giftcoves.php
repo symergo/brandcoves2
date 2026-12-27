@@ -12,6 +12,26 @@ declare(strict_types=1);
 return [
 
     /*
+     * Asking bol and eBay again about offers we already hold (docs/features/offer-freshness.md).
+     *
+     * bol allows 10 requests a second on its product endpoint and our bucket for it runs at 8.
+     * The page checks and the nightly run each take 2, which leaves room for both at once and
+     * for the watched products (RefreshWishlistedProducts). Search has a bucket of its own.
+     */
+    'recheck' => [
+        // The check a browser asks for after a product page is shown.
+        'on_page' => (bool) env('OFFER_RECHECK_ON_PAGE', true),
+        'page_after_hours' => 6,
+        'page_per_second' => 2.0,
+
+        'nightly_per_second' => 2.0,
+
+        // After this many days without a check we show the date instead of "in stock", and no
+        // longer tell search engines it is available.
+        'promise_days' => 7,
+    ],
+
+    /*
      * Which commit is serving. Null when there is no deployment behind this
      * process, which is the normal answer on a laptop.
      *
