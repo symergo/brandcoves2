@@ -22,6 +22,7 @@ class VoucherLinksMail extends Mailable
     use Queueable;
     use SerializesModels;
 
+    /** @param array<string, string> $ticket what VoucherNotifier::ticket() draws */
     public function __construct(
         public readonly string $toName,
         public readonly string $giverUrl,
@@ -29,6 +30,7 @@ class VoucherLinksMail extends Mailable
         public readonly string $language,
         public readonly ?string $stopUrl = null,
         public readonly ?string $claimUrl = null,
+        public readonly array $ticket = [],
     ) {}
 
     public function headers(): Headers
@@ -50,13 +52,14 @@ class VoucherLinksMail extends Mailable
 
     public function content(): Content
     {
-        return new Content(markdown: 'mail.voucher-links', with: [
+        return new Content(view: 'mail.voucher-links', text: 'mail.voucher-links-text', with: [
             'language' => $this->language,
             'toName' => $this->toName,
             'giverUrl' => $this->giverUrl,
             'receiverUrl' => $this->receiverUrl,
             'stopUrl' => $this->stopUrl,
             'claimUrl' => $this->claimUrl,
+            'ticket' => $this->ticket,
         ]);
     }
 }

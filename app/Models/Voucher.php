@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Enums\Market;
 use App\Enums\VoucherStatus;
+use App\Support\ShareCode;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 
@@ -57,6 +58,23 @@ class Voucher extends Model
     public function isLink(): bool
     {
         return $this->kind === 'link';
+    }
+
+    /**
+     * Six symbols of the ShareCode alphabet for the ticket's corner, on the
+     * page and in the mails. Made from the token with a keyed hash, not cut
+     * from it: since the token is 12 symbols, its first 6 on a screenshot of
+     * the ticket would give away half the link (2026-12-26).
+     */
+    public function ticketCode(): string
+    {
+        $bytes = hash_hmac('sha256', 'ticket:'.$this->token, (string) config('app.key'), true);
+        $code = '';
+        for ($i = 0; $i < 6; $i++) {
+            $code .= ShareCode::ALPHABET[ord($bytes[$i]) % 32];
+        }
+
+        return $code;
     }
 
     public function hasGiverKey(string $key): bool

@@ -18,7 +18,6 @@ use App\Services\Vouchers\VoucherRefused;
 use App\Services\Vouchers\WrappedLink;
 use App\Support\CurrentMarket;
 use App\Support\Owner;
-use App\Support\ShareCode;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
@@ -611,24 +610,8 @@ class VoucherController extends Controller
             'agreedDate' => $v->agreed_date?->format('Y-m-d'),
             'fulfilledAt' => $v->fulfilled_at?->toIso8601String(),
             'fulfilledBy' => $v->fulfilled_by,
-            // Short, lowercase, for the ticket's corner. Made from the token
-            // with a keyed hash, not cut from it: since the token is 12
-            // symbols, its first 6 on a screenshot of the ticket would give
-            // away half the link (2026-12-26).
-            'code' => self::ticketCode($v->token),
+            'code' => $v->ticketCode(),
         ];
-    }
-
-    /** Six symbols of the ShareCode alphabet from a keyed hash of the token. */
-    private static function ticketCode(string $token): string
-    {
-        $bytes = hash_hmac('sha256', 'ticket:'.$token, (string) config('app.key'), true);
-        $code = '';
-        for ($i = 0; $i < 6; $i++) {
-            $code .= ShareCode::ALPHABET[ord($bytes[$i]) % 32];
-        }
-
-        return $code;
     }
 
     /** Run a move; a refused one (a status that moved on) becomes a message, not an error page. */

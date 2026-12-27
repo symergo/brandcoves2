@@ -448,4 +448,27 @@ class VoucherFollowTest extends TestCase
         $this->assertStringNotContainsString('Bewaar bij Mijn bonnen', $mail(true));
         $this->assertStringContainsString('Bewaar bij Mijn bonnen', $mail(false));
     }
+
+    #[Test]
+    public function the_mails_draw_the_ticket_and_never_the_promise(): void
+    {
+        // Owner, 2026-12-27: "Voucher emails should have same layout as vouchers".
+        Mail::fake();
+        [$voucher] = $this->make();
+        app(VoucherNotifier::class)->follow($voucher, 'giver', 'sam@example.com');
+        app(VoucherNotifier::class)->follow($voucher, 'receiver', 'lena@example.com');
+
+        $check = function ($mail) use ($voucher): bool {
+            $html = $mail->render();
+            $this->assertStringContainsString($voucher->ticketCode(), $html);
+            $this->assertStringContainsString($voucher->to_name, $html);
+            $this->assertStringContainsString('#ffd60a', $html);
+            // Free text would let anybody mail their own words to any address.
+            $this->assertStringNotContainsString($voucher->promise, $html);
+
+            return true;
+        };
+        Mail::assertQueued(VoucherLinksMail::class, $check);
+        Mail::assertQueued(VoucherActivityMail::class, $check);
+    }
 }

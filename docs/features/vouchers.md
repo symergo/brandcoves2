@@ -322,6 +322,17 @@ the landing page (a button with the count) and the site's account menu
   the button lands on the voucher page where "Ik wil hem" is. The giver's keeps "Bewaar bij Mijn
   bonnen", because a giver does not use the voucher they gave (`claimReceiver` on
   `VoucherActivityMail`; the giver's links mail is always the giver's).
+- **The mails look like the voucher** (owner, 2026-12-27: "Voucher emails should have same layout
+  as vouchers"): dark table, paper ticket in the colour of the chosen design, name big, the stub
+  showing the status, square buttons. Always the ticket shape: an envelope or a silver layer
+  cannot be drawn in a mail. `resources/views/components/voucher-mail/`, tables and inline styles,
+  no pictures (often blocked), with their own plain-text parts. The font is served from
+  `public/fonts/mail/` (a fixed address, not a Vite hash); Gmail and Outlook show Arial Narrow or
+  Arial, so the name is sized for Arial. **The promise and the note are never in a mail**: it goes
+  to any address somebody typed, so free text would let strangers mail their words from our domain.
+- **Wording per language** (reviewed 2026-12-27, owner approved): French says "tu" here on the
+  owner's word, although the rest of the French site says "vous". "Demander", not "réclamer" (a
+  complaint in Belgium). Spanish: "tique", "móvil", "ya está hecho". English: "expired", not "ran out".
 - **Following a link while signed in** puts the voucher on the list (owner,
   2026-12-26): the receiver's link fills `receiver_user_id`, the giver's link
   `owner_user_id`, only when empty (never taking it off another account), and
@@ -363,7 +374,7 @@ texts were written then as drafts and went live with this step.
 
 `app/Enums/VoucherStatus.php`, `app/Models/Voucher.php`, `app/Models/VoucherFollower.php`,
 `app/Services/Vouchers/VoucherNotifier.php`, `app/Mail/VoucherActivityMail.php`,
-`resources/views/mail/voucher-activity.blade.php`, `resources/js/Pages/Vouchers/Mine.tsx`, `resources/js/Pages/Vouchers/Claim.tsx`,
+`resources/views/mail/voucher-activity.blade.php`, `resources/views/components/voucher-mail/`, `resources/js/Pages/Vouchers/Mine.tsx`, `resources/js/Pages/Vouchers/Claim.tsx`,
 migration `2026_12_27_000100_voucher_followers.php`, tests `tests/Feature/VoucherFollowTest.php`,
 `app/Services/Vouchers/{VoucherBook,VoucherClock,VoucherRefused}.php`,
 `app/Http/Controllers/VoucherController.php`, `app/Mail/VoucherLinksMail.php`,

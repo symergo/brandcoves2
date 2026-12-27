@@ -28,6 +28,9 @@ use Illuminate\Support\Facades\URL;
  */
 final class VoucherNotifier
 {
+    /** The .vc-paper-* colours of resources/css/app.css. */
+    private const PAPERS = ['yellow' => '#ffd60a', 'orange' => '#ff6a13', 'cyan' => '#2ec4f1', 'green' => '#2bd47a', 'white' => '#f2efe9'];
+
     /**
      * Add an address to one side of a voucher and send the first mail: the
      * links for the giver, the receiver's own link for the receiver. Adding
@@ -64,6 +67,7 @@ final class VoucherNotifier
                 language: $language,
                 stopUrl: $this->stopUrl($voucher, $follower),
                 claimUrl: $this->claimUrl($voucher, $follower),
+                ticket: $this->ticket($voucher),
             ));
         } else {
             $this->mail($voucher, $follower, 'following', ['name' => $voucher->from_name], $this->claimUrl($voucher, $follower));
@@ -114,7 +118,43 @@ final class VoucherNotifier
             // The receiver's button says "use this voucher": that is why they press it.
             // The giver's keeps "keep in My vouchers": they give it, they do not use it.
             claimReceiver: $follower->side === 'receiver',
+            ticket: $this->ticket($voucher),
         ));
+    }
+
+    /**
+     * The ticket as the mail draws it: names, date, status, and the paper
+     * colour of the chosen design. Never the promise or the note: a mail goes
+     * to any address somebody typed, and free text in it would let strangers
+     * send their own words from our domain.
+     *
+     * @return array<string, string>
+     */
+    private function ticket(Voucher $voucher): array
+    {
+        $language = $voucher->market->language();
+        $t = fn (string $key, array $params = []): string => (string) __('site.vouchers.'.$key, $params, $language);
+        $status = $voucher->status ?? VoucherStatus::Made;
+
+        return [
+            'name' => $voucher->to_name,
+            'for' => trim($t('ticket.for', ['name' => ''])),
+            'from' => $t('ticket.from', ['name' => $voucher->from_name]),
+            'date' => match (true) {
+                $voucher->agreed_date !== null => $this->day($voucher, $voucher->agreed_date->format('Y-m-d')),
+                $voucher->isLink() => $t('ticket.wrapped'),
+                $voucher->expires_at === null => $t('ticket.no_end'),
+                default => $t('ticket.until', ['date' => $this->day($voucher, VoucherClock::lastDay(CarbonImmutable::instance($voucher->expires_at), $voucher->market))]),
+            },
+            'status' => $t('status.'.$status->value),
+            'code' => $voucher->ticketCode(),
+            'paper' => match ($voucher->design) {
+                'scratch' => '#2ec4f1',
+                'envelope' => '#2bd47a',
+                'tag' => '#ff6a13',
+                default => self::PAPERS[$voucher->theme] ?? self::PAPERS['yellow'],
+            },
+        ];
     }
 
     private function day(Voucher $voucher, ?string $date): string

@@ -22,7 +22,10 @@ class VoucherActivityMail extends Mailable
     use Queueable;
     use SerializesModels;
 
-    /** @param array<string, string> $params */
+    /**
+     * @param  array<string, string>  $params
+     * @param  array<string, string>  $ticket  what VoucherNotifier::ticket() draws
+     */
     public function __construct(
         public readonly string $subjectLine,
         public readonly string $event,
@@ -32,6 +35,7 @@ class VoucherActivityMail extends Mailable
         public readonly string $language,
         public readonly ?string $claimUrl = null,
         public readonly bool $claimReceiver = false,
+        public readonly array $ticket = [],
     ) {}
 
     public function envelope(): Envelope
@@ -50,7 +54,7 @@ class VoucherActivityMail extends Mailable
 
     public function content(): Content
     {
-        return new Content(markdown: 'mail.voucher-activity', with: [
+        return new Content(view: 'mail.voucher-activity', text: 'mail.voucher-activity-text', with: [
             'language' => $this->language,
             'heading' => $this->subjectLine,
             'event' => $this->event,
@@ -59,6 +63,7 @@ class VoucherActivityMail extends Mailable
             'stopUrl' => $this->stopUrl,
             'claimUrl' => $this->claimUrl,
             'claimReceiver' => $this->claimReceiver,
+            'ticket' => $this->ticket,
         ]);
     }
 }
