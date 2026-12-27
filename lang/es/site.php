@@ -2998,7 +2998,9 @@ return [
         'claim' => [
             'title' => 'Guarda tu vale',
             'lead_giver' => 'Pulsa el botón: tu vale para :name va a Mis vales, y quedas conectado en este dispositivo.',
-            'lead_receiver' => 'Pulsa el botón: tu vale de :name va a Mis vales, y quedas conectado en este dispositivo.',
+            'lead_receiver' => 'Pulsa el botón: tu vale de :name va a Mis vales y puedes usarlo enseguida. Quedas conectado en este dispositivo.',
+            'title_receiver' => 'Usar este vale',
+            'button_receiver' => 'Usar este vale',
             'button' => 'Ponerlo en Mis vales',
             'used' => 'Este botón ya se usó o ha caducado.',
             'used_lead' => 'Inicia sesión con el mismo correo para ver tus vales.',
@@ -3220,6 +3222,8 @@ return [
             'not_you' => '¿No lo pediste? Ignora este correo.',
             'claim_line' => 'También en otro teléfono u ordenador: este botón pone el vale en Mis vales. Funciona 7 días.',
             'claim_button' => 'Guardar en Mis vales',
+            'claim_line_receiver' => 'También en otro teléfono u ordenador: con este botón usas el vale y queda en Mis vales. Funciona 7 días.',
+            'claim_button_receiver' => 'Usar este vale',
         ],
     ],
 

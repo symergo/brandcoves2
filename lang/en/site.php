@@ -3266,7 +3266,9 @@ return [
         'claim' => [
             'title' => 'Keep your voucher',
             'lead_giver' => 'Press the button: your voucher for :name goes into My vouchers, and you are signed in on this device.',
-            'lead_receiver' => 'Press the button: your voucher from :name goes into My vouchers, and you are signed in on this device.',
+            'lead_receiver' => 'Press the button: your voucher from :name goes into My vouchers and you can use it right away. You are signed in on this device.',
+            'title_receiver' => 'Use this voucher',
+            'button_receiver' => 'Use this voucher',
             'button' => 'Put it in My vouchers',
             'used' => 'This button was used already or has expired.',
             'used_lead' => 'Sign in with the same email address to see your vouchers.',
@@ -3488,6 +3490,8 @@ return [
             'not_you' => 'Did not ask for this? Then just ignore this mail.',
             'claim_line' => 'On another phone or computer too: this button puts the voucher in My vouchers. It works for 7 days.',
             'claim_button' => 'Keep in My vouchers',
+            'claim_line_receiver' => 'On another phone or computer too: this button lets you use the voucher, and puts it in My vouchers. It works for 7 days.',
+            'claim_button_receiver' => 'Use this voucher',
         ],
     ],
 

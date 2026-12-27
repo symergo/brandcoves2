@@ -25,9 +25,9 @@ export default function Claim({ usable, side, name, confirmUrl, signInUrl }: Pro
 
     return (
         <>
-            <Head title={t('vouchers.claim.title')} />
+            <Head title={t(side === 'receiver' ? 'vouchers.claim.title_receiver' : 'vouchers.claim.title')} />
             <div className="space-y-5">
-                <h1 className="vc-condensed text-[48px] leading-none">{t('vouchers.claim.title')}</h1>
+                <h1 className="vc-condensed text-[48px] leading-none">{t(side === 'receiver' ? 'vouchers.claim.title_receiver' : 'vouchers.claim.title')}</h1>
                 {usable ? (
                     <>
                         <p className="text-[17px] leading-snug text-[#c9c3b8]">
@@ -42,7 +42,7 @@ export default function Claim({ usable, side, name, confirmUrl, signInUrl }: Pro
                                 router.post(confirmUrl, {}, { onFinish: () => setBusy(false) })
                             }}
                         >
-                            {t('vouchers.claim.button')}
+                            {t(side === 'receiver' ? 'vouchers.claim.button_receiver' : 'vouchers.claim.button')}
                         </button>
                     </>
                 ) : (

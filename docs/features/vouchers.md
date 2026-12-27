@@ -317,6 +317,11 @@ the landing page (a button with the count) and the site's account menu
   the voucher on the account. Used or expired: the page says so and offers the site's sign-in.
   The language links on that page lead to a 403 (the signature covers the market in the path);
   nobody needs them there.
+  The receiver's button and claim page say "Gebruik deze bon" / "Use this voucher" (owner,
+  2026-12-27: "Claim should be: use this voucher"): using it is why a receiver presses it, and
+  the button lands on the voucher page where "Ik wil hem" is. The giver's keeps "Bewaar bij Mijn
+  bonnen", because a giver does not use the voucher they gave (`claimReceiver` on
+  `VoucherActivityMail`; the giver's links mail is always the giver's).
 - **Following a link while signed in** puts the voucher on the list (owner,
   2026-12-26): the receiver's link fills `receiver_user_id`, the giver's link
   `owner_user_id`, only when empty (never taking it off another account), and

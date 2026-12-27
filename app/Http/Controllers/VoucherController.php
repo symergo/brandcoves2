@@ -333,9 +333,9 @@ class VoucherController extends Controller
      */
     public function claim(Request $request, string $market, string $follower, CurrentMarket $current, PageMeta $meta): Response
     {
-        $meta->set(title: __('site.vouchers.claim.title'), robots: 'noindex, nofollow');
         $row = VoucherFollower::query()->with('voucher')->find((int) $follower);
         $usable = $row !== null && $row->claimed_at === null && $row->voucher !== null;
+        $meta->set(title: __($usable && $row->side === 'receiver' ? 'site.vouchers.claim.title_receiver' : 'site.vouchers.claim.title'), robots: 'noindex, nofollow');
 
         return Inertia::render('Vouchers/Claim', [
             'usable' => $usable,

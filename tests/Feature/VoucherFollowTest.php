@@ -436,4 +436,16 @@ class VoucherFollowTest extends TestCase
         $this->assertAuthenticatedAs($me);
         $this->assertSame(0, User::query()->where('email', 'other@example.com')->count());
     }
+
+    #[Test]
+    public function the_receivers_mail_button_says_use_this_voucher_the_givers_says_keep(): void
+    {
+        // Owner, 2026-12-27: "Claim should be: use this voucher". A giver does not use it.
+        $mail = fn (bool $receiver) => (new VoucherActivityMail('Je bon', 'following', ['name' => 'Sam'], 'https://x.test/p',
+            'https://x.test/s', 'nl', 'https://x.test/c', $receiver))->render();
+
+        $this->assertStringContainsString('Gebruik deze bon', $mail(true));
+        $this->assertStringNotContainsString('Bewaar bij Mijn bonnen', $mail(true));
+        $this->assertStringContainsString('Bewaar bij Mijn bonnen', $mail(false));
+    }
 }

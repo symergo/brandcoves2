@@ -14,10 +14,10 @@
 </x-mail::button>
 
 @if ($claimUrl)
-{{ __('site.vouchers.mail.claim_line') }}
+{{ __($claimReceiver ? 'site.vouchers.mail.claim_line_receiver' : 'site.vouchers.mail.claim_line') }}
 
 <x-mail::button :url="$claimUrl" color="success">
-{{ __('site.vouchers.mail.claim_button') }}
+{{ __($claimReceiver ? 'site.vouchers.mail.claim_button_receiver' : 'site.vouchers.mail.claim_button') }}
 </x-mail::button>
 
 @endif

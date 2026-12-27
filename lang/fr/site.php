@@ -2998,7 +2998,9 @@ return [
         'claim' => [
             'title' => 'Garde ton bon',
             'lead_giver' => 'Appuie sur le bouton : ton bon pour :name va dans Mes bons, et tu es connecté sur cet appareil.',
-            'lead_receiver' => 'Appuie sur le bouton : ton bon de :name va dans Mes bons, et tu es connecté sur cet appareil.',
+            'lead_receiver' => 'Appuie sur le bouton : ton bon de :name va dans Mes bons et tu peux l\'utiliser tout de suite. Tu es connecté sur cet appareil.',
+            'title_receiver' => 'Utiliser ce bon',
+            'button_receiver' => 'Utiliser ce bon',
             'button' => 'Le mettre dans Mes bons',
             'used' => 'Ce bouton a déjà servi ou a expiré.',
             'used_lead' => 'Connecte-toi avec la même adresse e-mail pour voir tes bons.',
@@ -3220,6 +3222,8 @@ return [
             'not_you' => 'Tu n’as rien demandé ? Ignore simplement cet e-mail.',
             'claim_line' => 'Aussi sur un autre téléphone ou ordinateur : ce bouton met le bon dans Mes bons. Il marche 7 jours.',
             'claim_button' => 'Garder dans Mes bons',
+            'claim_line_receiver' => 'Aussi sur un autre téléphone ou ordinateur : ce bouton te permet d\'utiliser le bon et le met dans Mes bons. Il marche 7 jours.',
+            'claim_button_receiver' => 'Utiliser ce bon',
         ],
     ],
 

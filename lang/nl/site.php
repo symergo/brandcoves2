@@ -3014,7 +3014,9 @@ return [
         'claim' => [
             'title' => 'Bewaar je bon',
             'lead_giver' => 'Druk op de knop: je bon voor :name komt bij Mijn bonnen, en je bent aangemeld op dit toestel.',
-            'lead_receiver' => 'Druk op de knop: je bon van :name komt bij Mijn bonnen, en je bent aangemeld op dit toestel.',
+            'lead_receiver' => 'Druk op de knop: je bon van :name staat dan bij Mijn bonnen en je kunt hem meteen gebruiken. Je bent aangemeld op dit toestel.',
+            'title_receiver' => 'Gebruik deze bon',
+            'button_receiver' => 'Gebruik deze bon',
             'button' => 'Zet hem bij Mijn bonnen',
             'used' => 'Deze knop is al gebruikt of verlopen.',
             'used_lead' => 'Meld je aan met hetzelfde e-mailadres om je bonnen te zien.',
@@ -3236,6 +3238,8 @@ return [
             'not_you' => 'Niet gevraagd? Negeer deze mail dan gewoon.',
             'claim_line' => 'Ook op een andere telefoon of computer: met deze knop staat de bon bij Mijn bonnen. De knop werkt 7 dagen.',
             'claim_button' => 'Bewaar bij Mijn bonnen',
+            'claim_line_receiver' => 'Ook op een andere telefoon of computer: met deze knop gebruik je de bon, en hij staat bij Mijn bonnen. De knop werkt 7 dagen.',
+            'claim_button_receiver' => 'Gebruik deze bon',
         ],
     ],
 

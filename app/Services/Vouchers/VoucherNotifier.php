@@ -111,6 +111,9 @@ final class VoucherNotifier
             stopUrl: $this->stopUrl($voucher, $follower),
             language: $language,
             claimUrl: $claimUrl,
+            // The receiver's button says "use this voucher": that is why they press it.
+            // The giver's keeps "keep in My vouchers": they give it, they do not use it.
+            claimReceiver: $follower->side === 'receiver',
         ));
     }
 
