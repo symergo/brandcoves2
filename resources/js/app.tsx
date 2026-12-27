@@ -142,12 +142,36 @@ function updateCanonical(canonical: unknown): void {
 */
 let visitingUrl: string | null = null
 
+/*
+  Visits somebody made that are still under way, told apart from the requests a page makes
+  by itself after it is shown (deferred props: the shops' current price, the Amazon row).
+*/
+const visiting = new Set<string>()
+
 // The page a visit leaves, for the feedback form's "which page" (previousPath.ts).
 router.on('start', (event) => {
+    if (event.detail.visit.deferredProps) return
+
+    visiting.add(event.detail.visit.id)
     visitingUrl = event.detail.visit.method === 'get' ? event.detail.visit.url.href : null
 
     if (event.detail.visit.method === 'get') {
         rememberLeaving(window.location.pathname)
+    }
+})
+
+router.on('finish', (event) => {
+    visiting.delete(event.detail.visit.id)
+})
+
+/*
+  A request the page made by itself was refused (the throttle for visitors outside the Benelux
+  answers 429, 2026-12-27) or failed. The page is complete without it, so nothing is shown:
+  Inertia's error dialog would cover a page that loaded fine.
+*/
+router.on('httpException', (event) => {
+    if (visiting.size === 0) {
+        event.preventDefault()
     }
 })
 
@@ -164,7 +188,7 @@ router.on('start', (event) => {
 router.on('httpException', (event) => {
     const { response } = event.detail
 
-    if (visitingUrl === null || response.headers['x-inertia'] !== undefined || response.headers['cf-mitigated'] !== 'challenge') {
+    if (visiting.size === 0 || visitingUrl === null || response.headers['x-inertia'] !== undefined || response.headers['cf-mitigated'] !== 'challenge') {
         return
     }
 

@@ -47,6 +47,8 @@ checking everything daily is impossible. Four things together instead:
 - All pages together take 2 requests a second, one address 30 a minute.
 - Known crawlers cause no request, and something that only fetches the HTML never asks.
 - A shop that takes over 4 seconds is left alone for a minute, because each wait holds a web worker.
+- A refused or failed check shows nothing (`app.tsx`, `visiting`). Production throttles product pages for visitors
+  outside the Benelux with a 429, and Inertia would otherwise put its error dialog over a page that loaded fine.
 - `OFFER_RECHECK_ON_PAGE=false` turns the page check off.
 
 ## The nightly run
