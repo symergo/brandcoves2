@@ -409,7 +409,7 @@ export default function ListShow({
             )}
 
             {askForIdeas.length > 0 && (
-                <div className="mt-6 space-y-4 rounded-card border border-accent/40 bg-accent/5 p-4 sm:p-5">
+                <div className="mt-6 space-y-4 rounded-card border border-accent/40 bg-peach p-4 sm:p-5">
                     <p className="font-medium">{t('wizard.ask_card_title')}</p>
 
                     {/*

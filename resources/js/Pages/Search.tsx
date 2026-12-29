@@ -428,7 +428,7 @@ export default function Search({
                       below come from the suggestion engine for this brief.
                     */}
                     {intent && (
-                        <div className="mb-6 rounded-card border border-accent/30 bg-accent/5 p-4">
+                        <div className="mb-6 rounded-card border border-accent/30 bg-peach p-4">
                             {/*
                               One sentence (owner, 2026-10-25): "We geven je
                               cadeau-ideeën met douchegel voor je partner."

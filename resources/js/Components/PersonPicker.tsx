@@ -136,7 +136,7 @@ export default function PersonPicker({
                             >
                                 <span
                                     aria-hidden
-                                    className={`flex shrink-0 items-center justify-center rounded-full bg-accent/10 font-semibold text-accent ${
+                                    className={`flex shrink-0 items-center justify-center rounded-full bg-peach font-semibold text-accent ${
                                         compact ? 'h-8 w-8 text-sm' : 'h-10 w-10'
                                     }`}
                                 >

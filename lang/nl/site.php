@@ -455,6 +455,7 @@ return [
         // The shop's description, folded (site review, 2026-11-12).
         'read_more' => 'Lees meer',
         'read_less' => 'Minder tonen',
+        'at_shop' => 'bij :shop',
     ],
 
     /*
@@ -521,6 +522,8 @@ return [
         'community_what' => 'Lijsten die andere bezoekers openbaar maakten, voor een soort persoon of een gelegenheid. Bewaar er een, of maak er je eigen lijst van.',
         'community_all' => 'Alle Community Coves',
         'rail_products' => 'Meer in deze categorieën',
+        'lead_cta' => 'Bekijk de vondsten',
+        'earlier' => 'Eerdere Coves van de dag',
     ],
 
     'cove' => [
@@ -971,7 +974,6 @@ return [
         'unclaim' => 'Toch niet',
         'already_claimed' => 'Iemand anders was je net voor.',
         'cannot_unclaim' => 'Je kunt alleen je eigen keuze terugdraaien.',
-        'shared_intro' => ':name ziet niets. Laat anderen weten wat jij geeft zodat jullie niet dubbel geven.',
         'recipient_added' => 'Persoon toegevoegd.',
         'recipient_removed' => 'Persoon verwijderd.',
         'add_person' => 'Iemand toevoegen',
@@ -1005,9 +1007,6 @@ return [
         'role_editor' => 'Kan toevoegen',
         'adding_allowed' => 'Toevoegen mag',
         'share_email' => 'E-mail',
-        'shared_intro_anon' => 'Tik op iets om aan te geven dat jij het koopt. Wie deze lijst maakte, ziet niet wie wat geclaimd heeft.',
-        'shared_intro_gift' => 'Deze cadeaulijst wordt gedeeld met meerdere personen. Geef aan wat jij koopt, dan koopt niemand hetzelfde.',
-        'shared_intro_group' => 'Jullie kopen samen één cadeau. Stem op wat het wordt en zeg wat je kunt bijdragen.',
         /*
          * What kind of list this is, and what that means you can do with it.
          *
@@ -1067,12 +1066,10 @@ return [
         'owner_view_note' => 'Dit is je eigen lijst, dus je ziet niet wat er gekocht is, dat is de bedoeling.',
 
         // Site review, 2026-11-12.
-        'guest_mine_title' => 'Een verlanglijst',
         'guest_mine_body' => 'Bewaar wat je zelf wilt, van elke winkel, en deel de lijst met wie je kiest.',
-        'guest_other_title' => 'Ideeën voor iemand',
         'guest_other_body' => 'Hou cadeau-ideeën bij voor je partner, je mama of een collega. Zij zien het niet.',
-        'guest_group_title' => 'Samen geven',
-        'guest_group_body' => 'Leg samen in voor één groot cadeau, of trek namen met Geheime Vriend.',
+        'guest_title' => 'Zet het op een lijst.',
+        'guest_lead' => 'Voor jezelf, voor iemand anders of samen. Delen doe je met één link.',
     ],
 
     'recipients' => [
@@ -1251,7 +1248,6 @@ return [
         'invite_others' => 'Nog iemand vergeten? Deel de link',
         // The start page and the group page, rebuilt 2026-11-12 (owner: "very unclear").
         'hub' => [
-            'kicker' => 'Secret Santa · lootjes trekken, online',
             'lead' => 'Ook bekend als Secret Santa of lootjes trekken. Trek namen met familie, vrienden of collega’s: iedereen ontdekt voor wie die koopt, en niemand ziet de rest.',
             'how_title' => 'Zo werkt het',
             'step1_title' => 'Start een groep',
@@ -1274,6 +1270,9 @@ return [
             'budget_label' => 'Budget per cadeau (:currency)',
             'draw_at_hint' => 'Laat leeg om zelf te trekken met de knop.',
             'next_hint' => 'Daarna krijg je de link om iedereen uit te nodigen.',
+            'try_title' => 'Trek eens een lootje',
+            'try_done' => 'Jij ziet één naam. De rest blijft dicht.',
+            'try_slip' => 'Open lootje :number',
         ],
         'group' => [
             'list_tips' => 'Je verlanglijst / tips',
@@ -1357,8 +1356,6 @@ return [
         'played' => ':count mensen hebben gespeeld',
         'average' => 'Gemiddelde score :score',
         'owner_note' => 'Dit is je eigen lijst, dus je mag niet meedoen. Dat zou valsspelen zijn.',
-        'missed' => 'Wat je miste',
-        'missed_hint' => 'Elk hiervan willen ze echt hebben.',
         'play_again' => 'Je hebt al gespeeld. Een keer per persoon, anders zegt de score niets.',
         'intro_own' => 'Deel deze lijst als een quiz: vier dingen, één ervan staat echt op je lijst.',
         'share_text' => 'Hoe goed ken je mij?',
@@ -1366,6 +1363,15 @@ return [
         'open' => 'Open de quiz',
         'intro_anon' => 'Vier dingen. Een ervan staat echt op hun lijst. Kies welke.',
         'badge' => 'Quiz',
+        'played_one' => '1 persoon speelde mee',
+        'send' => 'Stuur de quiz',
+        'verdict_all' => 'Alles juist. Knap!',
+        'verdict_most' => 'Je kent ze goed',
+        'verdict_some' => 'Er valt nog wat te ontdekken',
+        'verdict_none' => 'Vol verrassingen, die lijst',
+        'share_hint' => 'Je vrienden zien je score, niet wat je koos. Met de link spelen ze zelf.',
+        'list_title' => 'Nog een cadeau nodig?',
+        'list_body' => 'Op de lijst staat wat echt gewenst is.',
     ],
     'preview' => [
         'badge' => 'Voorbeeld',
@@ -1531,6 +1537,11 @@ return [
         'guest_create' => 'Maak mijn Cove',
         'guest_link_sent' => 'Dit adres heeft al een account. We stuurden je een link: open hem en je Cove wordt afgewerkt.',
         'guest_have_account' => 'Al een account?',
+        'email_needed' => 'Vul een geldig e-mailadres in.',
+        'name_needed' => 'Vul eerst een naam in.',
+        'paper_idea_1' => 'Warme sokken',
+        'paper_idea_2' => 'Kookboek',
+        'paper_idea_3' => 'Concertkaartjes',
     ],
 
     'reminders' => [
@@ -1635,8 +1646,6 @@ return [
         'saved' => 'Je smaak is bewaard.',
         'saving' => 'Bewaren…',
         'learn_title' => 'Liever kiezen dan invullen?',
-        'keep_title' => 'Bewaar als mijn smaak',
-        'keep_hint' => 'Vrienden op GiftCoves die een cadeau voor je zoeken, beginnen dan hiermee.',
         'keep' => 'Bewaar in Mijn smaak',
         'kept' => 'Bewaard in Mijn smaak.',
         'view' => 'Bekijk Mijn smaak',
@@ -1848,13 +1857,17 @@ return [
             'liked_count' => ':count gekozen',
             'loading' => 'Even zoeken',
             'empty' => 'Meer hebben we nu niet. Er komt elke dag nieuws bij.',
-            'done_title' => 'Wat je koos',
             'sign_in_to_save' => 'Log in om ze te bewaren',
             'back' => 'Terug naar Cadeau vinden',
             'to_list' => 'Naar de lijst',
             'save_failed' => 'Dat kon niet op de lijst. Probeer het nog eens.',
             'card_label' => ':title. Naar rechts zet het op de lijst, naar links slaat over.',
             'to_my_taste' => 'ook naar Mijn smaak',
+            'done_count' => 'Je koos :count cadeaus',
+            'done_one' => 'Je koos 1 cadeau',
+            'done_lead' => 'Log in, dan komen ze op je lijst. Die kun je daarna met anderen delen.',
+            'empty_title' => 'Je zag ze allemaal',
+            'tip_text' => 'Swipe hier door cadeaus:',
         ],
         'taste' => [
             'title' => 'Dit of dat',
@@ -1897,7 +1910,7 @@ return [
             'save_new' => 'Iemand nieuw',
             'save_new_placeholder' => 'Naam',
             'save' => 'Bewaren',
-            'save_sign_in' => 'Log in om dit bij een persoon te bewaren.',
+            'save_sign_in' => 'Log in om te bewaren',
             'saved' => 'Bewaard voor :name. Cadeau vinden begint er de volgende keer van.',
             'saved_theirs' => 'Bewaard voor :name. Die persoon beschreef zelf zijn smaak, dus die antwoorden blijven; het budget is bijgewerkt.',
             'save_failed' => 'Dat is niet bewaard. Probeer het opnieuw.',
@@ -1908,6 +1921,15 @@ return [
             'self_back' => 'Terug naar je pagina',
             'from_finder' => 'Weet je niet goed waar die persoon van houdt? Ontdek het door te kiezen',
             'from_finder_me' => 'Weet je zelf niet goed waar je van houdt? Ontdek het door te kiezen',
+            'result_me' => 'Dit is jouw smaak',
+            'result_none' => 'Nog geen duidelijke smaak',
+            'your_turn_title' => 'En wat kies jij?',
+            'your_turn_body' => 'Speel het voor jezelf en stuur je cadeauprofiel door.',
+            'your_turn_cta' => 'Speel voor mezelf',
+            'let_them_title' => 'Of laat die persoon zelf kiezen',
+            'let_them_body' => 'Stuur Dit of dat door. Na het spelen kan die persoon jou een cadeauprofiel sturen.',
+            'let_them_text' => 'Wat zou jij kiezen? Speel Dit of dat en stuur me je cadeauprofiel:',
+            'let_them_cta' => 'Stuur het spel',
         ],
         // Dit of dat samen (TasteTogetherController): meerdere mensen spelen
         // over één persoon, en de gever ziet het samengevoegde resultaat, nooit
@@ -1956,6 +1978,8 @@ return [
             'make' => 'Maak mijn kaart',
             'made' => 'Je kaart: :summary. Stuur de link naar wie een cadeau voor je koopt.',
             'share_text' => 'Mijn cadeauprofiel: :summary.',
+            'make_lead' => 'Maak een kaart met een link voor wie een cadeau voor je zoekt. Die ziet meteen wat bij je past.',
+            'made_title' => 'Je kaart is klaar',
         ],
     ],
 
@@ -2361,6 +2385,8 @@ return [
         'has_everything_chip' => 'Heeft alles al',
         'has_everything_title' => 'Wie alles al heeft',
         'has_everything_title_for' => ':Recipient, die alles al heeft',
+        'more_people' => 'Voor iemand anders',
+        'more_occasions' => 'Voor een andere gelegenheid',
     ],
 
     'daily_archive' => [
@@ -2386,7 +2412,6 @@ return [
         // With the edition's search phrase in front, when it has one (2026-11-24): "Fietsaccessoires als cadeau: Sur deux roues".
         'seo_title_keyphrase' => ':keyphrase: :theme',
         'seo_description' => 'Een handvol dingen waarvan je niet wist dat ze bestonden, en een koopgids gebouwd op wat mensen hier echt zochten.',
-        'finds_title' => 'De vondsten van vandaag',
         // Amazon's products on a day our catalogue could not fill (2026-11-25).
         'amazon_title' => 'Ook op Amazon',
         'guide_title' => 'De gids van vandaag',
@@ -2604,6 +2629,16 @@ return [
         ],
         'deals_title' => 'Grootste dalers van nu',
         'deals_hint' => 'Gemeten tegen de vorige prijs van de aanbieding, niet tegen een doorgestreepte winkelprijs.',
+        'finds_here' => 'In deze Cove',
+        'finds_more' => 'Ook in deze Cove',
+        'ending' => 'Doorsturen en morgen',
+        'share_title' => 'Voor wie is dit iets?',
+        'share_body' => 'Stuur de link door. Openen kan zonder account.',
+        'tomorrow' => 'Morgen',
+        'tomorrow_title' => 'Morgen is er een nieuwe.',
+        'newer_title' => 'Er is al een nieuwere.',
+        'previous' => 'Vorige: :title',
+        'more_editions' => 'Meer Coves van de dag',
     ],
 
     'guides' => [
@@ -2862,7 +2897,6 @@ return [
         'intro' => 'Iedereen voor wie je een cadeau koopt.',
         'intro_tip' => 'Sommige mensen bewaar je alleen voor jezelf: wat je over ze weet, ideeën voor ze. Anderen zitten zelf op GiftCoves: je ziet de lijsten die ze met je delen en de verjaardag die ze tonen. Niemand anders ziet wat jij bewaarde.',
         'guest' => 'Log in en houd iedereen voor wie je een cadeau koopt op één plek bij: hun verjaardag en ideeën voor ze.',
-        'empty' => 'Nog niemand. Voeg iemand toe voor wie je een cadeau koopt, of nodig een vriend uit die op GiftCoves zit.',
         'on_giftcoves' => 'op GiftCoves',
         'birthday' => 'Verjaardag',
         'today' => 'vandaag',
@@ -2954,7 +2988,12 @@ return [
         'help' => 'Mijn mensen toont iedereen voor wie je een cadeau koopt: mensen die je bewaarde en vrienden op GiftCoves. Voeg iemand toe die alleen jij ziet, of nodig iemand uit met hun e-mailadres. Onder elke naam staat wat je over hen weet (interesses, lijsten voor hen), en de lijsten die ze met je delen staan er meteen bij. Druk op de naam voor hun pagina: wat je over hen weet (pas het daar aan), hun verlanglijsten en jouw lijsten voor hen. Bij een vriend op GiftCoves ook Samen met: hun lijsten voor iemand anders, groepscadeaus en Geheime Vrienden waar jullie allebei in zitten. Een Geheime Vriend die jullie delen staat ook als klein teken bij hun naam. Wie wie trok, zie je nergens. Cadeau vinden staat bij iedereen; Dit of dat en Vraag (vraag anderen om ideeën voor hen) staan onder Meer. Iemand die je bewaarde en nog niet op GiftCoves zit, nodig je onder Meer uit op GiftCoves; doet die mee, dan blijft het één persoon.',
 
         // Site review, 2026-11-12: the empty state's title.
-        'empty_title' => 'Voor wie koop jij cadeaus?',
+        'start_title' => 'Wij onthouden de verjaardagen',
+        'start_lead' => 'Bewaar een naam en een dag. Je krijgt een mail 30, 15 en 2 dagen vooraf, de tweede met cadeau-ideeën.',
+        'start_tip' => 'We mailen zodra je e-mailadres bevestigd is. Voor vrienden die zelf op GiftCoves zitten, komt de mail 14 en 5 dagen vooraf en op de dag zelf. Je zet de mails uit bij je meldingen.',
+        'start_private' => 'Alleen jij ziet wie je toevoegt.',
+        'start_sample' => 'Mama',
+        'start_example' => 'Voorbeeld',
     ],
 
     /*
@@ -3276,4 +3315,19 @@ return [
         ],
     ],
 
+    'shared' => [
+        'pick_for' => 'Kies wat jij aan :name geeft.',
+        'pick' => 'Kies wat jij geeft.',
+        'hidden_from' => ':name ziet niet wat je kiest. De anderen zien wel wat al gekozen is.',
+        'hidden_anon' => 'Wie de lijst maakte, ziet niet wat je kiest. De anderen zien wel wat al gekozen is.',
+        'others_see' => 'De anderen zien wat al gekozen is. Zo koopt niemand hetzelfde.',
+        'group_for' => 'Jullie geven :name samen één cadeau.',
+        'group' => 'Jullie geven samen één cadeau.',
+        'group_vote' => 'Stem op wat het wordt.',
+        'group_pot' => 'Zeg wat je wilt bijleggen.',
+        'no_account' => 'Kijken kan zonder account. Kies je iets, dan vragen we je e-mailadres. Zo kun je je keuze later nog terugdraaien.',
+        'free_all' => 'Nog alles vrij',
+        'free_some' => 'Nog :free van :total vrij',
+        'free_none' => 'Alles is gekozen',
+    ],
 ];

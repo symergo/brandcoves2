@@ -79,7 +79,7 @@ export default function ConfirmEmailNotice() {
     return (
         // A soft tint and a small envelope (owner, later that evening: "Color
         // background ... and add icon"): still one thin line, but seen.
-        <div role="status" className="border-b border-accent/20 bg-accent/10 text-xs text-ink">
+        <div role="status" className="border-b border-accent/20 bg-peach text-xs text-ink">
             <div className="mx-auto flex w-full max-w-6xl items-center gap-x-2 px-4 py-1.5">
                 <ToolIcon name="mailAccount" className="h-4 w-4 shrink-0 text-accent" />
                 <p className="min-w-0 flex-1">

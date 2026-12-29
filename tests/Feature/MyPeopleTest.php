@@ -293,4 +293,12 @@ class MyPeopleTest extends TestCase
             $this->assertStringNotContainsString($forbidden, $encoded);
         }
     }
+
+    #[Test]
+    public function a_guest_who_signs_in_from_here_comes_back_here(): void
+    {
+        $this->get('/be-nl/people')->assertOk();
+
+        $this->assertStringEndsWith('/be-nl/people', (string) session('url.intended'));
+    }
 }

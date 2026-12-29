@@ -1,5 +1,5 @@
 import { Head, Link, usePage } from '@inertiajs/react'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import type { SharedProps } from '../types'
 import { formatBudget, formatPrice } from '../types'
 import { useTranslations } from '../useTranslations'
@@ -7,6 +7,7 @@ import Badge from '../Components/Badge'
 import { buttonClasses } from '../Components/Button'
 import RecentlyViewed from '../Components/RecentlyViewed'
 import ShareMenu from '../Components/ShareMenu'
+import ShopMark from '../Components/ShopMark'
 import { record as recordView } from '../recentlyViewed'
 import SaveToList from '../Components/SaveToList'
 import AlertButton from '../Components/AlertButton'
@@ -147,6 +148,13 @@ export default function Product({ product: stored, offers: storedOffers, giftTag
     const [wholeDescription, setWholeDescription] = useState(false)
     // The cheapest offer that can be bought: its button also stands beside the price.
     const best = offers.find((offer) => offer.isBuyable) ?? null
+    // The price of the shop the button opens. The stored lowest price can belong
+    // to a shop that has since sold out, and then nobody can pay it.
+    const price = best?.price ?? product.minPrice
+    // The top of the range likewise: the dearest shop that can still sell it.
+    const highest = Math.max(0, ...offers.map((offer) => (offer.isBuyable ? (offer.price ?? 0) : 0)))
+    // "Gifts under EUR 50" is worked out from the stored price; not beside a price above it.
+    const band = signals.band && (price === null || price <= signals.band.euros * 100) ? signals.band : null
     const soldOut = offers.length > 0 && best === null
     const soldOutShops = [...new Set(offers.map((offer) => offer.merchant))]
     const resizedFailed = hasResized(product.imageToken, product.imageSizes) && failedImage === product.image
@@ -158,10 +166,10 @@ export default function Product({ product: stored, offers: storedOffers, giftTag
             id: product.id,
             title: product.title,
             image: product.image,
-            price: product.minPrice,
+            price,
             url: `/${market.key}/p/${product.id}`,
         })
-    }, [market.key, product.id, product.title, product.image, product.minPrice])
+    }, [market.key, product.id, product.title, product.image, price])
 
     return (
         <>
@@ -222,7 +230,7 @@ export default function Product({ product: stored, offers: storedOffers, giftTag
                       server answers that question and sends a URL or a null.
                     */}
                     {product.brand && (
-                        <div className="text-sm tracking-wide text-ink-soft uppercase">
+                        <div className="text-sm font-medium text-ink-soft">
                             {product.brandUrl ? (
                                 <Link href={product.brandUrl} className="hover:text-accent">
                                     {product.brand}
@@ -238,7 +246,7 @@ export default function Product({ product: stored, offers: storedOffers, giftTag
                       title stays on the page, small, for whoever needs the
                       exact variant, and in the document title.
                     */}
-                    <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">{product.shortTitle ?? product.title}</h1>
+                    <h1 className="mt-1 text-3xl sm:text-4xl">{product.shortTitle ?? product.title}</h1>
                     {product.shortTitle && product.shortTitle !== product.title && (
                         <p className="mt-2 text-sm text-ink-soft">{product.title}</p>
                     )}
@@ -255,7 +263,7 @@ export default function Product({ product: stored, offers: storedOffers, giftTag
                                 <li key={interest.value}>
                                     <Link
                                         href={interest.url}
-                                        className="inline-flex items-center rounded-full border border-accent/40 bg-accent/5 px-2.5 py-0.5 text-sm text-accent-dark hover:border-accent"
+                                        className="inline-flex items-center rounded-full border border-accent/40 bg-peach px-2.5 py-0.5 text-sm text-accent-dark hover:border-accent"
                                     >
                                         {interest.label}
                                     </Link>
@@ -304,11 +312,13 @@ export default function Product({ product: stored, offers: storedOffers, giftTag
                                 : t('product.sold_out_everywhere')}
                         </p>
                     )}
-                    {!soldOut && product.minPrice !== null && (
-                        <div className="mt-5 flex flex-wrap items-baseline gap-3">
-                            <span className="text-3xl font-semibold tabular-nums sm:text-4xl">{formatPrice(product.minPrice, market)}</span>
+                    {!soldOut && price !== null && (
+                        <div className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                            <span className="gc-display text-5xl tabular-nums sm:text-6xl">{formatPrice(price, market)}</span>
+                            {best && best.price !== null && <span className="font-medium">{t('product.at_shop', { shop: best.merchant })}</span>}
 
-                            {product.discountPercent !== null && product.previousPrice && (
+                            {/* The discount is on the stored lowest price, so only beside that price. */}
+                            {price === product.minPrice && product.discountPercent !== null && product.previousPrice && (
                                 <>
                                     <Badge tone="discount">
                                         {t('product.off', { percent: product.discountPercent })}
@@ -336,9 +346,9 @@ export default function Product({ product: stored, offers: storedOffers, giftTag
                     {!soldOut && <p className="mt-2 text-sm text-ink-soft">
                         {product.merchantCount > 1 ? (
                             <>
-                                {product.maxPrice !== null && product.minPrice !== null && product.maxPrice > product.minPrice && (
+                                {price !== null && highest > price && (
                                     <span className="tabular-nums">
-                                        {formatPrice(product.minPrice, market)} – {formatPrice(product.maxPrice, market)} ·{' '}
+                                        {formatPrice(price, market)} – {formatPrice(highest, market)} ·{' '}
                                     </span>
                                 )}
                                 {t('product.from_shops', { count: n(product.merchantCount) })} ·{' '}
@@ -351,7 +361,13 @@ export default function Product({ product: stored, offers: storedOffers, giftTag
                         )}
                     </p>}
 
-                    <div className="mt-5 flex flex-wrap items-start gap-3">
+                    {/*
+                      The shop first, then keeping it, then sending it. On a
+                      phone the shop's button takes the whole width and the
+                      other two share the row under it, so each is a full
+                      thumb's target instead of three sizes on two lines.
+                    */}
+                    <div className="mt-6 grid max-w-md grid-cols-2 gap-2.5 sm:flex sm:max-w-none sm:flex-wrap sm:items-center sm:gap-3 [&>button]:min-h-11 [&>button]:justify-center">
                         {/*
                           "Naar de winkel" beside the price (site review,
                           2026-11-12): it stood only in the offers table, a
@@ -364,20 +380,30 @@ export default function Product({ product: stored, offers: storedOffers, giftTag
                                 rel="sponsored noopener nofollow"
                                 target="_blank"
                                 onMouseDown={() => reportClick(best)}
-                                className={buttonClasses('primary', 'md')}
+                                className={buttonClasses('primary', 'lg', 'col-span-2')}
                             >
                                 {t('product.go_to_shop')} <span aria-hidden="true">→</span>
                             </a>
                         )}
+                        {/* "Tell me when it is back": in the shop button's place when nothing can be bought. */}
+                        <div className={`col-span-2 empty:hidden sm:col-span-1 [&>button]:min-h-11 [&>button]:max-sm:w-full [&>button]:max-sm:justify-center ${best ? 'order-last' : ''}`}>
+                            <AlertButton groupId={product.id} alert={alert} inStock={product.inStock} />
+                        </div>
                         <SaveToList groupId={product.id} />
-                        <AlertButton groupId={product.id} alert={alert} inStock={product.inStock} />
                         {/*
                           The share sheet, on the page people actually send to
                           a group chat. It existed on the quiz alone; the
                           canonical URL is what gets shared, never the address
                           bar, so a retitled product's link still resolves.
                         */}
-                        <ShareMenu url={canonical} text={product.title} label={t('nav.share')} />
+                        <div className="[&>div]:max-sm:w-full">
+                            <ShareMenu
+                                url={canonical}
+                                text={product.title}
+                                label={t('nav.share')}
+                                triggerClassName="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-line bg-card px-3 text-sm font-medium whitespace-nowrap hover:border-ink max-sm:w-full"
+                            />
+                        </div>
                     </div>
 
                     {/*
@@ -404,9 +430,9 @@ export default function Product({ product: stored, offers: storedOffers, giftTag
                         </p>
                     )}
 
-                    {(signals.coves.length > 0 || product.brandUrl || signals.band) && (
+                    {(signals.coves.length > 0 || product.brandUrl || band) && (
                         <div className="mt-4">
-                            <p className="text-xs font-medium tracking-wide text-ink-soft uppercase">{t('product.related')}</p>
+                            <p className="text-sm font-medium text-ink-soft">{t('product.related')}</p>
                             <ul className="mt-2 flex flex-wrap gap-2">
                                 {signals.coves.map((cove) => (
                                     <RelatedChip key={cove.url} href={cove.url} label={cove.title} />
@@ -414,10 +440,10 @@ export default function Product({ product: stored, offers: storedOffers, giftTag
                                 {product.brandUrl && product.brand && (
                                     <RelatedChip href={product.brandUrl} label={t('product.more_from', { brand: product.brand })} />
                                 )}
-                                {signals.band && (
+                                {band && (
                                     <RelatedChip
-                                        href={signals.band.url}
-                                        label={t('product.under', { price: formatBudget(signals.band.euros * 100, market) })}
+                                        href={band.url}
+                                        label={t('product.under', { price: formatBudget(band.euros * 100, market) })}
                                     />
                                 )}
                             </ul>
@@ -447,14 +473,14 @@ export default function Product({ product: stored, offers: storedOffers, giftTag
             {signals.alsoOn.length > 0 && <ProductRow id="also-on-heading" title={t('product.also_on')} products={signals.alsoOn} />}
 
             <section id="offers" className="mt-12 scroll-mt-8">
-                <h2 className="mb-4 text-xl font-semibold">{t('product.all_offers')}</h2>
+                <h2 className="gc-display mb-4 text-3xl sm:text-4xl">{t('product.all_offers')}</h2>
 
                 {offers.length === 0 && !amazonLink ? (
                     <p className="rounded-card border border-line bg-card p-6 text-ink-soft">
                         {t('product.unavailable')}
                     </p>
                 ) : (
-                    <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-card">
+                    <ul className="divide-y divide-line border-y-2 border-ink bg-card">
                         {/*
                           Amazon (owner, 2026-11-23): the same product by its
                           matched ASIN, first among the offers ("put the amazon
@@ -466,95 +492,74 @@ export default function Product({ product: stored, offers: storedOffers, giftTag
                           or kept without its own API (AmazonMatches).
                         */}
                         {amazonLink && (
-                            <li className="flex flex-wrap items-center gap-4 p-4">
-                                <img
-                                    src={amazonLink.icon}
-                                    alt=""
-                                    width={20}
-                                    height={20}
-                                    className="h-5 w-5 rounded bg-white"
-                                    onError={(e) => { e.currentTarget.style.display = 'none' }}
-                                />
-
-                                <div className="min-w-0 flex-1">
-                                    <div className="font-medium">{amazonLink.host}</div>
-                                    <div className="truncate text-xs text-ink-soft">{amazonLink.title}</div>
-                                </div>
-
-                                <div className="text-right text-xs text-ink-soft">{t('product.amazon_no_price')}</div>
-
-                                <a
-                                    href={amazonLink.url}
-                                    rel="sponsored noopener nofollow"
-                                    target="_blank"
-                                    className={buttonClasses('primary', 'md')}
-                                >
-                                    {t('product.go_to_shop')}
-                                </a>
-                            </li>
+                            <OfferRow
+                                shop={amazonLink.host}
+                                logo={amazonLink.icon}
+                                title={amazonLink.title}
+                                status={t('product.amazon_no_price')}
+                                action={
+                                    <a
+                                        href={amazonLink.url}
+                                        rel="sponsored noopener nofollow"
+                                        target="_blank"
+                                        // Solid only when no shop below has a button of its own to press first.
+                                        className={buttonClasses(best ? 'secondary' : 'primary', 'md')}
+                                    >
+                                        {t('product.go_to_shop')}
+                                    </a>
+                                }
+                            />
                         )}
 
                         {offers.map((offer) => (
-                            <li key={offer.id} className="flex flex-wrap items-center gap-4 p-4">
-                                {offer.merchantLogo && (
-                                    <img
-                                        src={offer.merchantLogo}
-                                        alt=""
-                                        width={20}
-                                        height={20}
-                                        className="h-5 w-5 rounded"
-                                        onError={(e) => { e.currentTarget.style.display = 'none' }}
-                                    />
-                                )}
-
-                                <div className="min-w-0 flex-1">
-                                    <div className="font-medium">{offer.merchant}</div>
-                                    <div className="truncate text-xs text-ink-soft">{offer.title}</div>
-                                </div>
-
-                                <div className="text-right">
-                                    {offer.price !== null && (
-                                        <div className="text-lg font-semibold">
-                                            {formatPrice(offer.price, market)}
-                                        </div>
-                                    )}
-                                    <div className={`text-xs ${offer.isBuyable && !offer.checkedOn ? 'text-sage' : 'text-ink-soft'}`}>
-                                        {!offer.isBuyable
-                                            ? t('product.out_of_stock')
-                                            : offer.checkedOn
-                                              ? t('product.checked_on', { date: offer.checkedOn })
-                                              : t('product.in_stock')}
-                                    </div>
-                                    {/*
-                                      Required where the programme mandates it
-                                      (Amazon): the price may have moved since we
-                                      fetched it, and saying so is the condition
-                                      of being allowed to show it at all.
-                                    */}
-                                    {offer.needsPriceTimestamp && (
-                                        <div className="mt-0.5 text-2xs text-ink-soft">
-                                            {t('product.price_as_of')}
-                                        </div>
-                                    )}
-                                </div>
-
-                                <a
-                                    href={offer.url}
-                                    // Outbound affiliate link: sponsored is the
-                                    // correct rel, and noopener is mandatory on
-                                    // any target=_blank to a third party.
-                                    rel="sponsored noopener nofollow"
-                                    target="_blank"
-                                    onMouseDown={() => reportClick(offer)}
-                                    className={
-                                        offer.isBuyable
-                                            ? buttonClasses('primary', 'md')
-                                            : buttonClasses('secondary', 'md', 'pointer-events-none opacity-50')
-                                    }
-                                >
-                                    {t('product.go_to_shop')}
-                                </a>
-                            </li>
+                            <OfferRow
+                                key={offer.id}
+                                shop={offer.merchant}
+                                logo={offer.merchantLogo}
+                                title={offer.title}
+                                price={offer.price !== null ? formatPrice(offer.price, market) : null}
+                                muted={!offer.isBuyable}
+                                status={
+                                    <>
+                                        <span className={offer.isBuyable && !offer.checkedOn ? 'text-sage' : undefined}>
+                                            {!offer.isBuyable
+                                                ? t('product.out_of_stock')
+                                                : offer.checkedOn
+                                                  ? t('product.checked_on', { date: offer.checkedOn })
+                                                  : t('product.in_stock')}
+                                        </span>
+                                        {/*
+                                          Required where the programme mandates it
+                                          (Amazon): the price may have moved since we
+                                          fetched it, and saying so is the condition
+                                          of being allowed to show it at all.
+                                        */}
+                                        {offer.needsPriceTimestamp && (
+                                            <span className="mt-0.5 block text-2xs">{t('product.price_as_of')}</span>
+                                        )}
+                                    </>
+                                }
+                                // Sold out: the row says so and has nothing to press. It
+                                // was a greyed-out link a keyboard could still open.
+                                action={
+                                    offer.isBuyable && (
+                                        <a
+                                            href={offer.url}
+                                            // Outbound affiliate link: sponsored is the
+                                            // correct rel, and noopener is mandatory on
+                                            // any target=_blank to a third party.
+                                            rel="sponsored noopener nofollow"
+                                            target="_blank"
+                                            onMouseDown={() => reportClick(offer)}
+                                            // Solid for the cheapest, the one the button
+                                            // beside the price opens too: one primary a view.
+                                            className={buttonClasses(offer === best ? 'primary' : 'secondary', 'md')}
+                                        >
+                                            {t('product.go_to_shop')}
+                                        </a>
+                                    )
+                                }
+                            />
                         ))}
 
                     </ul>
@@ -578,7 +583,7 @@ export default function Product({ product: stored, offers: storedOffers, giftTag
             */}
             {description && (
                 <section className="mt-12" aria-labelledby="product-description">
-                    <h2 id="product-description" className="mb-4 text-xl font-semibold">
+                    <h2 id="product-description" className="gc-display mb-4 text-3xl sm:text-4xl">
                         {t('product.description_heading')}
                     </h2>
 
@@ -623,12 +628,56 @@ export default function Product({ product: stored, offers: storedOffers, giftTag
     )
 }
 
+/**
+ * One shop in the list of offers.
+ *
+ * On a phone: the shop and its price on the first line, the title over the
+ * full width, then stock beside the button. Name, price and button used to
+ * share one line, which left a shop's name "JBL..." and pushed a button with a
+ * longer stock line under it onto a line of its own. On the narrowest screens
+ * the button does get its own line, so the stock line is not squeezed. From `sm` up one row of
+ * three columns, the last a fixed width so prices line up.
+ */
+function OfferRow({
+    shop,
+    logo,
+    title,
+    price = null,
+    status,
+    action,
+    muted = false,
+}: {
+    shop: string
+    logo: string | null
+    title: string
+    price?: string | null
+    status: ReactNode
+    action: ReactNode
+    /** Sold out: still listed, in the background. */
+    muted?: boolean
+}) {
+    return (
+        <li className="flex flex-wrap items-center gap-x-4 p-4 sm:grid sm:grid-cols-[minmax(0,1fr)_minmax(0,auto)_8.75rem] sm:px-5">
+            <div className={`flex min-w-0 flex-1 items-center gap-2.5 text-lg font-semibold ${muted ? 'text-ink-soft' : ''}`}>
+                <ShopMark name={shop} logo={logo} />
+                <span className="min-w-0 break-words">{shop}</span>
+            </div>
+            <div className={`text-right text-xl font-semibold tabular-nums ${muted ? 'text-ink-soft' : ''}`}>{price}</div>
+            <p className="mt-0.5 basis-full truncate text-sm text-ink-soft sm:col-start-1 sm:row-start-2 sm:mt-0">{title}</p>
+            <div className="mt-2.5 min-w-0 flex-1 text-sm text-ink-soft max-[374px]:basis-full sm:col-start-2 sm:row-start-2 sm:mt-0 sm:text-right">{status}</div>
+            {action && (
+                <div className="mt-2.5 flex justify-end max-[374px]:basis-full sm:col-start-3 sm:row-span-2 sm:row-start-1 sm:mt-0">{action}</div>
+            )}
+        </li>
+    )
+}
+
 function ProductRow({ id, title, products }: { id: string; title: string; products: RowProduct[] }) {
     const { market } = usePage<SharedProps>().props
 
     return (
         <section className="mt-12" aria-labelledby={id}>
-            <h2 id={id} className="mb-4 text-xl font-semibold">{title}</h2>
+            <h2 id={id} className="gc-display mb-4 text-3xl sm:text-4xl">{title}</h2>
             <ul className="grid grid-cols-2 gap-4 sm:grid-cols-4">
                 {products.map((other) => (
                     <li key={other.id}>

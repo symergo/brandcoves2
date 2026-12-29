@@ -1,29 +1,21 @@
 import { Head, Link, usePage } from '@inertiajs/react'
-import type { Cents, SharedProps } from '../../types'
-import { formatPrice } from '../../types'
+import type { SharedProps } from '../../types'
 import SceneIllustration, { type SceneKey } from '../../Components/SceneIllustration'
 import PreviewBanner from '../../Components/PreviewBanner'
 import { useTranslations } from '../../useTranslations'
 import CoveRail, { type Rail } from '../../Components/CoveRail'
-import MoreCoves from '../../Components/MoreCoves'
-import SaveToList from '../../Components/SaveToList'
+import NextCoves from '../../Components/NextCoves'
+import ShareMenu from '../../Components/ShareMenu'
+import { buttonClasses } from '../../Components/Button'
+import { FindCard, FindFigure, FindsStrip, type CoveFind } from '../../Components/CoveFinds'
 import SaveCove, { type SaveCoveState } from '../../Components/SaveCove'
 import PersonaBudgets, { type BudgetBand } from '../../Components/PersonaBudgets'
 import OfflineIdeas, { type OfflineIdea } from '../../Components/OfflineIdeas'
 import PersonaTopTen, { type TopTen } from '../../Components/PersonaTopTen'
 
-interface Find {
-    id: number
-    groupId: number
-    title: string
-    image: string | null
-    price: Cents | null
-    /** False for a pick sold out since the Cove was built: shown, marked, without a price (2026-11-22) */
-    inStock: boolean
+interface Find extends CoveFind {
     merchantCount: number
     discountPercent: number | null
-    blurb: string | null
-    url: string
 }
 
 interface Props {
@@ -89,7 +81,7 @@ export default function Persona({
     offlineIdeas = [],
     topTen = null,
 }: Props) {
-    const { market } = usePage<SharedProps>().props
+    const { market, canonical } = usePage<SharedProps>().props
     const { t, n } = useTranslations()
 
     const byGroup: Record<number, Find> = Object.fromEntries(finds.map((f) => [f.groupId, f]))
@@ -119,36 +111,44 @@ export default function Persona({
               a headline and a grid, and a rail beside a short column runs on
               past the bottom of the page.
             */}
-            <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-10 xl:grid-cols-[minmax(0,1fr)_26rem] 2xl:grid-cols-[minmax(0,1fr)_30rem]">
+            {/*
+              The drawing beside the title, not above it: stacked it would push
+              the first paragraph under the fold on a phone for a picture that
+              says less than the sentence beside it.
+            */}
+            <header>
+                <div className="flex items-center gap-4 sm:gap-10">
+                    <div className="min-w-0 flex-1">
+                        <Link
+                            href={`/${market.key}/gift-ideas`}
+                            className="inline-flex min-h-11 items-center text-sm font-medium text-accent-dark hover:text-ink sm:min-h-0"
+                        >
+                            ← {t('gift_ideas.title')}
+                        </Link>
+                        <h1 className="mt-1 text-4xl break-words sm:text-6xl">{persona.title}</h1>
+                        {persona.blurb && <p className="mt-3 max-w-3xl text-lg text-ink-soft">{persona.blurb}</p>}
+                    </div>
+
+                    <SceneIllustration name={persona.scene} className="h-20 w-24 shrink-0 text-ink-soft sm:h-40 sm:w-52" />
+                </div>
+
+                <div className="mt-5 flex flex-wrap items-center gap-3">
+                    <ShareMenu
+                        url={canonical}
+                        text={persona.title}
+                        label={t('nav.share')}
+                        align="left"
+                        triggerClassName={buttonClasses('primary', 'md')}
+                    />
+                    <SaveCove state={saveCove} />
+                </div>
+
+                {/* Without an article the grid below is this same list. */}
+                {named.size > 0 && <FindsStrip finds={finds} label={t('gift_ideas.finds_title')} />}
+            </header>
+
+            <div className="mt-8 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-10 xl:grid-cols-[minmax(0,1fr)_26rem] 2xl:grid-cols-[minmax(0,1fr)_30rem]">
                 <div className="min-w-0">
-                    {/*
-                      The drawing beside the title, not above it.
-
-                      Stacked it would push the first paragraph under the fold on a
-                      phone for a picture that says less than the sentence beside it —
-                      the same trade the old homepage drawing was hidden below `md` to avoid.
-                      Here it is small enough to sit alongside at every width.
-                    */}
-                    <header className="flex items-start gap-4 sm:gap-6">
-                        <div className="min-w-0 flex-1">
-                            <p className="text-xs tracking-wide text-ink-soft uppercase">
-                                <Link href={`/${market.key}/gift-ideas`} className="hover:underline">
-                                    {t('gift_ideas.title')}
-                                </Link>
-                            </p>
-                            <h1 className="mt-1 text-2xl font-semibold sm:text-3xl">{persona.title}</h1>
-                            {persona.blurb && <p className="mt-2 text-ink-soft">{persona.blurb}</p>}
-                            <div className="mt-4">
-                                <SaveCove state={saveCove} />
-                            </div>
-                        </div>
-
-                        <SceneIllustration
-                            name={persona.scene}
-                            className="h-16 w-24 shrink-0 text-ink-soft sm:h-24 sm:w-32"
-                        />
-                    </header>
-
                     {/*
                       dangerouslySetInnerHTML, deliberately and narrowly: this HTML is
                       built by CoveMarkup, which escapes the writer's text FIRST and
@@ -157,7 +157,7 @@ export default function Persona({
                       a URL — see CoveMarkupTest, which asserts both.
                     */}
                     {persona.editorial.length > 0 && (
-                        <div className="mt-6 leading-relaxed text-ink">
+                        <div className="leading-relaxed text-ink sm:text-lg sm:leading-relaxed">
                             {persona.editorial.map((block, i) => (
                                 <div key={i}>
                                     <p
@@ -175,44 +175,7 @@ export default function Persona({
                                         .map((id) => byGroup[id])
                                         .filter(Boolean)
                                         .map((find) => (
-                                            <figure
-                                                key={find.id}
-                                                className="my-5 flex flex-col gap-4 rounded-card border border-line bg-card p-4 sm:flex-row"
-                                            >
-                                                <Link href={find.url} className="shrink-0">
-                                                    {find.image && (
-                                                        <img
-                                                            src={find.image}
-                                                            alt=""
-                                                            loading="lazy"
-                                                            className="mx-auto h-32 w-32 object-contain"
-                                                        />
-                                                    )}
-                                                </Link>
-
-                                                <figcaption className="min-w-0 flex-1">
-                                                    <Link href={find.url} className="font-medium hover:underline">
-                                                        {find.title}
-                                                    </Link>
-
-                                                    {find.blurb && (
-                                                        <p className="mt-1 text-sm text-ink-soft">{find.blurb}</p>
-                                                    )}
-
-                                                    <div className="mt-3 flex flex-wrap items-center gap-3">
-                                                        <span className="font-semibold">
-                                                            {!find.inStock
-                                                                ? t('guides.unavailable')
-                                                                : find.price === null
-                                                                  ? '—'
-                                                                  : formatPrice(find.price, market)}
-                                                        </span>
-                                                        <span className="ml-auto">
-                                                            <SaveToList groupId={find.groupId} />
-                                                        </span>
-                                                    </div>
-                                                </figcaption>
-                                            </figure>
+                                            <FindFigure key={find.id} find={find} />
                                         ))}
                                 </div>
                             ))}
@@ -221,35 +184,11 @@ export default function Persona({
 
                     {rest.length > 0 && (
                         <section className="mt-10">
-                            <h2 className="text-sm font-medium text-ink-soft">{t('gift_ideas.finds_title')}</h2>
+                            <h2 className="gc-display text-3xl">{t(named.size > 0 ? 'daily.finds_more' : 'gift_ideas.finds_title')}</h2>
 
                             <ul className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                                 {rest.map((find) => (
-                                    <li
-                                        key={find.id}
-                                        className="flex flex-col rounded-card border border-line bg-card p-4"
-                                    >
-                                        <Link href={find.url}>
-                                            {find.image && (
-                                                <img
-                                                    src={find.image}
-                                                    alt=""
-                                                    className="mx-auto h-36 object-contain"
-                                                    loading="lazy"
-                                                />
-                                            )}
-                                            <h3 className="mt-3 line-clamp-2 font-medium">{find.title}</h3>
-                                        </Link>
-
-                                        {find.blurb && <p className="mt-2 text-sm text-ink-soft">{find.blurb}</p>}
-
-                                        <div className="mt-auto flex items-center justify-between pt-4">
-                                            <span className="font-semibold">
-                                                {!find.inStock ? t('guides.unavailable') : find.price === null ? '—' : formatPrice(find.price, market)}
-                                            </span>
-                                            <SaveToList groupId={find.groupId} />
-                                        </div>
-                                    </li>
+                                    <FindCard key={find.id} find={find} />
                                 ))}
                             </ul>
                         </section>
@@ -261,11 +200,11 @@ export default function Persona({
                     <PersonaTopTen top={topTen} />
 
                     {guide && (
-                        <section className="mt-10 flex items-start gap-4 rounded-lg border border-line p-5">
+                        <section className="mt-10 flex items-start gap-4 rounded-card border border-line bg-card p-5">
                             <SceneIllustration name={guide.scene} className="h-16 w-22 shrink-0 sm:h-20 sm:w-28" />
                             <div className="min-w-0">
                                 <h2 className="text-sm font-medium text-ink-soft">{t('daily.guide_title')}</h2>
-                                <Link href={guide.url} className="mt-2 block text-lg font-medium hover:underline">
+                                <Link href={guide.url} className="gc-display mt-1 block text-2xl hover:underline">
                                     {guide.title}
                                 </Link>
                                 {guide.intro && <p className="mt-2 text-ink-soft">{guide.intro}</p>}
@@ -290,7 +229,7 @@ export default function Persona({
               six cards show them what is there, and the link to the whole shelf
               is the last line of the block.
             */}
-            <MoreCoves band={rail.coves} />
+            <NextCoves band={rail.coves} title={t(rail.coves?.key === 'occasion' ? 'gift_ideas.more_occasions' : 'gift_ideas.more_people')} />
         </>
     )
 }

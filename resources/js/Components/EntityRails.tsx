@@ -149,7 +149,7 @@ export function RailCard({
                                 {formatPrice(product.price, market)}
                             </span>
                             {product.discountPercent !== null && (
-                                <span className="rounded-full bg-accent/10 px-1.5 py-px text-2xs font-semibold text-accent-dark">
+                                <span className="rounded-full bg-peach px-1.5 py-px text-2xs font-semibold text-accent-dark">
                                     -{product.discountPercent}%
                                 </span>
                             )}

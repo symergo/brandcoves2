@@ -157,7 +157,7 @@ export default function SantaGroup({ group, isOrganiser, members, me, myLists, i
                                 <li key={member.id} className="flex items-center gap-3 px-4 py-3">
                                     <span
                                         aria-hidden
-                                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent/10 text-sm font-semibold text-accent-dark"
+                                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-peach text-sm font-semibold text-accent-dark"
                                     >
                                         {member.name.trim().charAt(0).toUpperCase()}
                                     </span>

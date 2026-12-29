@@ -1,5 +1,6 @@
 import { Head, Link, usePage } from '@inertiajs/react'
-import { formatDay, type SharedProps } from '../../types'
+import DayLeaf from '../../Components/DayLeaf'
+import { type SharedProps } from '../../types'
 import { useTranslations } from '../../useTranslations'
 
 interface Edition {
@@ -47,12 +48,15 @@ export default function Archive({ editions, pagination }: Props) {
         month.editions.push(edition)
     }
 
+    // The newest edition of all, twice as wide: the one a returning reader has not seen.
+    const lead = pagination.current === 1 ? editions[0] : undefined
+
     return (
         <>
             <Head title={t('daily_archive.title')} />
 
-            <div className="py-4 sm:py-8">
-                <h1 className="text-3xl font-semibold tracking-tight text-balance text-ink sm:text-4xl">
+            <div className="pb-4 sm:pb-8">
+                <h1 className="text-4xl sm:text-6xl">
                     {t('daily_archive.title')}
                 </h1>
 
@@ -60,35 +64,43 @@ export default function Archive({ editions, pagination }: Props) {
 
                 {months.map((month) => (
                     <section key={month.key} className="mt-10" aria-labelledby={`month-${month.key}`}>
-                        <h2 id={`month-${month.key}`} className="text-xl font-semibold tracking-tight first-letter:uppercase">
+                        <h2 id={`month-${month.key}`} className="gc-display text-3xl first-letter:uppercase sm:text-4xl">
                             {month.label}
                         </h2>
                         <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                             {month.editions.map((edition) => (
-                                <li key={edition.id}>
+                                <li key={edition.id} className={edition === lead ? 'sm:col-span-2' : undefined}>
                                     <Link
                                         href={edition.url}
-                                        className="group flex h-full flex-col rounded-card border border-line bg-card p-4 transition hover:border-ink"
+                                        className="group flex h-full flex-col rounded-card border border-line bg-card p-4 transition hover:border-ink sm:p-5"
                                     >
                                         {edition.images.length > 0 && (
                                             <div className="grid grid-cols-4 gap-2" aria-hidden="true">
                                                 {edition.images.map((src) => (
-                                                    <div key={src} className="aspect-square overflow-hidden rounded-lg bg-card">
+                                                    <div
+                                                        key={src}
+                                                        // Square at double width would be twice as tall, and stretch the card beside it.
+                                                        className={`aspect-square overflow-hidden rounded-lg bg-card ${edition === lead ? 'sm:aspect-auto sm:h-32' : ''}`}
+                                                    >
                                                         <img src={src} alt="" loading="lazy" className="h-full w-full object-contain" />
                                                     </div>
                                                 ))}
                                             </div>
                                         )}
-                                        <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-ink-soft">
-                                            <time dateTime={edition.date}>{formatDay(edition.date, market, { year: 'auto' })}</time>
-                                            {edition.isToday && (
-                                                <span className="rounded-full bg-accent/10 px-2 py-0.5 text-xs font-medium uppercase tracking-wide text-accent">
-                                                    {t('home.today_badge')}
-                                                </span>
-                                            )}
+                                        <div className={`flex items-start gap-4 ${edition.images.length > 0 ? 'mt-4' : ''}`}>
+                                            <DayLeaf date={edition.date} />
+                                            <div className="min-w-0">
+                                                {edition.isToday && (
+                                                    <span className="mb-1.5 inline-block rounded-full bg-ink px-3 py-1 text-xs font-medium text-white">
+                                                        {t('home.today_badge')}
+                                                    </span>
+                                                )}
+                                                <h3 className={`group-hover:underline ${edition === lead ? 'gc-display text-2xl sm:text-4xl' : 'font-semibold'}`}>
+                                                    {edition.title}
+                                                </h3>
+                                                {edition.intro && <p className="mt-1 line-clamp-2 text-sm text-ink-soft">{edition.intro}</p>}
+                                            </div>
                                         </div>
-                                        <h3 className="mt-1 font-semibold text-ink group-hover:text-accent">{edition.title}</h3>
-                                        {edition.intro && <p className="mt-1 line-clamp-3 text-sm text-ink-soft">{edition.intro}</p>}
                                     </Link>
                                 </li>
                             ))}

@@ -14,9 +14,12 @@
  * Shapes are shared, sizes are not (owner, the same day): every choice is a
  * card-cornered box, and a person card stays taller and "Voor mezelf" larger
  * because they hold more.
+ *
+ * The pale fill is the peach token since 2026-12-29: red at five per cent is
+ * pink on this page, and the owner wants no pink.
  */
 export function choiceState(selected: boolean): string {
-    return selected ? 'border-accent bg-accent/5 text-ink' : 'border-line bg-card text-ink hover:border-ink'
+    return selected ? 'border-accent bg-peach text-ink' : 'border-line bg-card text-ink hover:border-ink'
 }
 
 /** A one-line choice (a relationship, an interest): the box, its padding, its state. */

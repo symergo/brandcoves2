@@ -205,7 +205,7 @@ function IdeaCard({ idea, base, isSignedIn }: { idea: Idea; base: string; isSign
                         className={buttonClasses(
                             'secondary',
                             'sm',
-                            idea.votedByMe ? 'border-accent bg-accent/10 text-accent-dark hover:border-accent-dark' : '',
+                            idea.votedByMe ? 'border-accent bg-peach text-accent-dark hover:border-accent-dark' : '',
                         )}
                     >
                         <ToolIcon name="vote" className="h-4 w-4" />

@@ -5,10 +5,11 @@ import Button, { buttonClasses, fieldClasses, rowActionClasses } from '../../Com
 import InfoTip from '../../Components/InfoTip'
 import type { ListKind } from '../../Components/ListKindBadge'
 import ListName from '../../Components/ListName'
-import EmptyState from '../../Components/EmptyState'
+import CalendarLeaf from '../../Components/CalendarLeaf'
 import Menu, { MenuItem, MenuSeparator, MoreButtonContent } from '../../Components/Menu'
 import Modal, { useConfirm } from '../../Components/Modal'
 import PageHeader from '../../Components/PageHeader'
+import PeopleStart from '../../Components/PeopleStart'
 import { DayMonth, InvitePerson, monthDay } from '../../Components/PersonParts'
 import SignInLink from '../../Components/SignInLink'
 import ToolIcon from '../../Components/ToolIcon'
@@ -156,43 +157,42 @@ export default function PeopleIndex({ isSignedIn, people, settings, relationship
                         </Link>
                         {/*
                           One button since 2026-10-25 (owner): "Nodig uit" went
-                          once adding and inviting became one form. Shown to a
-                          guest too, greyed out, as "Nodig uit" was: adding
-                          somebody needs an account, and the button says so on
-                          hover rather than hiding what the page is for.
+                          once adding and inviting became one form. Only beside
+                          a list with people on it: with nobody yet, and for a
+                          guest, the page's start below holds the one button
+                          (it stood here greyed out for a guest until
+                          2026-12-29, a button that did nothing).
                         */}
-                        <Button
-                            variant={adding ? 'secondary' : 'primary'}
-                            disabled={!isSignedIn}
-                            aria-expanded={isSignedIn ? adding : undefined}
-                            aria-controls={isSignedIn ? 'people-add' : undefined}
-                            aria-label={isSignedIn ? t('people.add_person') : t('people.add_signed_out')}
-                            title={isSignedIn ? t('people.add_person') : t('people.add_signed_out')}
-                            onClick={() => setAdding(true)}
-                        >
-                            <span className="inline-flex items-center gap-2">
-                                <ToolIcon name="plus" className="h-4 w-4 shrink-0" />
-                                <span className="hidden sm:inline">{t('people.add_person')}</span>
-                            </span>
-                        </Button>
+                        {people.length > 0 && (
+                            <Button
+                                variant={adding ? 'secondary' : 'primary'}
+                                aria-expanded={adding}
+                                aria-controls="people-add"
+                                aria-label={t('people.add_person')}
+                                title={t('people.add_person')}
+                                onClick={() => setAdding(true)}
+                            >
+                                <span className="inline-flex items-center gap-2">
+                                    <ToolIcon name="plus" className="h-4 w-4 shrink-0" />
+                                    <span className="hidden sm:inline">{t('people.add_person')}</span>
+                                </span>
+                            </Button>
+                        )}
                     </>
                 }
             >
-                <p className="mt-2 text-ink-soft">{t('people.intro')}</p>
+                {/* With nobody on it, the page's start below says what this is. */}
+                {people.length > 0 && <p className="mt-2 text-ink-soft">{t('people.intro')}</p>}
             </PageHeader>
 
             {!isSignedIn ? (
-                <EmptyState
-                    className="mt-8"
-                    icon="people"
+                <PeopleStart
                     action={
-                        <SignInLink hint={t('people.guest')} className={buttonClasses('primary', 'md')}>
-                            {t('nav.sign_in')}
+                        <SignInLink hint={t('people.guest')} className={buttonClasses('primary', 'lg')}>
+                            {t('people.add_signed_out')}
                         </SignInLink>
                     }
-                >
-                    {t('people.guest')}
-                </EmptyState>
+                />
             ) : (
                 <>
                     {/*
@@ -308,18 +308,13 @@ export default function PeopleIndex({ isSignedIn, people, settings, relationship
                     )}
 
                     {people.length === 0 ? (
-                        <EmptyState
-                            className="mt-8"
-                            icon="people"
-                            title={t('people.empty_title')}
+                        <PeopleStart
                             action={
                                 <Button type="button" size="lg" onClick={() => setAdding(true)}>
                                     {t('people.add_person')}
                                 </Button>
                             }
-                        >
-                            {t('people.empty')}
-                        </EmptyState>
+                        />
                     ) : (
                         <ul className="mt-8 divide-y divide-line rounded-card border border-line bg-card">
                             {people.map((p) => (
@@ -425,13 +420,21 @@ function PersonRow({ person, base }: { person: Person; base: string }) {
 
     const main = (
         <>
-            {/* The initial, so a long list is scannable by shape as well as by name. */}
-            <span
-                aria-hidden
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent/10 font-semibold text-accent"
-            >
-                {person.name.slice(0, 1).toUpperCase()}
-            </span>
+            {/*
+              The day itself, since the list is sorted by it (2026-12-29); red
+              within two weeks. Without a date the initial, so a long list is
+              still scannable by shape.
+            */}
+            {person.next !== null ? (
+                <CalendarLeaf small date={person.next.date} soon={person.next.days <= 14} />
+            ) : (
+                <span
+                    aria-hidden
+                    className="gc-display flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-apricot text-lg text-ink"
+                >
+                    {person.name.slice(0, 1).toUpperCase()}
+                </span>
+            )}
             <span className="block min-w-0">
                 <span className="flex flex-wrap items-center gap-x-2">
                     <span className={`font-medium ${person.urls.person !== null ? 'group-hover:underline' : ''}`}>{person.name}</span>
@@ -456,20 +459,21 @@ function PersonRow({ person, base }: { person: Person; base: string }) {
                     )}
                 </span>
                 {person.next !== null && (
-                    <span className="mt-0.5 flex flex-wrap items-center text-sm text-ink-soft">
+                    <span className="mt-0.5 block text-sm text-ink-soft">
                         {person.next.kind === 'birthday' ? (
-                            <>
-                                <ToolIcon name="cake" className="mr-1 h-4 w-4 shrink-0" />
+                            <span className="whitespace-nowrap">
+                                <ToolIcon name="cake" className="mr-1 inline h-4 w-4 align-[-3px]" />
                                 {t('people.birthday')}
-                            </>
+                            </span>
                         ) : (
                             person.next.title
                         )}
-                        {' · '}
-                        {dateLabel(person.next.date)}
-                        {/* Non-breaking: in a flex row a plain space at the edge of an item is dropped ("oktober ·over"). */}
+                        {/* On a phone the day starts its own line, so the dot between them goes. */}
+                        <span className="hidden sm:inline">{' · '}</span>
+                        <br className="sm:hidden" />
+                        <span className="whitespace-nowrap">{dateLabel(person.next.date)}</span>
                         {' · '}
-                        <span className={person.next.days <= 14 ? 'font-medium text-ink' : ''}>
+                        <span className={`whitespace-nowrap ${person.next.days <= 14 ? 'font-medium text-ink' : ''}`}>
                             {formatCountdown(person.next.days, t)}
                         </span>
                     </span>

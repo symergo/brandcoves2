@@ -186,7 +186,7 @@ export default function SelfDescribe({
                     {t('recipients.self_intro', { name: person.name })}
                 </p>
                 {canClaim && (
-                    <div className="mt-4 rounded-card border border-accent/40 bg-accent/5 p-4">
+                    <div className="mt-4 rounded-card border border-accent/40 bg-peach p-4">
                         <p className="text-sm">{t('recipients.claim_hint')}</p>
                         <button
                             type="button"

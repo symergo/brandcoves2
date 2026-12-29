@@ -676,3 +676,78 @@ main h1:not(.vc-condensed) {
     .gc-deal { animation: none; }
     .gc-pick { transition: none; }
 }
+
+/* Inner pages (2026-12-29, docs/features/design-system.md) */
+/* My people: calendar leaves with a name at the foot, and the small one in a row. */
+.gc-dates { display: flex; gap: 12px; }
+.gc-dates .gc-leaf { display: block; color: var(--color-ill-ink); border-color: var(--color-ill-ink); }
+.gc-dates .gc-leaf:nth-child(2) { transform: translateY(10px) rotate(2.4deg); }
+.gc-dates .gc-leaf:nth-child(3) { transform: translateY(-2px) rotate(-1.4deg); }
+.gc-dates em { display: block; padding: 7px 4px 8px; border-top: 1.5px solid var(--color-ill-ink); font-style: normal; font-weight: 600; font-size: 14px; line-height: 1.2; }
+@media (min-width: 640px) {
+    .gc-dates { gap: 20px; }
+    .gc-dates .gc-leaf { width: 136px; }
+    .gc-dates b { padding: 7px 0; font-size: 16px; }
+    .gc-dates .gc-leaf span { padding: 12px 0 16px; font-size: 76px; }
+    .gc-dates em { padding: 10px 6px 12px; font-size: 18px; }
+}
+.gc-day { display: block; width: 44px; flex: none; border: 1.5px solid var(--color-ill-ink); background: #fff; color: var(--color-ill-ink); text-align: center; }
+.gc-day b { display: block; padding: 2px 0; background: var(--color-ill-ink); color: #fff; font-size: 11px; font-weight: 600; line-height: 1.2; }
+.gc-day.is-soon b { background: var(--color-accent); }
+.gc-day span { display: block; padding: 3px 0 5px; font-family: 'GC Display', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 21px; line-height: 1; }
+
+/* Secret Friend: three folded slips on the dark table. A shut one carries its question under the flap;
+   the one you open shows a name, and the other two then stay shut. */
+.gc-draw { display: grid; gap: 12px; max-width: 280px; }
+.gc-draw button {
+    position: relative; display: flex; align-items: flex-end; width: 70%; min-height: 64px; padding: 26px 14px 9px; background: var(--vc-chalk); color: var(--vc-ink); text-align: left; cursor: pointer;
+    font-family: 'GC Display', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 18px; line-height: 1.05; transform: rotate(var(--tilt)); transition: transform .18s ease-out, width .18s ease-out;
+}
+.gc-draw button:nth-child(1) { --tilt: -3deg; transform: rotate(var(--tilt)); }
+.gc-draw button:nth-child(2) { --tilt: 2.4deg; margin-left: 18%; transform: rotate(var(--tilt)); }
+.gc-draw button:nth-child(3) { --tilt: -1.4deg; margin-left: 5%; transform: rotate(var(--tilt)); }
+.gc-draw button:not(.is-open)::after { content: ''; position: absolute; inset: 0 0 auto; height: 35%; background: #cfc8bb; border-bottom: 1.5px solid var(--vc-ink); clip-path: polygon(0 0, 100% 0, 98.5% 100%, 1% 100%); }
+.gc-draw button.is-open { align-items: center; width: 100%; margin-left: 0; padding: 14px 16px; background: var(--color-hero); font-size: 22px; transform: rotate(-1deg); cursor: default; }
+.gc-draw button[aria-disabled='true'] { cursor: default; }
+.gc-draw button:focus-visible { outline: 2px solid var(--vc-chalk); outline-offset: 3px; }
+@media (hover: hover) {
+    .gc-draw button:not(.is-open):hover { transform: rotate(0) translateY(-3px); }
+    .gc-draw button[aria-disabled='true']:not(.is-open):hover { transform: rotate(var(--tilt)); }
+}
+@media (prefers-reduced-motion: reduce) { .gc-draw button { transition: none; } }
+
+/* The ink of the paper objects, for a paper lying outside the vouchers' dark table (which defines it). */
+.gc-paper, .gc-votes, .gc-slips { --vc-ink: #14130f; }
+
+/* The same paper, larger, where it stands alone (the list wizard), and a line still to be written. */
+.gc-paper-wide { width: 224px; padding: 18px 20px 20px; font-size: 16px; }
+.gc-paper-wide b { font-size: 25px; line-height: 1.25; }
+.gc-votes.gc-paper-wide b { font-size: 17px; }
+.gc-paper .is-open { min-height: 38px; }
+
+/* A stamp on paper: how much of a shared list is still free. */
+.gc-stamp {
+    flex: none; padding: 5px 12px 6px; border: 3px solid var(--color-accent); color: var(--color-accent);
+    font-family: 'GC Display', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 20px; line-height: 1.1; transform: rotate(-3deg);
+}
+
+/*
+ * A result on paper (2026-12-29): the quiz score and what This or that found.
+ * White with ink in both colour schemes, square corners, laid down slightly askew.
+ */
+.gc-sheet, .gc-score { background: #fff; color: var(--color-ill-ink); }
+.gc-sheet { padding: 22px 24px 26px; transform: rotate(-.6deg); }
+.gc-sheet li { padding: 10px 0; border-top: 1.5px solid var(--color-ill-ink); }
+.gc-sheet li:last-child { padding-bottom: 0; }
+.gc-score { width: min(100%, 340px); padding: 22px 26px 28px; transform: rotate(-2deg); }
+.gc-score-figure {
+    display: flex; align-items: baseline; margin: 14px 0 22px; color: var(--color-ill-ink);
+    font-family: 'GC Display', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 132px; line-height: .8; letter-spacing: -.02em;
+}
+.gc-score-figure span { font-size: 58px; color: var(--color-accent); }
+.gc-marks { display: flex; flex-wrap: wrap; gap: 8px; }
+.gc-marks li { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border: 2px solid var(--color-ill-ink); }
+.gc-marks .is-right { background: var(--color-ill-green); color: #fff; }
+
+/* An (i) note opened inside a headline is still running text. */
+[data-infotip-note] { font-family: var(--font-sans); font-weight: 400; letter-spacing: normal; line-height: 1.5; text-wrap: wrap; }

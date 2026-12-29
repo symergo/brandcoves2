@@ -76,7 +76,7 @@ export default function Help({ guides, path }: Props) {
                 </section>
 
                 {/* What a Cove is: the one word on this site nobody knows yet. */}
-                <section className="mt-10 rounded-card bg-accent/5 p-6 sm:p-8" aria-labelledby="help-coves">
+                <section className="mt-10 rounded-card bg-peach p-6 sm:p-8" aria-labelledby="help-coves">
                     <h2 id="help-coves" className="text-xl font-semibold tracking-tight sm:text-2xl">
                         {t('help.coves_title')}
                     </h2>

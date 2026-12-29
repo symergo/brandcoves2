@@ -775,3 +775,7 @@ August again (see `TopicMinerSupplyTest`), reached by a different road.
 - **And one count cannot take minutes.** Each runs under a 30-second statement timeout. One that runs
   out keeps the number the topic already had, or counts as enough (30) for a new topic, and logs
   `Topic supply count ran out of time`.
+
+## New opening and ending (2026-12-29)
+
+See [all-coves.md](all-coves.md), "The Coves pages in the poster look".

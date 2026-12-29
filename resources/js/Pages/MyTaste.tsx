@@ -40,7 +40,7 @@ const LEARNED = 'interest:'
 
 const chip = (on: boolean) =>
     `inline-flex min-h-11 items-center rounded-full border px-3 py-1 text-sm sm:min-h-0 ${
-        on ? 'border-accent bg-accent/10 text-accent-dark' : 'border-line hover:border-ink'
+        on ? 'border-accent bg-peach text-accent-dark' : 'border-line hover:border-ink'
     }`
 
 /**

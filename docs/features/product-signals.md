@@ -64,3 +64,11 @@ not `saved_threshold`; while `GIFT_MIN_OWNERS=1` the two differ. See
 `ProductSignalsTest`: people not lists, the threshold, anonymous lists counting, unaccepted
 suggestions not counting, a claim changing nothing, drafts and other markets' Coves not counting,
 the price bands.
+
+## The product page (2026-12-29)
+
+- The big number is the price of the shop the button beside it opens, with that shop's name next to it. The stored lowest price can belong to a shop that has since sold out. The discount is only shown when it belongs to that same price.
+- On a phone: "Naar de winkel" over the full width, Bewaren and Delen side by side under it.
+- Offers are a flat sheet with one row per shop. On a phone: shop and price, then the title, then stock and button. A shop without a loaded logo shows its first letter (ShopMark).
+- One solid button in the list: the cheapest shop that can sell it, the same one as beside the price. All other shops have an outlined button. The Amazon row stays first and looks like the other shops' rows; its button is solid only when no other shop can sell the product. This follows the rule "solid accent once per view".
+- A sold-out shop stays listed without a button.

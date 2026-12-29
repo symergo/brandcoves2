@@ -5,30 +5,22 @@ import { formatPrice } from '../../types'
 import { ensureCsrfToken } from '../../http'
 import PreviewBanner from '../../Components/PreviewBanner'
 import Badge from '../../Components/Badge'
-import ImagePlaceholder from '../../Components/ImagePlaceholder'
 import ToolIcon from '../../Components/ToolIcon'
 import SceneIllustration, { type SceneKey } from '../../Components/SceneIllustration'
 import { useTranslations } from '../../useTranslations'
 import CoveSubscribe from '../../Components/CoveSubscribe'
 import CoveRail, { type Rail } from '../../Components/CoveRail'
-import MoreCoves from '../../Components/MoreCoves'
-import SaveToList from '../../Components/SaveToList'
+import NextCoves from '../../Components/NextCoves'
+import DayLeaf, { isoDay } from '../../Components/DayLeaf'
+import { FindCard, FindFigure, FindsStrip, type CoveFind } from '../../Components/CoveFinds'
+import { buttonClasses } from '../../Components/Button'
 import ShareMenu from '../../Components/ShareMenu'
 import SaveCove, { type SaveCoveState } from '../../Components/SaveCove'
 import AmazonProductCard, { type AmazonItem } from '../../Components/AmazonProductCard'
 
-interface Find {
-    id: number
-    groupId: number
-    title: string
-    image: string | null
-    price: Cents | null
-    /** False for a pick sold out since the Cove was built: shown, marked, without a price (2026-11-22) */
-    inStock: boolean
+interface Find extends CoveFind {
     merchantCount: number
     discountPercent: number | null
-    blurb: string | null
-    url: string
     mindblown: number
     meh: number
 }
@@ -136,6 +128,22 @@ export default function Edition({ preview = false, edition, finds, amazon = null
     */
     const rest = finds.filter((find) => !named.has(find.groupId)).slice(0, 6)
 
+    /*
+      Where this edition stands among the newest ones. The band holds the
+      newest editions without a gap, so the first one older than this page is
+      the one before it; an edition older than all of them has no "previous"
+      here, and offers the newest instead.
+    */
+    const others = (rail.coves?.coves ?? []).map((cove) => ({ ...cove, day: isoDay(cove.date) ?? '' }))
+    const previous = others.find((cove) => cove.day !== '' && cove.day < edition.date)
+    const newer = others.find((cove) => cove.day > edition.date)
+    const daily = `/${market.key}/${market.coveSegment}`
+
+    // Tomorrow is only promised on the day itself: the newest edition can be
+    // days old when a morning failed, and before nine it is yesterday's.
+    const tomorrow = !newer && edition.isToday
+    const leafDay = newer?.day ?? previous?.day
+
     const reactionButtons = (find: Find) =>
         (['mindblown', 'meh'] as const).map((kind) => (
             <button
@@ -156,64 +164,18 @@ export default function Edition({ preview = false, edition, finds, amazon = null
         ))
 
     /*
-      Three across, beside the rail rather than under it.
-
-      A card here is 240px once the 20rem rail has taken its share of the
-      container, which is the width the card was drawn for: the price and the
-      save control need 184px on the row they share, and they get 208px. Four
-      across would not fit — that was measured, at 175px a card — so the count
-      of picks follows the grid rather than the other way round. See
-      `picks.per_day`, which is 6 so that these are two full rows.
-
-      The action row wraps, because between `lg` and about 1200px the container
-      is still growing and the card is briefly 197px. Wrapping puts the save
-      control under the price for that stretch instead of overflowing it.
+      Three across beside the rail, and the count of picks follows the grid
+      rather than the other way round: `picks.per_day` is 6 so that these are
+      two full rows. The action row wraps, because between `lg` and about
+      1200px the card is briefly 197px.
     */
     const findsGrid = rest.length > 0 && (
         <section className="mt-10">
-            <h2 className="text-sm font-medium text-ink-soft">{t('daily.finds_title')}</h2>
+            <h2 className="gc-display text-3xl">{t(named.size > 0 ? 'daily.finds_more' : 'daily.finds_here')}</h2>
 
             <ul className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 {rest.map((find) => (
-                    <li
-                        key={find.id}
-                        className="flex flex-col rounded-card border border-line bg-card p-4"
-                    >
-                        <Link href={find.url}>
-                            {/* The picture, or a placeholder in its place: a
-                                find with no image left a 144px blank above its
-                                title. */}
-                            <div className="h-36">
-                                {find.image ? (
-                                    <img
-                                        src={find.image}
-                                        alt=""
-                                        className="mx-auto h-36 object-contain"
-                                        loading="lazy"
-                                        onError={(e) => {
-                                            e.currentTarget.replaceWith(Object.assign(document.createElement('div'), { className: 'h-36' }))
-                                        }}
-                                    />
-                                ) : (
-                                    <ImagePlaceholder />
-                                )}
-                            </div>
-                            <h3 className="mt-3 line-clamp-2 font-medium">{find.title}</h3>
-                        </Link>
-
-                        {find.blurb && <p className="mt-2 text-sm text-ink-soft">{find.blurb}</p>}
-
-                        <div className="mt-auto space-y-3 pt-4">
-                            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-                                <span className="font-semibold">
-                                    {!find.inStock ? t('guides.unavailable') : find.price === null ? '—' : formatPrice(find.price, market)}
-                                </span>
-                                <SaveToList groupId={find.groupId} />
-                            </div>
-
-                            <div className="flex gap-2">{reactionButtons(find)}</div>
-                        </div>
-                    </li>
+                    <FindCard key={find.id} find={find} actions={reactionButtons(find)} />
                 ))}
             </ul>
         </section>
@@ -221,7 +183,7 @@ export default function Edition({ preview = false, edition, finds, amazon = null
 
     const amazonGrid = amazon && amazon.items.length > 0 && (
         <section className="mt-10">
-            <h2 className="text-sm font-medium text-ink-soft">{t('daily.amazon_title')}</h2>
+            <h2 className="gc-display text-3xl">{t('daily.amazon_title')}</h2>
             <ul className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 {amazon.items.map((item) => (
                     <li key={item.asin}>
@@ -232,24 +194,49 @@ export default function Edition({ preview = false, edition, finds, amazon = null
         </section>
     )
 
+    /*
+      The opening, across both columns: the day on its leaf, the theme as
+      large as the home page's headline, the two things to do with it, and
+      everything in it in one row (2026-12-29). This is where the morning mail
+      lands somebody, and it used to be a line of small print over two
+      paragraphs of text.
+    */
     const header = (
         <header>
-            <p className="flex flex-wrap items-baseline gap-x-3 text-xs text-ink-soft">
-                <span className="tracking-wide uppercase">
-                    {t('daily.title')} · {edition.label}
-                </span>
-                {/* Every edition, from any one of them (owner, 2026-10-02). */}
-                <Link href={`/${market.key}/${market.coveSegment}/archive`} className="text-accent-dark hover:text-ink">
-                    {t('coves.daily_all')} →
-                </Link>
-            </p>
-            <h1 className="mt-1 text-2xl font-semibold sm:text-3xl">{edition.theme}</h1>
-            {edition.blurb && <p className="mt-2 text-ink-soft">{edition.blurb}</p>}
-            {/* The share sheet, on a page written to be sent on. */}
-            <div className="mt-4 flex flex-wrap items-center gap-3">
-                <ShareMenu url={canonical} text={edition.theme} label={t('nav.share')} />
-                <SaveCove state={saveCove} />
+            <div className="flex items-center gap-4">
+                <DayLeaf date={edition.date} size="md" />
+                <div>
+                    <p className="font-medium">{t('coves.daily_heading')}</p>
+                    {/* Every edition, from any one of them (owner, 2026-10-02). */}
+                    <Link
+                        href={`${daily}/archive`}
+                        className="inline-flex min-h-11 items-center text-sm text-accent-dark hover:text-ink sm:min-h-0"
+                    >
+                        {t('coves.daily_all')} →
+                    </Link>
+                </div>
             </div>
+
+            <div className="mt-4 flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
+                <div className="max-w-3xl min-w-0">
+                    <h1 className="text-4xl break-words sm:text-6xl">{edition.theme}</h1>
+                    {edition.blurb && <p className="mt-3 text-lg text-ink-soft">{edition.blurb}</p>}
+                </div>
+                {/* The share sheet, on a page written to be sent on. */}
+                <div className="flex flex-wrap items-center gap-3">
+                    <ShareMenu
+                        url={canonical}
+                        text={edition.theme}
+                        label={t('nav.share')}
+                        align="left"
+                        triggerClassName={buttonClasses('primary', 'md')}
+                    />
+                    <SaveCove state={saveCove} />
+                </div>
+            </div>
+
+            {/* Without an article the grid below is this same list, with the thumbs. */}
+            {named.size > 0 && <FindsStrip finds={finds} label={t('daily.finds_here')} />}
         </header>
     )
 
@@ -262,7 +249,7 @@ export default function Edition({ preview = false, edition, finds, amazon = null
       introduce a tag or a URL — see CoveMarkupTest, which asserts both.
     */
     const article = edition.editorial.length > 0 && (
-        <div className="mt-6 leading-relaxed text-ink">
+        <div className="leading-relaxed text-ink sm:text-lg sm:leading-relaxed">
             {edition.editorial.map((block, i) => (
                 <div key={i}>
                     <p
@@ -278,45 +265,7 @@ export default function Edition({ preview = false, edition, finds, amazon = null
                         .map((id) => byGroup[id])
                         .filter(Boolean)
                         .map((find) => (
-                            <figure
-                                key={find.id}
-                                className="my-5 flex flex-col gap-4 rounded-card border border-line bg-card p-4 sm:flex-row"
-                            >
-                                <Link href={find.url} className="shrink-0">
-                                    {find.image && (
-                                        <img
-                                            src={find.image}
-                                            alt=""
-                                            loading="lazy"
-                                            className="mx-auto h-32 w-32 object-contain"
-                                        />
-                                    )}
-                                </Link>
-
-                                <figcaption className="min-w-0 flex-1">
-                                    <Link href={find.url} className="font-medium hover:underline">
-                                        {find.title}
-                                    </Link>
-
-                                    {find.blurb && (
-                                        <p className="mt-1 text-sm text-ink-soft">{find.blurb}</p>
-                                    )}
-
-                                    <div className="mt-3 flex flex-wrap items-center gap-3">
-                                        <span className="font-semibold">
-                                            {!find.inStock
-                                                ? t('guides.unavailable')
-                                                : find.price === null
-                                                  ? '—'
-                                                  : formatPrice(find.price, market)}
-                                        </span>
-                                        <span className="ml-auto flex items-center gap-2">
-                                            {reactionButtons(find)}
-                                            <SaveToList groupId={find.groupId} />
-                                        </span>
-                                    </div>
-                                </figcaption>
-                            </figure>
+                            <FindFigure key={find.id} find={find} actions={reactionButtons(find)} />
                         ))}
                 </div>
             ))}
@@ -324,14 +273,14 @@ export default function Edition({ preview = false, edition, finds, amazon = null
     )
 
     const guideCard = guide && (
-        <section className="mt-10 flex items-start gap-4 rounded-lg border border-line p-5">
+        <section className="mt-10 flex items-start gap-4 rounded-card border border-line bg-card p-5">
             <SceneIllustration name={guide.scene} className="h-16 w-22 shrink-0 sm:h-20 sm:w-28" />
             <div className="min-w-0">
                 <h2 className="text-sm font-medium text-ink-soft">{t('daily.guide_title')}</h2>
-                <Link href={guide.url} className="mt-2 block text-lg font-medium hover:underline">
+                <Link href={guide.url} className="gc-display mt-1 block text-2xl hover:underline">
                     {guide.title}
                 </Link>
-                {guide.intro && <p className="mt-2 text-ink-soft">{guide.intro}</p>}
+                {guide.intro && <p className="mt-2 line-clamp-3 text-ink-soft">{guide.intro}</p>}
                 {/*
                   Stated plainly. "We wrote this because people searched for it
                   here" is both the honest reason and a fact no competitor has.
@@ -342,6 +291,66 @@ export default function Edition({ preview = false, edition, finds, amazon = null
                     </p>
                 )}
             </div>
+        </section>
+    )
+
+    /*
+      The end of the article, before the rail stacks under it on a phone:
+      send it on, know there is another one tomorrow (or, on an old edition,
+      which one is the newest; or, when neither is true, only the one before),
+      have it mailed.
+
+      Somebody who has just read today's Cove is the one person with evidence
+      that tomorrow's is worth an inbox slot, which is why the signup comes
+      after the reading. It stood below the other editions as well until
+      2026-12-29; on a phone that was past two more screens of products.
+    */
+    const ending = (
+        <section className="mt-12 grid grid-cols-1 gap-5" aria-label={t(tomorrow ? 'daily.ending' : 'daily.share_title')}>
+            <div className={`grid grid-cols-1 gap-5 ${tomorrow || leafDay ? 'sm:grid-cols-2' : ''}`}>
+                <div className="flex flex-col items-start rounded-card border border-line bg-card p-5 sm:p-6">
+                    <h2 className="gc-display text-2xl sm:text-3xl">{t('daily.share_title')}</h2>
+                    <p className="mt-1 mb-4 text-ink-soft">{t('daily.share_body')}</p>
+                    <div className="mt-auto">
+                        <ShareMenu
+                            url={canonical}
+                            text={edition.theme}
+                            label={t('nav.share')}
+                            align="left"
+                            triggerClassName={buttonClasses('secondary', 'md')}
+                        />
+                    </div>
+                </div>
+
+                {(tomorrow || leafDay) && (
+                    <div className={`flex gap-5 rounded-card border border-line bg-card p-5 sm:p-6 ${tomorrow || newer ? 'items-start' : 'items-center'}`}>
+                        {tomorrow ? (
+                            <DayLeaf label={t('daily.tomorrow')} size="md">
+                                ?
+                            </DayLeaf>
+                        ) : (
+                            <DayLeaf date={leafDay} size="md" />
+                        )}
+                        <div className="min-w-0">
+                            {(tomorrow || newer) && (
+                                <h2 className="gc-display text-2xl sm:text-3xl">{t(newer ? 'daily.newer_title' : 'daily.tomorrow_title')}</h2>
+                            )}
+                            {newer && (
+                                <Link href={newer.url} className="mt-1 flex min-h-11 items-center font-medium text-accent-dark hover:text-ink">
+                                    {newer.title} →
+                                </Link>
+                            )}
+                            {previous && (
+                                <Link href={previous.url} className="mt-1 flex min-h-11 items-center text-accent-dark hover:text-ink">
+                                    {t('daily.previous', { title: previous.title })} →
+                                </Link>
+                            )}
+                        </div>
+                    </div>
+                )}
+            </div>
+
+            <CoveSubscribe source="daily" />
         </section>
     )
 
@@ -444,12 +453,13 @@ export default function Edition({ preview = false, edition, finds, amazon = null
 
               With the finds and the guide inside the column it is the taller of
               the two whatever the copy does, which is the way round that cannot
-              leave a hole. Only the subscribe box and the archive stay full
-              width, below both columns.
+              leave a hole. Only the opening and the earlier editions stay full
+              width.
             */}
-            <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-10 xl:grid-cols-[minmax(0,1fr)_26rem] 2xl:grid-cols-[minmax(0,1fr)_30rem]">
+            {header}
+
+            <div className="mt-8 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-10 xl:grid-cols-[minmax(0,1fr)_26rem] 2xl:grid-cols-[minmax(0,1fr)_30rem]">
                 <div className="min-w-0">
-                    {header}
                     {article}
 
                     {/*
@@ -464,36 +474,13 @@ export default function Edition({ preview = false, edition, finds, amazon = null
                     {amazonGrid}
 
                     {guideCard}
+                    {ending}
                 </div>
 
                 <aside className="mt-10 space-y-6 lg:sticky lg:top-[calc(var(--header-h)+1.5rem)] lg:mt-0">{sidebar}</aside>
             </div>
 
-            {/*
-              The recent editions, where the archive strip used to be.
-
-              Cards instead of a row of chips, and the same cards `/coves`
-              shows, so an edition offers the next one to read at the width the
-              reading was rather than as a label in a wrapped row.
-            */}
-            <MoreCoves band={rail.coves} />
-
-            {/*
-              Last on the page, under the other editions.
-
-              Someone who has just read today's Cove is the only person with
-              evidence that tomorrow's is worth an inbox slot — and somebody
-              still reading after six more of them has given that evidence
-              twice. Above the fold it would be an interruption.
-
-              It sat between the edition and the archive strip until the strip
-              became those cards. The old placement was reasoning about a row of
-              chips nobody was going to read past; a grid of cards is where the
-              page actually ends, so the ask goes after it.
-            */}
-            <div className="mt-12">
-                <CoveSubscribe source="daily" />
-            </div>
+            <NextCoves band={rail.coves} title={t('daily.more_editions')} />
         </>
     )
 }

@@ -1078,3 +1078,18 @@ pages". The add panel's field and result rows moved into `ProductSearch`, and th
 Ask's answer picker draw the same field and rows, each keeping only its own press (the save picker,
 Suggest, Add to my answer). The list page itself looks and works as before. Why, and which searches
 were left alone: [inline-product-search.md](inline-product-search.md).
+
+## Lists on paper (2026-12-29)
+
+**The list form is a sheet of list paper.** It was a pink panel (5% red). A choice keeps its red border and check, with a cream fill (`peach`). The three cards under the form repeated the three choices above them; one paper object (`KindPaper`) now follows the choice and carries the name being typed. On a phone it stands under the form, for visitors only. "Gelegenheid, delen..." moved behind the (i). The create button is always pressable and names what is missing, where it was greyed out without a reason. Enter submits for a visitor too. A visitor without lists gets the headline "Zet het op een lijst." and no button to close the form, because that left an empty page.
+
+**The shared list opens on a sheet that says what to do.** Most people see this page first, from a message. The sheet holds the title, who it is for, the occasion with a calendar leaf, the owner's note, one line on who sees what and how many things are still free.
+
+Three earlier decisions changed, each with a reason:
+- The explaining sentences moved to the foot at the owner's request on 2026-09-13. They are back at the top as one line, not a box, because a friend with twenty things to scroll met them only after the last product. The note that your name will be shown moved along, so it is read before the press.
+- The "0 of 1 spoken for" strip had been removed as a sentence nobody needed. The count is back as a stamp, and a single unclaimed item still shows nothing. It is drawn only from `progress`, which the server withholds from anyone who may not see claims.
+- The owner stays at the foot (2026-09-13), now without a card around the name.
+
+The sentence follows what the server allows: voting and chipping in are named only when this visitor can do them, and only a wish list says its owner sees nothing.
+
+On a phone the discussion now comes before the owner and "En wat wil jij?"; it used to come after the invitation to leave. `YourTurn` is an apricot card with a list whose lines are still open; the solid orange card was the loudest thing on a page about somebody else's list.

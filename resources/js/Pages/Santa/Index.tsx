@@ -6,7 +6,7 @@ import { useTranslations } from '../../useTranslations'
 import SignInLink from '../../Components/SignInLink'
 import { Honeypot, useFormClock } from '../../Components/BotTrap'
 import Button, { fieldClasses } from '../../Components/Button'
-import GiftArt from '../../Components/GiftArt'
+import SantaSlips from '../../Components/SantaSlips'
 
 interface Group {
     id: string
@@ -32,11 +32,14 @@ interface Props {
  * same button again, with nothing saying what happens next. Now, top to bottom:
  *
  * 1. Your groups, when you have any: they are why a returning visitor is here.
- * 2. Three steps, so a first visitor knows the whole thing before typing.
- * 3. One form that asks for one thing, the group's name (and, for a visitor
+ * 2. One form that asks for one thing, the group's name (and, for a visitor
  *    without an account, a name and an address). Budget, date, theme, list
  *    and the automatic draw are behind "more options": all optional, all
  *    changeable later, none worth stopping for.
+ * 3. Beside it (under it on a phone, where the form comes first) the dark
+ *    table of the home page: folded slips to draw one from, and how it goes in
+ *    three lines. Replaced the wrapped present and three numbered cards on
+ *    2026-12-29.
  *
  * Public and indexable. Starting a group needs no account since the same day
  * (SecretSantaController::store); joining never did.
@@ -84,24 +87,21 @@ export default function SantaIndex({ groups, isSignedIn, myLists }: Props) {
             <Head title={t('santa.title')} />
 
             {/*
-              The words and the form on the left, the wrapped present from the
-              homepage on the right, the three steps under them as white cards.
               On the page's own cream: an orange band stood behind this for an
               hour on 2026-11-12 and the owner had it removed ("Dont do the
               orange bands").
             */}
-            <section className={`grid items-center gap-8 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:gap-12`} aria-labelledby="santa-title">
+            <section className="grid items-start gap-10 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-12" aria-labelledby="santa-title">
                 <div className="min-w-0">
-                    <p className="text-sm font-semibold tracking-wide text-accent-dark uppercase">{t('santa.hub.kicker')}</p>
-                    <h1 id="santa-title" className="mt-2 text-3xl font-semibold tracking-tight text-balance text-ink sm:text-4xl">
+                    <h1 id="santa-title" className="text-4xl text-ink sm:text-5xl">
                         {t('santa.title')}
                     </h1>
-                    <p className="mt-4 max-w-2xl text-lg text-ink-soft">{t('santa.hub.lead')}</p>
+                    <p className="mt-3 max-w-2xl text-lg text-ink-soft">{t('santa.hub.lead')}</p>
 
                     <div className="mt-7 max-w-2xl">
                     {groups.length > 0 && (
                         <section className="mb-6" aria-labelledby="santa-groups">
-                            <h2 id="santa-groups" className="font-semibold text-ink">
+                            <h2 id="santa-groups" className="gc-display text-2xl text-ink">
                                 {t('santa.hub.your_groups')}
                             </h2>
                             <ul className="mt-2 divide-y divide-line overflow-hidden rounded-card border border-line bg-card">
@@ -137,13 +137,13 @@ export default function SantaIndex({ groups, isSignedIn, myLists }: Props) {
                     ) : (
                         <>
                         {/* Says what the card is, like "Your groups" above the list (owner, 2026-11-14) */}
-                        <h2 id="santa-new" className="mb-2 font-semibold text-ink">
+                        <h2 id="santa-new" className="gc-display mb-2 text-2xl text-ink">
                             {t('santa.hub.new_group')}
                         </h2>
                         <form
                             id="santa-create"
                             aria-labelledby="santa-new"
-                            className="rounded-card border border-line bg-card p-5 sm:p-6 shadow-[0_8px_24px_rgb(42_18_19/0.08)]"
+                            className="rounded-card border border-line bg-card p-5 sm:p-6"
                             onSubmit={(e) => {
                                 e.preventDefault()
                                 // How long the form was open: the bot trap, see Components/BotTrap.
@@ -293,28 +293,26 @@ export default function SantaIndex({ groups, isSignedIn, myLists }: Props) {
                     </div>
                 </div>
 
-                <GiftArt className="hidden max-w-sm justify-self-center md:block" />
+                <aside className="vc-band rounded-card p-6 sm:p-8" aria-label={t('santa.how_it_works')}>
+                    <SantaSlips />
+
+                    <h2 className="sr-only">{t('santa.hub.how_title')}</h2>
+                    <ol className="mt-8 grid gap-x-8 sm:grid-cols-3 lg:grid-cols-1">
+                        {steps.map((step) => (
+                            <li key={step.title} className="border-t border-[#4a463e] py-4">
+                                <h3 className="gc-display text-xl">{step.title}</h3>
+                                <p className="mt-1 text-[#c9c3b8]">{step.body}</p>
+                            </li>
+                        ))}
+                    </ol>
+                    <Link
+                        href={`/${market.key}/lists-help/santa`}
+                        className="inline-flex min-h-11 items-center text-sm text-[#c9c3b8] underline decoration-[#6b665c] underline-offset-4 hover:text-white"
+                    >
+                        {t('santa.how_it_works')}
+                    </Link>
+                </aside>
             </section>
-
-            <ol className="mt-10 grid gap-4 md:grid-cols-3">
-                {steps.map((step, index) => (
-                    <li key={step.title} className="rounded-card border border-line bg-card p-6">
-                        <span className="flex items-center gap-3">
-                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent/10 font-semibold text-accent-dark">
-                                {index + 1}
-                            </span>
-                            <span className="text-lg font-semibold">{step.title}</span>
-                        </span>
-                        <p className="mt-2 text-ink-soft">{step.body}</p>
-                    </li>
-                ))}
-            </ol>
-
-            <p className="mt-12 text-sm text-ink-soft">
-                <Link href={`/${market.key}/lists-help/santa`} className="underline hover:text-ink">
-                    {t('santa.how_it_works')}
-                </Link>
-            </p>
         </>
     )
 }

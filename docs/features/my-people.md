@@ -390,3 +390,15 @@ requests, that is a change to how friendships are made, not to this page.
 - The header and account menu link is another change's work (`/people` is ready for it).
 - No editing of a saved person's name, relationship or birthday on the list itself; since
   2026-09-27 that is on the person's page.
+
+## The page with nobody on it (2026-12-29)
+
+The home page's "Wie is er binnenkort jarig?" sends guests to /people, which was a login wall with a disabled button. A guest and somebody with an empty list now get the same start (`PeopleStart`): a headline, one line on the reminder mails, one button, and three calendar leaves marked as an example.
+- The days in the text are the shipped `reminders.lead_days` (30, 15, 2). The ideas go with the 15-day mail. Friends on GiftCoves have their own windows (14, 5 and 0 days), and mails need a confirmed address; both are said behind the (i). If the windows change under Operations > Reminders, change `people.start_lead` too.
+- This replaces the owner's choice of 2026-10-25 to show a guest a greyed-out "Iemand toevoegen". The page still shows what it is for, now with a button that works: "Log in om iemand toe te voegen" opens the sign-in popup.
+- "Iemand toevoegen" in the header shows only when there are people on the list, so each screen has one primary button.
+- A row starts with the day itself (`CalendarLeaf small`), because the list is sorted by it: red within two weeks, dark otherwise. Without a date it keeps the initial.
+- Signing in from here comes back here: `PeopleController` sets `url.intended` for a guest.
+- **The mail's language.** Somebody with a person but no list got the birthday mail in English. Adding a
+  person now keeps the market in `users.preferred_market` when it is empty, and `SendOccasionReminders`
+  reads: that person's list, the kept market, the newest list, English.

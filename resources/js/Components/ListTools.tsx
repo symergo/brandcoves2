@@ -338,7 +338,7 @@ export default function ListTools({
       you go looking for; this is a thing somebody sent you.
     */
     const suggestionsBlock = pending && (
-                <section className="mt-4 rounded-card border border-accent/40 bg-accent/5 p-4">
+                <section className="mt-4 rounded-card border border-accent/40 bg-peach p-4">
                     <h2 className="text-sm font-medium">{t('suggestions.heading')}</h2>
 
                     <ul className="mt-3 space-y-3">

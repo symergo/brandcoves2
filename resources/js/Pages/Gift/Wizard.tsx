@@ -814,7 +814,7 @@ export default function GiftWizard(props: Props) {
                     <ChoiceCheck on />
                 </span>
             ) : (
-                <span className="rounded-full bg-accent/10 px-3 py-1 font-medium text-accent-dark">{t('gift.for_someone')}</span>
+                <span className="rounded-full bg-peach px-3 py-1 font-medium text-accent-dark">{t('gift.for_someone')}</span>
             )}
             <button type="button" className="text-accent underline" onClick={changeWho}>
                 {t('gift.change')}
@@ -827,7 +827,7 @@ export default function GiftWizard(props: Props) {
             <Head title={card?.title ?? t('gift.title')}>{card && <meta name="robots" content="noindex, nofollow" />}</Head>
 
             <header className="max-w-2xl">
-                <h1 className="text-2xl font-semibold sm:text-3xl">{t('gift.title')}</h1>
+                <h1 className="text-3xl sm:text-4xl">{t('gift.title')}</h1>
             </header>
 
             {card && !showResults && <GiftProfileCardBanner card={card} onSeeIdeas={submit} />}
@@ -835,6 +835,7 @@ export default function GiftWizard(props: Props) {
             {showResults ? (
                 <GiftResults
                     picks={picks}
+                    heading={null}
                     pageUrl={props.pageUrl}
                     offlineIdeas={props.offlineIdeas}
                     communityCoves={props.communityCoves}
@@ -916,13 +917,18 @@ export default function GiftWizard(props: Props) {
                                 kindLabel={whoLabel}
                                 market={market}
                             />
+
+                            <h2 className="mt-10 flex flex-wrap items-center gap-x-1">
+                                <span className="gc-display text-3xl sm:text-4xl">{t('gift.results_title')}</span>
+                                <InfoTip>{t('gift.thumbs_hint')}</InfoTip>
+                            </h2>
                         </>
                     }
                     actions={
                         <>
                             <button
                                 type="button"
-                                className="rounded border border-line px-4 py-2 text-sm"
+                                className={buttonClasses('secondary', 'md')}
                                 onClick={() => router.get(`/${market.key}/gift`)}
                             >
                                 {t('gift.start_over')}
@@ -958,7 +964,7 @@ export default function GiftWizard(props: Props) {
                       seen at the same moment as the question.
                     */}
                     <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-                        <h2 id="gift-who" className="text-lg font-medium">
+                        <h2 id="gift-who" className="gc-display text-2xl sm:text-3xl">
                             {t('gift.who_title')}
                         </h2>
                         <button
@@ -985,12 +991,17 @@ export default function GiftWizard(props: Props) {
                     <div className="mt-5">
                         {recipients.length > 0 && <p className="text-sm text-ink-soft">{t('gift.who_type')}</p>}
                         <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3">
-                            {/* "Voor mezelf" first (owner, 2026-09-28): the one answer that is about the visitor. */}
+                            {/*
+                              "Voor mezelf" first (owner, 2026-09-28): the one answer that is about the
+                              visitor. Two tiles wide at every width: with the ten relations that fills
+                              the grid at two and at three across, where a full row of its own left
+                              "Gastheer of gastvrouw" alone on the last one.
+                            */}
                             <button
                                 type="button"
                                 aria-pressed={forMe}
                                 onClick={useMe}
-                                className={`col-span-2 flex items-center gap-3 rounded-card border px-5 py-4 text-left text-base font-medium transition sm:col-span-3 ${choiceState(forMe)}`}
+                                className={`col-span-2 flex items-center gap-3 rounded-card border px-5 py-4 text-left text-lg font-semibold transition ${choiceState(forMe)}`}
                             >
                                 <ToolIcon name="wishlist" className="h-7 w-7 shrink-0 text-accent" duo />
                                 <span className="flex-1">{t('gift.who_me')}</span>
@@ -1023,7 +1034,7 @@ export default function GiftWizard(props: Props) {
                 <section className="mt-8" aria-labelledby="gift-ways">
                     {forLine}
 
-                    <h2 id="gift-ways" className="mt-5 text-lg font-medium">
+                    <h2 id="gift-ways" className="gc-display mt-6 text-2xl sm:text-3xl">
                         {t('gift.ways_title')}
                     </h2>
 
@@ -1106,7 +1117,7 @@ export default function GiftWizard(props: Props) {
                         )}
                     </div>
 
-                    <h3 className="mt-8 text-base font-medium">{t('gift.ways_ask_title')}</h3>
+                    <h3 className="gc-display mt-10 text-2xl sm:text-3xl">{t('gift.ways_ask_title')}</h3>
                     {/* One column when the gift is for yourself: the second card is gone (see below). */}
                     <div className={`mt-3 grid gap-4 ${forMe ? '' : 'sm:grid-cols-2'}`}>
                         {/*
@@ -1165,7 +1176,7 @@ export default function GiftWizard(props: Props) {
                         )}
                     </div>
 
-                    <h2 className="mt-1 text-lg font-medium">{t(STEPS[step] === 'interests' || STEPS[step] === 'age' || STEPS[step] === 'vibe' ? own(`gift.step_${STEPS[step]}`) : `gift.step_${STEPS[step]}`)}</h2>
+                    <h2 className="gc-display mt-1 text-2xl sm:text-3xl">{t(STEPS[step] === 'interests' || STEPS[step] === 'age' || STEPS[step] === 'vibe' ? own(`gift.step_${STEPS[step]}`) : `gift.step_${STEPS[step]}`)}</h2>
 
                     <div className="mt-4">
                         {STEPS[step] === 'interests' && (
@@ -1180,7 +1191,7 @@ export default function GiftWizard(props: Props) {
                                     {(options.interestGroups ?? [{ key: 'all', label: '', values: options.interests.map((o) => o.value) }]).map((group) => (
                                         <div key={group.key} role="group" aria-labelledby={group.label ? `interest-group-${group.key}` : undefined}>
                                             {group.label && (
-                                                <h3 id={`interest-group-${group.key}`} className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-soft">
+                                                <h3 id={`interest-group-${group.key}`} className="mb-2 text-sm font-semibold text-ink-soft">
                                                     {group.label}
                                                 </h3>
                                             )}
@@ -1356,7 +1367,7 @@ export default function GiftWizard(props: Props) {
                         {(step > 0 || (!card && !editing)) && (
                             <button
                                 type="button"
-                                className="rounded border border-line px-4 py-2 text-sm"
+                                className={buttonClasses('secondary', 'md')}
                                 onClick={() => (step > 0 ? setStep(step - 1) : setStage('ways'))}
                             >
                                 {t('gift.back')}

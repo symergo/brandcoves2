@@ -577,6 +577,7 @@ return [
         // The shop's description, folded (site review, 2026-11-12).
         'read_more' => 'Read more',
         'read_less' => 'Show less',
+        'at_shop' => 'at :shop',
     ],
 
     /*
@@ -656,6 +657,8 @@ return [
         'community_what' => 'Lists other visitors chose to publish, for a kind of person or an occasion. Save one, or make it your own list.',
         'community_all' => 'All Community Coves',
         'rail_products' => 'More in these categories',
+        'lead_cta' => 'See the finds',
+        'earlier' => 'Earlier Daily Coves',
     ],
 
     'cove' => [
@@ -1128,7 +1131,6 @@ return [
         'unclaim' => 'Actually, I am not',
         'already_claimed' => 'Someone else just claimed that one.',
         'cannot_unclaim' => 'You can only undo your own claim.',
-        'shared_intro' => ':name sees nothing. Let the others know what you are giving, so nobody gives twice.',
         'recipient_added' => 'Person added.',
         'recipient_removed' => 'Person removed.',
         'add_person' => 'Add a person',
@@ -1162,9 +1164,6 @@ return [
         'role_editor' => 'Can add items',
         'adding_allowed' => 'Adding allowed',
         'share_email' => 'Email',
-        'shared_intro_anon' => 'Tap an item to mark that you are getting it. Whoever made this list will not see who claimed what.',
-        'shared_intro_gift' => 'This gift list is shared with several people. Mark what you are getting so nobody buys the same thing twice.',
-        'shared_intro_group' => 'You are all buying one present together. Vote for the one to get, then say what you can put in.',
         /*
          * What kind of list this is, and what that means you can do with it.
          *
@@ -1227,12 +1226,10 @@ return [
         'owner_view_note' => 'This is your own list, so claims are hidden from you, that is the point.',
 
         // Site review, 2026-11-12.
-        'guest_mine_title' => 'A wish list',
         'guest_mine_body' => 'Keep what you want yourself, from any shop, and share the list with whoever you choose.',
-        'guest_other_title' => 'Ideas for somebody',
         'guest_other_body' => 'Keep gift ideas for your partner, your mum or a colleague. They do not see them.',
-        'guest_group_title' => 'Giving together',
-        'guest_group_body' => 'Chip in together for one big gift, or draw names with Secret Friend.',
+        'guest_title' => 'Put it on a list.',
+        'guest_lead' => 'For yourself, for someone else or together. You share it with one link.',
     ],
 
     /*
@@ -1428,7 +1425,6 @@ return [
         'invite_others' => 'Forgot somebody? Share the link',
         // The start page and the group page, rebuilt 2026-11-12 (owner: "very unclear").
         'hub' => [
-            'kicker' => 'Secret Santa · draw names, online',
             'lead' => 'Also known as Secret Santa. Draw names with family, friends or colleagues: everybody finds out who they are buying for, and nobody sees the rest.',
             'how_title' => 'How it works',
             'step1_title' => 'Start a group',
@@ -1451,6 +1447,9 @@ return [
             'budget_label' => 'Budget per gift (:currency)',
             'draw_at_hint' => 'Leave empty to draw yourself with the button.',
             'next_hint' => 'Next you get the link to invite everybody.',
+            'try_title' => 'Try drawing a name',
+            'try_done' => 'You see one name. The rest stays shut.',
+            'try_slip' => 'Open slip :number',
         ],
         'group' => [
             'list_tips' => 'Your wish list / hints',
@@ -1534,8 +1533,6 @@ return [
         'played' => ':count people have played',
         'average' => 'Average score :score',
         'owner_note' => 'This is your own list, so you cannot play. That would be cheating.',
-        'missed' => 'What you missed',
-        'missed_hint' => 'Every one of these is something they actually want.',
         'play_again' => 'You have already played. One go each, otherwise the score means nothing.',
         'intro_own' => 'Share this list as a quiz: four things, one of them really on your list.',
         'share_text' => 'How well do you know me?',
@@ -1543,6 +1540,15 @@ return [
         'open' => 'Open the quiz',
         'intro_anon' => 'Four things. One of them is really on their list. Pick it.',
         'badge' => 'Quiz',
+        'played_one' => '1 person has played',
+        'send' => 'Send the quiz',
+        'verdict_all' => 'All correct. Well done!',
+        'verdict_most' => 'You know them well',
+        'verdict_some' => 'There is more to discover',
+        'verdict_none' => 'That list is full of surprises',
+        'share_hint' => 'Your friends see your score, not what you picked. The link lets them play too.',
+        'list_title' => 'Still need a present?',
+        'list_body' => 'The list has what they really want.',
     ],
     'preview' => [
         'badge' => 'Preview',
@@ -1728,6 +1734,11 @@ return [
         'guest_create' => 'Make my Cove',
         'guest_link_sent' => 'This address already has an account. We sent you a link: open it and your Cove is finished.',
         'guest_have_account' => 'Already have an account?',
+        'email_needed' => 'Enter a valid email address.',
+        'name_needed' => 'Enter a name first.',
+        'paper_idea_1' => 'Warm socks',
+        'paper_idea_2' => 'Cookbook',
+        'paper_idea_3' => 'Concert tickets',
     ],
 
     'reminders' => [
@@ -1832,8 +1843,6 @@ return [
         'saved' => 'Your taste is saved.',
         'saving' => 'Saving…',
         'learn_title' => 'Rather choose than fill in?',
-        'keep_title' => 'Keep as my taste',
-        'keep_hint' => 'Friends on GiftCoves who look for a gift for you then start from it.',
         'keep' => 'Keep in My taste',
         'kept' => 'Kept in My taste.',
         'view' => 'See My taste',
@@ -2045,13 +2054,17 @@ return [
             'liked_count' => ':count chosen',
             'loading' => 'Looking',
             'empty' => 'That is all we have for now. New things arrive every day.',
-            'done_title' => 'What you chose',
             'sign_in_to_save' => 'Sign in to save them',
             'back' => 'Back to Find a gift',
             'to_list' => 'Go to the list',
             'save_failed' => 'That could not go on the list. Try again.',
             'card_label' => ':title. Right puts it on the list, left passes.',
             'to_my_taste' => 'also to My taste',
+            'done_count' => 'You chose :count presents',
+            'done_one' => 'You chose 1 present',
+            'done_lead' => 'Sign in and they go on your list. You can share it with others after that.',
+            'empty_title' => 'You have seen them all',
+            'tip_text' => 'Swipe through gifts here:',
         ],
         'taste' => [
             'title' => 'This or that',
@@ -2094,7 +2107,7 @@ return [
             'save_new' => 'Someone new',
             'save_new_placeholder' => 'Their name',
             'save' => 'Save',
-            'save_sign_in' => 'Sign in to keep this on a person.',
+            'save_sign_in' => 'Sign in to keep this',
             'saved' => 'Saved for :name. Find a gift starts from it next time.',
             'saved_theirs' => 'Saved for :name. They described their own taste, so their answers stay; the budget is updated.',
             'save_failed' => 'That did not save. Please try again.',
@@ -2105,6 +2118,15 @@ return [
             'self_back' => 'Back to your page',
             'from_finder' => 'Not sure what they are into? Find out by choosing',
             'from_finder_me' => 'Not sure what you are into? Find out by choosing',
+            'result_me' => 'This is your taste',
+            'result_none' => 'No clear taste yet',
+            'your_turn_title' => 'And what would you pick?',
+            'your_turn_body' => 'Play it for yourself and pass on your gift profile.',
+            'your_turn_cta' => 'Play for myself',
+            'let_them_title' => 'Or let them choose themselves',
+            'let_them_body' => 'Send them This or that. After playing they can send you their gift profile.',
+            'let_them_text' => 'What would you pick? Play This or that and send me your gift profile:',
+            'let_them_cta' => 'Send the game',
         ],
         // This or that together (TasteTogetherController): several people play
         // about one person, and the giver sees the combined result, never who
@@ -2153,6 +2175,8 @@ return [
             'make' => 'Make my card',
             'made' => 'Your card: :summary. Send the link to whoever buys for you.',
             'share_text' => 'My gift profile: :summary.',
+            'make_lead' => 'Make a card with a link for whoever is looking for a present for you. They see what suits you straight away.',
+            'made_title' => 'Your card is ready',
         ],
     ],
 
@@ -2513,6 +2537,8 @@ return [
         'has_everything_chip' => 'Has everything',
         'has_everything_title' => 'Someone who has everything',
         'has_everything_title_for' => ':Recipient, who has everything',
+        'more_people' => 'For someone else',
+        'more_occasions' => 'For another occasion',
     ],
 
     /*
@@ -2635,7 +2661,6 @@ return [
         // With the edition's search phrase in front, when it has one (2026-11-24): "Fietsaccessoires als cadeau: Sur deux roues".
         'seo_title_keyphrase' => ':keyphrase: :theme',
         'seo_description' => 'A handful of things you did not know existed, and a buying guide built from what people actually searched for.',
-        'finds_title' => "Today's finds",
         // Amazon's products on a day our catalogue could not fill (2026-11-25).
         'amazon_title' => 'Also on Amazon',
         'guide_title' => "Today's guide",
@@ -2854,6 +2879,16 @@ return [
         ],
         'deals_title' => 'Biggest drops right now',
         'deals_hint' => 'Against the price the offer had before, not a shop’s crossed-out price.',
+        'finds_here' => 'In this Cove',
+        'finds_more' => 'Also in this Cove',
+        'ending' => 'Share, and tomorrow',
+        'share_title' => 'Who would like this?',
+        'share_body' => 'Send them the link. No account needed to open it.',
+        'tomorrow' => 'Tomorrow',
+        'tomorrow_title' => 'There is a new one tomorrow.',
+        'newer_title' => 'There is a newer one.',
+        'previous' => 'Previous: :title',
+        'more_editions' => 'More Daily Coves',
     ],
 
     'guides' => [
@@ -3115,7 +3150,6 @@ return [
         'intro' => 'Everybody you buy for.',
         'intro_tip' => 'Some people are saved for you alone: what you know about them, ideas for them. Others are on GiftCoves themselves: you see the lists they share with you and the birthday they show. Nobody else sees what you saved.',
         'guest' => 'Sign in to keep everybody you buy for in one place: their birthdays and ideas for them.',
-        'empty' => 'Nobody yet. Add somebody you buy for, or invite a friend who is on GiftCoves.',
         'on_giftcoves' => 'on GiftCoves',
         'birthday' => 'Birthday',
         'today' => 'today',
@@ -3207,7 +3241,12 @@ return [
         'help' => 'My people lists everybody you buy for: people you saved and friends on GiftCoves. Add someone only you see, or invite someone by email. Under each name is what you know about them (interests, lists for them), and the lists they share with you show right there. Press the name for their page: what you know about them (edit it there), their wish lists and your lists for them. For a friend on GiftCoves also Together with: their lists for somebody else, group gifts and Secret Friends you are both in. A Secret Friend you share also shows as a small mark by their name. Who drew whom is never shown. Find a gift is on every row; This or that and Ask (ask other people for ideas for them) are under More. Someone you saved who is not on GiftCoves yet can be invited from More; once they join, they stay one person.',
 
         // Site review, 2026-11-12: the empty state's title.
-        'empty_title' => 'Who do you buy gifts for?',
+        'start_title' => 'We remember the birthdays',
+        'start_lead' => 'Save a name and a day. You get an email 30, 15 and 2 days ahead, the second one with gift ideas.',
+        'start_tip' => 'We email once your address is confirmed. For friends who are on GiftCoves themselves, the email comes 14 and 5 days ahead and on the day itself. You can turn the emails off in your notifications.',
+        'start_private' => 'Only you see who you add.',
+        'start_sample' => 'Mum',
+        'start_example' => 'Example',
     ],
 
     /*
@@ -3528,4 +3567,19 @@ return [
         ],
     ],
 
+    'shared' => [
+        'pick_for' => 'Choose what you will give :name.',
+        'pick' => 'Choose what you will give.',
+        'hidden_from' => ':name does not see what you choose. The others do see what is already taken.',
+        'hidden_anon' => 'Whoever made the list does not see what you choose. The others do see what is already taken.',
+        'others_see' => 'The others see what is already taken, so nobody buys the same thing.',
+        'group_for' => 'You are giving :name one gift together.',
+        'group' => 'You are giving one gift together.',
+        'group_vote' => 'Vote for the one to get.',
+        'group_pot' => 'Say what you want to chip in.',
+        'no_account' => 'You can look without an account. When you choose something, we ask for your email address, so you can still undo it later.',
+        'free_all' => 'All still free',
+        'free_some' => ':free of :total still free',
+        'free_none' => 'Everything is taken',
+    ],
 ];

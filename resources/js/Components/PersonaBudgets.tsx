@@ -41,10 +41,12 @@ export default function PersonaBudgets({ bands }: { bands: BudgetBand[] }) {
 
     return (
         <section className="mt-10" aria-labelledby="persona-budgets">
-            <h2 id="persona-budgets" className="flex items-center gap-1.5 text-sm font-medium text-ink-soft">
-                {t('gift_ideas.budgets_title')}
+            <div className="flex flex-wrap items-center gap-x-1.5">
+                <h2 id="persona-budgets" className="gc-display text-3xl">
+                    {t('gift_ideas.budgets_title')}
+                </h2>
                 <InfoTip>{t('gift_ideas.budgets_hint')}</InfoTip>
-            </h2>
+            </div>
 
             <div role="tablist" className="mt-3 flex flex-wrap gap-2">
                 {bands.map((b, i) => (
@@ -54,8 +56,8 @@ export default function PersonaBudgets({ bands }: { bands: BudgetBand[] }) {
                         role="tab"
                         aria-selected={i === active}
                         onClick={() => setActive(i)}
-                        className={`rounded-full border px-4 py-1.5 text-sm transition ${
-                            i === active ? 'border-accent bg-accent text-white' : 'border-line hover:border-ink'
+                        className={`min-h-11 rounded-lg border px-4 text-sm font-medium transition ${
+                            i === active ? 'border-ink bg-ink text-white' : 'border-line bg-card hover:border-ink'
                         }`}
                     >
                         {t('gift_ideas.budget_around', { price: wholePrice(b.around, market) })}

@@ -453,6 +453,7 @@ return [
         // The shop's description, folded (site review, 2026-11-12).
         'read_more' => 'Leer más',
         'read_less' => 'Mostrar menos',
+        'at_shop' => 'en :shop',
     ],
 
     /*
@@ -519,6 +520,8 @@ return [
         'community_what' => 'Listas que otros visitantes decidieron publicar, para un tipo de persona o una ocasión. Guarda una o conviértela en tu propia lista.',
         'community_all' => 'Todas las colecciones de la comunidad',
         'rail_products' => 'Más en estas categorías',
+        'lead_cta' => 'Ver los hallazgos',
+        'earlier' => 'Colecciones anteriores',
     ],
 
     'cove' => [
@@ -966,7 +969,6 @@ return [
         'unclaim' => 'Mejor no',
         'already_claimed' => 'Alguien se te acaba de adelantar.',
         'cannot_unclaim' => 'Solo puedes deshacer tu propia elección.',
-        'shared_intro' => ':name no ve nada. Di a los demás qué regalas, para no regalar dos veces.',
         'recipient_added' => 'Persona añadida.',
         'recipient_removed' => 'Persona eliminada.',
         'add_person' => 'Añadir a alguien',
@@ -1000,9 +1002,6 @@ return [
         'role_editor' => 'Puede añadir artículos',
         'adding_allowed' => 'Se puede añadir',
         'share_email' => 'Correo',
-        'shared_intro_anon' => 'Toca algo para indicar que lo regalas tú. Quien hizo esta lista no verá quién ha reservado qué.',
-        'shared_intro_gift' => 'Esta lista de regalos se comparte con varias personas. Marca lo que llevas tú para que nadie repita.',
-        'shared_intro_group' => 'Entre todos compráis un solo regalo. Votad cuál y decid con cuánto podéis contribuir.',
         /*
          * What kind of list this is, and what that means you can do with it.
          *
@@ -1062,12 +1061,10 @@ return [
         'owner_view_note' => 'Esta es tu lista, así que las reservas se te ocultan, de eso se trata.',
 
         // Site review, 2026-11-12.
-        'guest_mine_title' => 'Una lista de deseos',
         'guest_mine_body' => 'Guarda lo que quieres, de cualquier tienda, y comparte la lista con quien elijas.',
-        'guest_other_title' => 'Ideas para alguien',
         'guest_other_body' => 'Apunta ideas de regalo para tu pareja, tu madre o un compañero. Ellos no las ven.',
-        'guest_group_title' => 'Regalar juntos',
-        'guest_group_body' => 'Poned dinero entre varios para un gran regalo, o sortead los nombres con Amigo invisible.',
+        'guest_title' => 'Ponlo en una lista.',
+        'guest_lead' => 'Para ti, para otra persona o entre varios. Se comparte con un solo enlace.',
     ],
 
     'recipients' => [
@@ -1246,7 +1243,6 @@ return [
         'invite_others' => '¿Falta alguien? Comparte el enlace',
         // The start page and the group page, rebuilt 2026-11-12 (owner: "very unclear").
         'hub' => [
-            'kicker' => 'Secret Santa · sorteo de nombres, en línea',
             'lead' => 'También conocido como Secret Santa. Sortea los nombres con familia, amigos o compañeros: cada uno descubre para quién compra, y nadie ve el resto.',
             'how_title' => 'Cómo funciona',
             'step1_title' => 'Crea un grupo',
@@ -1269,6 +1265,9 @@ return [
             'budget_label' => 'Presupuesto por regalo (:currency)',
             'draw_at_hint' => 'Déjalo vacío para sortear tú con el botón.',
             'next_hint' => 'Después recibes el enlace para invitar a todos.',
+            'try_title' => 'Prueba: saca un papelito',
+            'try_done' => 'Tú ves un solo nombre. El resto sigue cerrado.',
+            'try_slip' => 'Abrir el papelito :number',
         ],
         'group' => [
             'list_tips' => 'Tu lista de deseos / pistas',
@@ -1352,8 +1351,6 @@ return [
         'played' => ':count personas han jugado',
         'average' => 'Puntuación media :score',
         'owner_note' => 'Esta es tu propia lista, así que no puedes jugar. Sería hacer trampa.',
-        'missed' => 'Lo que has fallado',
-        'missed_hint' => 'Cada una de estas cosas les gustaría de verdad.',
         'play_again' => 'Ya has jugado. Una vez por persona, si no la puntuación no significa nada.',
         'intro_own' => 'Comparte esta lista como un quiz: cuatro cosas, una está de verdad en tu lista.',
         'share_text' => '¿Cuánto me conoces?',
@@ -1361,6 +1358,15 @@ return [
         'open' => 'Abrir el quiz',
         'intro_anon' => 'Cuatro cosas. Una está de verdad en su lista. Elige cuál.',
         'badge' => 'Quiz',
+        'played_one' => '1 persona ha jugado',
+        'send' => 'Envía el quiz',
+        'verdict_all' => 'Todo correcto. ¡Bravo!',
+        'verdict_most' => 'Los conoces bien',
+        'verdict_some' => 'Aún queda algo por descubrir',
+        'verdict_none' => 'Una lista llena de sorpresas',
+        'share_hint' => 'Tus amigos ven tu puntuación, no lo que elegiste. Con el enlace juegan ellos.',
+        'list_title' => '¿Te falta un regalo?',
+        'list_body' => 'En la lista está lo que de verdad quiere.',
     ],
     'preview' => [
         'badge' => 'Vista previa',
@@ -1526,6 +1532,11 @@ return [
         'guest_create' => 'Crear mi colección',
         'guest_link_sent' => 'Esta dirección ya tiene cuenta. Te hemos enviado un enlace: ábrelo y tu colección quedará terminada.',
         'guest_have_account' => '¿Ya tienes cuenta?',
+        'email_needed' => 'Escribe un correo electrónico válido.',
+        'name_needed' => 'Escribe primero un nombre.',
+        'paper_idea_1' => 'Calcetines calentitos',
+        'paper_idea_2' => 'Un libro de cocina',
+        'paper_idea_3' => 'Entradas para un concierto',
     ],
 
     'reminders' => [
@@ -1630,8 +1641,6 @@ return [
         'saved' => 'Tus gustos están guardados.',
         'saving' => 'Guardando…',
         'learn_title' => '¿Prefieres elegir a rellenar?',
-        'keep_title' => 'Guardar como mis gustos',
-        'keep_hint' => 'Tus amigos en GiftCoves que buscan un regalo para ti empezarán desde aquí.',
         'keep' => 'Guardar en Mis gustos',
         'kept' => 'Guardado en Mis gustos.',
         'view' => 'Ver Mis gustos',
@@ -1843,13 +1852,17 @@ return [
             'liked_count' => ':count elegidos',
             'loading' => 'Buscando',
             'empty' => 'Es todo por ahora. Cada día llegan cosas nuevas.',
-            'done_title' => 'Lo que elegiste',
             'sign_in_to_save' => 'Inicia sesión para guardarlos',
             'back' => 'Volver a Buscar un regalo',
             'to_list' => 'Ir a la lista',
             'save_failed' => 'No se pudo añadir a la lista. Inténtalo de nuevo.',
             'card_label' => ':title. A la derecha a la lista, a la izquierda para pasar.',
             'to_my_taste' => 'también a Mis gustos',
+            'done_count' => 'Has elegido :count regalos',
+            'done_one' => 'Has elegido 1 regalo',
+            'done_lead' => 'Inicia sesión y pasan a tu lista. Después puedes compartirla.',
+            'empty_title' => 'Los has visto todos',
+            'tip_text' => 'Desliza regalos aquí:',
         ],
         'taste' => [
             'title' => 'Esto o aquello',
@@ -1892,7 +1905,7 @@ return [
             'save_new' => 'Alguien nuevo',
             'save_new_placeholder' => 'Su nombre',
             'save' => 'Guardar',
-            'save_sign_in' => 'Inicia sesión para guardar esto en una persona.',
+            'save_sign_in' => 'Inicia sesión para guardar',
             'saved' => 'Guardado para :name. «Encontrar un regalo» empezará desde aquí la próxima vez.',
             'saved_theirs' => 'Guardado para :name. Describió sus propios gustos, así que sus respuestas se quedan; el presupuesto se ha actualizado.',
             'save_failed' => 'No se ha guardado. Inténtalo de nuevo.',
@@ -1903,6 +1916,15 @@ return [
             'self_back' => 'Volver a tu página',
             'from_finder' => '¿No sabes qué le gusta? Descúbrelo eligiendo',
             'from_finder_me' => '¿No sabes bien qué te gusta? Descúbrelo eligiendo',
+            'result_me' => 'Estos son tus gustos',
+            'result_none' => 'Todavía no hay un gusto claro',
+            'your_turn_title' => '¿Y tú, qué elegirías?',
+            'your_turn_body' => 'Juega para ti y envía tu perfil de regalo.',
+            'your_turn_cta' => 'Jugar para mí',
+            'let_them_title' => 'O deja que elija esa persona',
+            'let_them_body' => 'Envía «Esto o aquello». Después de jugar, esa persona puede mandarte su perfil de regalo.',
+            'let_them_text' => '¿Qué elegirías? Juega a «Esto o aquello» y mándame tu perfil de regalo:',
+            'let_them_cta' => 'Envía el juego',
         ],
         // Esto o aquello en grupo (TasteTogetherController): varias personas
         // juegan sobre una misma persona, y quien regala ve el resultado
@@ -1951,6 +1973,8 @@ return [
             'make' => 'Crear mi tarjeta',
             'made' => 'Tu tarjeta: :summary. Envía el enlace a quien te hace regalos.',
             'share_text' => 'Mi perfil de regalo: :summary.',
+            'make_lead' => 'Crea una tarjeta con un enlace para quien te busca un regalo. Verá enseguida lo que va contigo.',
+            'made_title' => 'Tu tarjeta está lista',
         ],
     ],
 
@@ -2354,6 +2378,8 @@ return [
         'has_everything_chip' => 'Lo tiene todo',
         'has_everything_title' => 'Para quien lo tiene todo',
         'has_everything_title_for' => ':Recipient, que lo tiene todo',
+        'more_people' => 'Para otra persona',
+        'more_occasions' => 'Para otra ocasión',
     ],
 
     'daily_archive' => [
@@ -2375,7 +2401,6 @@ return [
         // With the edition's search phrase in front, when it has one (2026-11-24): "Fietsaccessoires als cadeau: Sur deux roues".
         'seo_title_keyphrase' => ':keyphrase: :theme',
         'seo_description' => 'Un puñado de cosas que no sabías que existían y una guía de compra construida con lo que la gente buscó aquí de verdad.',
-        'finds_title' => 'Los hallazgos de hoy',
         // Amazon's products on a day our catalogue could not fill (2026-11-25).
         'amazon_title' => 'También en Amazon',
         'guide_title' => 'La guía de hoy',
@@ -2594,6 +2619,16 @@ return [
         ],
         'deals_title' => 'Las mayores bajadas',
         'deals_hint' => 'Medido contra el precio anterior de la oferta, no contra un precio tachado.',
+        'finds_here' => 'En esta colección',
+        'finds_more' => 'También en esta colección',
+        'ending' => 'Compartir, y mañana',
+        'share_title' => '¿A quién le gustaría esto?',
+        'share_body' => 'Envía el enlace. Se abre sin cuenta.',
+        'tomorrow' => 'Mañana',
+        'tomorrow_title' => 'Mañana hay una nueva.',
+        'newer_title' => 'Ya hay una más reciente.',
+        'previous' => 'Anterior: :title',
+        'more_editions' => 'Más colecciones del día',
     ],
 
     'guides' => [
@@ -2846,7 +2881,6 @@ return [
         'intro' => 'Todas las personas a las que regalas.',
         'intro_tip' => 'Algunas personas las guardas solo para ti: lo que sabes de ellas, ideas para ellas. Otras están en GiftCoves: ves las listas que comparten contigo y el cumpleaños que muestran. Nadie más ve lo que guardaste.',
         'guest' => 'Inicia sesión para tener en un solo sitio a todas las personas a las que regalas: su cumpleaños e ideas para ellas.',
-        'empty' => 'Aún nadie. Añade a alguien a quien regalas, o invita a un amigo que esté en GiftCoves.',
         'on_giftcoves' => 'en GiftCoves',
         'birthday' => 'Cumpleaños',
         'today' => 'hoy',
@@ -2938,7 +2972,12 @@ return [
         'help' => 'Mi gente reúne a todas las personas a las que regalas: las que guardaste y tus amigos en GiftCoves. Añade a alguien que solo tú ves, o invita a alguien por correo. Bajo cada nombre ves lo que sabes de esa persona (intereses, listas para ella), y las listas que comparte contigo aparecen ahí mismo. Pulsa el nombre para ir a su página: lo que sabes de esa persona (puedes editarlo), sus listas de deseos y tus listas para ella. Con un amigo en GiftCoves, también Junto con: sus listas para otra persona, regalos en grupo y Amigos invisibles en los que estáis los dos. Un Amigo invisible compartido también aparece como una pequeña marca junto a su nombre. Quién sacó a quién nunca se muestra. Buscar un regalo está en cada fila; Esto o aquello y Preguntar (pide ideas a otras personas) están en Más. A alguien que guardaste y que aún no está en GiftCoves puedes invitarle desde Más; cuando se une, sigue siendo una sola persona.',
 
         // Site review, 2026-11-12: the empty state's title.
-        'empty_title' => '¿Para quién compras regalos?',
+        'start_title' => 'Nosotros recordamos los cumpleaños',
+        'start_lead' => 'Guarda un nombre y un día. Te llega un correo 30, 15 y 2 días antes, el segundo con ideas de regalo.',
+        'start_tip' => 'Te escribimos en cuanto tu correo esté confirmado. Para los amigos que ya están en GiftCoves, el correo llega 14 y 5 días antes y el mismo día. Puedes desactivar los correos en tus notificaciones.',
+        'start_private' => 'Solo tú ves a quién añades.',
+        'start_sample' => 'Mamá',
+        'start_example' => 'Ejemplo',
     ],
 
     /*
@@ -3260,4 +3299,19 @@ return [
         ],
     ],
 
+    'shared' => [
+        'pick_for' => 'Elige qué le regalas a :name.',
+        'pick' => 'Elige qué regalas.',
+        'hidden_from' => ':name no ve lo que eliges. Los demás sí ven lo que ya está elegido.',
+        'hidden_anon' => 'Quien hizo la lista no ve lo que eliges. Los demás sí ven lo que ya está elegido.',
+        'others_see' => 'Los demás ven lo que ya está elegido, así nadie repite.',
+        'group_for' => 'Entre todos le hacéis un solo regalo a :name.',
+        'group' => 'Entre todos hacéis un solo regalo.',
+        'group_vote' => 'Vota cuál va a ser.',
+        'group_pot' => 'Di cuánto quieres poner.',
+        'no_account' => 'Puedes mirar sin cuenta. Cuando eliges algo, te pedimos tu correo, así puedes deshacerlo más tarde.',
+        'free_all' => 'Todo sigue libre',
+        'free_some' => 'Libres: :free de :total',
+        'free_none' => 'Todo está elegido',
+    ],
 ];

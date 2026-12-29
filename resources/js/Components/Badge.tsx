@@ -23,7 +23,7 @@ export type BadgeTone = 'accent' | 'sage' | 'neutral' | 'amber' | 'discount'
 export type BadgeSize = 'xs' | 'sm'
 
 const tones: Record<BadgeTone, string> = {
-    accent: 'bg-accent/10 text-accent-dark',
+    accent: 'bg-peach text-accent-dark',
     sage: 'bg-sage/10 text-sage',
     neutral: 'bg-cream text-ink-soft',
     amber: 'bg-amber/15 text-ink',

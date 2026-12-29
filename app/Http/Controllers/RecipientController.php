@@ -76,6 +76,15 @@ class RecipientController extends Controller
          */
         $friend = $this->friendOf($owner, $validated['friend_id'] ?? null);
 
+        /*
+         * The birthday mail has no page to take a language from. Somebody who
+         * saves a person and never makes a list got it in English, linking to
+         * /en (found 2026-12-29), so the market they are on is kept, once.
+         */
+        if ($owner->user !== null && $owner->user->preferred_market === null) {
+            $owner->user->update(['preferred_market' => $current->get()]);
+        }
+
         // Inviting is between two accounts, so a guest cannot; the page only
         // offers the button to somebody signed in.
         $inviting = $request->boolean('invite');

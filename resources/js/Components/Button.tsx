@@ -113,7 +113,7 @@ const ACTION_SHAPE =
 export function headerActionClasses(state: 'idle' | 'open' | 'on' = 'idle', className = ''): string {
     const tone = {
         idle: 'border-line bg-card text-ink hover:border-ink',
-        open: 'border-accent bg-accent/10 text-accent',
+        open: 'border-accent bg-peach text-accent',
         on: 'border-sage/60 bg-sage/10 text-sage hover:border-sage',
     }[state]
 

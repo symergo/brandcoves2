@@ -118,8 +118,8 @@ export default function CoveRail({ rail }: { rail: Rail }) {
 
     return (
         <>
-            <section className="rounded-lg border border-accent/40 bg-accent/5 p-4">
-                <h2 className="font-medium">{t('gift_cove.title')}</h2>
+            <section className="rounded-card border border-line bg-card p-4">
+                <h2 className="gc-display text-2xl">{t('gift_cove.title')}</h2>
                 <p className="mt-1 text-sm text-ink-soft">{t('gift_cove.rail_hint')}</p>
 
                 <ul className="mt-3 space-y-1.5 text-sm">
@@ -135,7 +135,7 @@ export default function CoveRail({ rail }: { rail: Rail }) {
 
                 <Link
                     href={`/${market.key}/gift-cove`}
-                    className={buttonClasses('primary', 'md', 'mt-4')}
+                    className={buttonClasses('secondary', 'md', 'mt-4')}
                 >
                     {t('gift_cove.rail_cta')}
                 </Link>

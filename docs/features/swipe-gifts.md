@@ -123,3 +123,6 @@ sends the visitor on to that list. Sending them back to where the button was, th
 a new round, which looked like starting over. Covered
 by `SwipeGiftsTest::what_a_guest_chose_is_saved_when_they_sign_in`.
 
+## How it ends (2026-12-29)
+
+- A visitor who is not signed in ends on "Je koos 4 cadeaus", what signing in does, the button, and "Tip een vriend", which shares the tool and not their choices. Signed in, Stop still goes straight to the list.

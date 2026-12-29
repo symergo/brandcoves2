@@ -52,7 +52,7 @@ export const kindIcons: Record<ListKind, ToolKey> = {
 export const kindColours: Record<ListKind, { pill: string; icon: string }> = {
     mine: { pill: 'border-sage/40 bg-sage/10', icon: 'text-sage' },
     for_someone: { pill: 'border-amber/60 bg-amber/15', icon: 'text-amber' },
-    group: { pill: 'border-accent/40 bg-accent/10', icon: 'text-accent' },
+    group: { pill: 'border-accent/40 bg-peach', icon: 'text-accent' },
 }
 
 /**

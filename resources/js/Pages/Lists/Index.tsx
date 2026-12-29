@@ -132,6 +132,12 @@ export default function ListsIndex({ lists, view, recipients, friends, occasions
     const sectionClass = (key: ListsView) =>
         `mt-10 scroll-mt-24 rounded-card transition-shadow duration-700 ${marked === key ? 'ring-2 ring-accent/40 ring-offset-8 ring-offset-cream' : ''}`
 
+    /*
+     * A visitor with nothing here yet: the page is the form. Its title says
+     * what to do, and the button that shows and hides the form, like the
+     * form's own "cancel", would only leave an empty page.
+     */
+    const starting = !isSignedIn && filled.length === 0 && savedCoves.length === 0
     const heading = t('lists.title')
 
     return (
@@ -151,7 +157,7 @@ export default function ListsIndex({ lists, view, recipients, friends, occasions
               remembers the answer and replays it on return.
             */}
             <PageHeader
-                title={heading}
+                title={starting ? t('lists.guest_title') : heading}
                 actions={
                     <>
                         <Link
@@ -163,11 +169,14 @@ export default function ListsIndex({ lists, view, recipients, friends, occasions
                             <ToolIcon name="people" className="h-4 w-4" />
                             <span className="hidden sm:inline">{t('people.title')}</span>
                         </Link>
-                        <NewListButton open={creating} onToggle={() => setCreating((v) => !v)} controls="new-list-wizard" />
+                        {!starting && (
+                            <NewListButton open={creating} onToggle={() => setCreating((v) => !v)} controls="new-list-wizard" />
+                        )}
                     </>
                 }
-            />
-
+            >
+                {starting && <p className="mt-2 max-w-2xl text-ink-soft sm:text-lg">{t('lists.guest_lead')}</p>}
+            </PageHeader>
 
             {/*
               Lists work before signup, so this is a nudge rather than a wall.
@@ -186,7 +195,7 @@ export default function ListsIndex({ lists, view, recipients, friends, occasions
                 </div>
             )}
 
-            {creating && (
+            {(creating || starting) && (
                 <div id="new-list-wizard" className="mt-6">
                     <ListWizard
                         signedIn={isSignedIn}
@@ -196,7 +205,7 @@ export default function ListsIndex({ lists, view, recipients, friends, occasions
                         myLists={myLists}
                         relationships={relationships}
                         initialKind={initialKind}
-                        onCancel={() => setCreating(false)}
+                        onCancel={starting ? undefined : () => setCreating(false)}
                     />
                 </div>
             )}
@@ -213,49 +222,20 @@ export default function ListsIndex({ lists, view, recipients, friends, occasions
                 </p>
             )}
 
-            {filled.length === 0 && savedCoves.length === 0 ? (
-                !isSignedIn ? (
-                    /*
-                      Keeping anything needs an account now, so "find things to
-                      add" led to a bookmark that opened the sign-in dialog
-                      anyway — a loop that named its precondition at the last
-                      step. Say it here.
-                    */
-                    <>
-                        {/* What a Cove is for, before the door (site review, 2026-11-12): the page was only the door. */}
-                        <ul className="mt-10 grid gap-4 md:grid-cols-3">
-                            {(
-                                [
-                                    ['wishlist', 'guest_mine'],
-                                    ['giftlist', 'guest_other'],
-                                    ['collab', 'guest_group'],
-                                ] as const
-                            ).map(([icon, key]) => (
-                                <li key={key} className="rounded-card border border-line bg-card p-6">
-                                    <span className="flex items-center gap-3">
-                                        <ToolIcon name={icon} className="h-8 w-8 shrink-0 text-accent" duo />
-                                        <span className="text-lg font-semibold">{t(`lists.${key}_title`)}</span>
-                                    </span>
-                                    <p className="mt-2 text-ink-soft">{t(`lists.${key}_body`)}</p>
-                                </li>
-                            ))}
-                        </ul>
-                        {/* The sign-in card stood here; the form above asks for an address itself, and offers the sign-in beside its button. */}
-                    </>
-                ) : (
-                    <EmptyState
-                        className="mt-10"
-                        icon="wishlist"
-                        title={t('lists.empty')}
-                        action={
-                            <Link href={`/${market.key}/search`} className={buttonClasses('primary', 'md')}>
-                                {t('lists.find_things')}
-                            </Link>
-                        }
-                    >
-                        {t('lists.empty_hint')}
-                    </EmptyState>
-                )
+            {/* A visitor's empty page is the form above, whose paper shows what each kind is for (2026-12-29); three cards here said it again. */}
+            {starting ? null : filled.length === 0 && savedCoves.length === 0 ? (
+                <EmptyState
+                    className="mt-10"
+                    icon="wishlist"
+                    title={t('lists.empty')}
+                    action={
+                        <Link href={`/${market.key}/search`} className={buttonClasses('primary', 'md')}>
+                            {t('lists.find_things')}
+                        </Link>
+                    }
+                >
+                    {t('lists.empty_hint')}
+                </EmptyState>
             ) : (
                 <>
                     {filled.map((section) => (
@@ -326,9 +306,9 @@ function SectionHeading({ id, label, count, hint, icon }: { id: string; label: s
         /* `flex-wrap` is what puts the opened note under the heading rather
            than beside it: see InfoTip. */
         <div className="flex flex-wrap items-center gap-1">
-            <h2 id={id} className="flex items-center gap-1.5 text-lg font-semibold">
+            <h2 id={id} className="gc-display flex items-center gap-2 text-2xl">
                 {icon && <ToolIcon name={icon} className="h-5 w-5 text-accent" />}
-                {label} <span className="font-normal text-ink-soft">({n(count)})</span>
+                {label} <span className="text-ink-soft">{n(count)}</span>
             </h2>
             <InfoTip>{hint}</InfoTip>
         </div>

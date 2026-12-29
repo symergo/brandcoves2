@@ -40,10 +40,12 @@ export default function PersonaTopTen({ top }: { top: TopTen | null }) {
 
     return (
         <section className="mt-10" aria-labelledby="persona-top-ten">
-            <h2 id="persona-top-ten" className="flex items-center gap-1.5 text-sm font-medium text-ink-soft">
-                {t('gift_ideas.top_title')}
+            <div className="flex flex-wrap items-center gap-x-1.5">
+                <h2 id="persona-top-ten" className="gc-display text-3xl">
+                    {t('gift_ideas.top_title')}
+                </h2>
                 <InfoTip>{t('gift_ideas.top_hint')}</InfoTip>
-            </h2>
+            </div>
             <p className="mt-1 text-xs text-ink-soft">
                 {t('gift_ideas.top_updated', { date: formatDay(top.updated, market) })}
             </p>
@@ -51,7 +53,7 @@ export default function PersonaTopTen({ top }: { top: TopTen | null }) {
             <ol className="mt-4 divide-y divide-line rounded-card border border-line bg-card">
                 {top.items.map((item) => (
                     <li key={item.groupId} className="flex items-start gap-3 p-3 sm:items-center sm:gap-4">
-                        <span className="w-5 shrink-0 pt-1 text-center text-lg font-semibold text-accent sm:w-6 sm:pt-0">
+                        <span className="w-5 shrink-0 pt-1 text-center gc-display text-2xl text-accent sm:w-6 sm:pt-0">
                             {item.rank}
                         </span>
 

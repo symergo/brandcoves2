@@ -239,14 +239,14 @@ class OneStepListTest extends TestCase
     }
 
     #[Test]
-    public function the_button_and_the_home_page_use_one_name(): void
+    public function the_ways_to_make_your_own_list_use_one_name(): void
     {
-        // "Create a Cove" on the home page, "Make a new list" on My Lists, and
-        // one screen behind both: one name now, in every language.
+        // The home page and the prompt under a friend's list and after the quiz
+        // lead to the same screen: one name, in every language.
         foreach (['en', 'nl', 'fr', 'es'] as $language) {
             $this->assertSame(
-                trans('site.home.cta_create', [], $language),
-                trans('site.lists.make_new', [], $language),
+                trans('site.home.send_list_cta', [], $language),
+                trans('site.your_turn.cta', [], $language),
                 $language,
             );
         }

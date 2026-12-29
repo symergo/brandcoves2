@@ -2,6 +2,8 @@ import { Head, Link, router, usePage } from '@inertiajs/react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Button, { buttonClasses, fieldClasses } from '../../Components/Button'
 import GiftResults, { type GiftPick, type GiftResultsExtras } from '../../Components/GiftResults'
+import InfoTip from '../../Components/InfoTip'
+import ShareMenu from '../../Components/ShareMenu'
 import ShareRow from '../../Components/ShareRow'
 import SignInLink from '../../Components/SignInLink'
 import ToolIcon from '../../Components/ToolIcon'
@@ -128,11 +130,14 @@ export default function Taste(props: Props) {
                 }
                 title={t('gift.taste.title')}
             >
-                <p className="mt-2 text-ink-soft">
-                    {props.mode === 'together'
-                        ? t('gift.together.subtitle', { name: props.person?.name ?? '' })
-                        : t(props.mode === 'self' ? 'gift.taste.self_subtitle' : 'gift.taste.subtitle')}
-                </p>
+                {/* How to play, until it has been played. */}
+                {!props.result && (
+                    <p className="mt-2 text-ink-soft">
+                        {props.mode === 'together'
+                            ? t('gift.together.subtitle', { name: props.person?.name ?? '' })
+                            : t(props.mode === 'self' ? 'gift.taste.self_subtitle' : 'gift.taste.subtitle')}
+                    </p>
+                )}
                 {props.mode === 'together' && !props.result && (
                     <p className="mt-2 text-sm text-ink-soft">{t('gift.together.privacy')}</p>
                 )}
@@ -169,7 +174,7 @@ function CarriedLine({ carried, finder }: { carried?: Props['carried']; finder: 
 
     return (
         <p className="mt-3 flex flex-wrap items-center gap-2 text-sm">
-            <span className="rounded-full bg-accent/10 px-3 py-1 font-medium text-accent-dark">{t('gift.for_label', { who })}</span>
+            <span className="rounded-full bg-peach px-3 py-1 font-medium text-accent-dark">{t('gift.for_label', { who })}</span>
             <Link href={finder} className="text-accent underline">
                 {t('gift.change')}
             </Link>
@@ -487,7 +492,7 @@ function joinList(items: string[], and: string): string {
 
 function Outcome({ mode, person, urls, result, recipients, people = [], canCreate, carried }: Props & { result: Result }) {
     const { t } = useTranslations()
-    const { market } = usePage<SharedProps>().props
+    const { market, canonical } = usePage<SharedProps>().props
     const { profile, picks } = result
     const me = result.for === 'me'
 
@@ -566,7 +571,8 @@ function Outcome({ mode, person, urls, result, recipients, people = [], canCreat
     return (
         <GiftResults
             picks={picks}
-            heading={t('gift.taste.ideas_title')}
+            // Drawn at the end of `top`, in the headlines' type.
+            heading={null}
             note={me && giver ? <p className="mt-1 text-sm text-ink-soft">{t('gift.taste.me_hint')}</p> : undefined}
             emptyText={t('gift.taste.no_ideas')}
             forMe={me}
@@ -584,55 +590,112 @@ function Outcome({ mode, person, urls, result, recipients, people = [], canCreat
             thumbs={giver ? { recipientId: carried?.person?.id ?? null, relationship: carried?.relationship ?? null } : null}
             top={
                 <>
-                    <h2 className="text-lg font-medium">{t('gift.taste.result_title')}</h2>
+                    {/*
+                      What came out, on a sheet of paper, and beside it the one
+                      thing to do with it: send it on when it is about you, keep
+                      it on a person when it is about somebody else.
+                    */}
+                    <div className="grid items-start gap-x-12 gap-y-9 lg:grid-cols-2">
+                        <div className="min-w-0">
+                            <div className="gc-sheet">
+                                <h2 className="gc-display text-3xl sm:text-4xl">
+                                    {t(learnedNothing ? 'gift.taste.result_none' : me ? 'gift.taste.result_me' : 'gift.taste.result_title')}
+                                </h2>
+                                {learnedNothing ? (
+                                    <p className="mt-3">{t('gift.taste.nothing')}</p>
+                                ) : (
+                                    <ul className="mt-4 text-lg">
+                                        {lines.map((line) => (
+                                            <li key={line}>{line}</li>
+                                        ))}
+                                    </ul>
+                                )}
+                                {result.thin && !learnedNothing && <p className="mt-3 text-sm">{t('gift.taste.thin')}</p>}
+                            </div>
 
-                    <div className="mt-3 rounded-card bg-accent/5 p-5 sm:p-6">
-                        {learnedNothing ? (
-                            <p className="text-ink-soft">{t('gift.taste.nothing')}</p>
-                        ) : (
-                            <ul className="space-y-1.5 text-lg">
-                                {lines.map((line) => (
-                                    <li key={line}>{line}</li>
-                                ))}
-                            </ul>
-                        )}
-                        {result.thin && !learnedNothing && <p className="mt-3 text-sm text-ink-soft">{t('gift.taste.thin')}</p>}
+                            {/* "Mijn smaak": kept by itself, so a line and not a card of its own. */}
+                            {me && mode === 'giver' && !learnedNothing && urls.mine && (
+                                <KeepAsMine url={urls.mine} choices={result.choices} />
+                            )}
+                        </div>
+
+                        <div className="min-w-0 space-y-7">
+                            {mode === 'together' && (
+                                <>
+                                    <p role="status" className="rounded-card border border-sage/40 bg-sage/10 p-4 text-sm">
+                                        {t(result.recorded ? 'gift.together.recorded' : 'gift.together.not_recorded', {
+                                            name: person?.name ?? '',
+                                        })}
+                                    </p>
+                                    {/* They came by a friend's link: the same game, now about themselves. */}
+                                    <aside className="bg-apricot p-5 text-[#24170f] sm:p-6">
+                                        <h3 className="gc-display text-2xl">{t('gift.taste.your_turn_title')}</h3>
+                                        <p className="mt-1">{t('gift.taste.your_turn_body')}</p>
+                                        <Link href={`/${market.key}/gift/taste?for=me`} className={buttonClasses('primary', 'lg', 'mt-4')}>
+                                            {t('gift.taste.your_turn_cta')}
+                                        </Link>
+                                    </aside>
+                                </>
+                            )}
+
+                            {mode === 'self' && !learnedNothing && <SelfSave urls={urls} choices={result.choices} name={person?.name ?? ''} />}
+
+                            {/*
+                              "My gift profile" (docs/features/gift-profile-card.md): only
+                              about yourself, only on request, and only when there is
+                              something to put on it.
+                            */}
+                            {me && mode !== 'together' && !learnedNothing && urls.card && (
+                                // On the person's own page keeping it for the giver is the first thing to do.
+                                <MakeCard url={urls.card} choices={result.choices} primary={mode === 'giver'} />
+                            )}
+
+                            {giver && !me && !learnedNothing && (
+                                <KeepOnPerson
+                                    urls={urls}
+                                    choices={result.choices}
+                                    recipients={recipients}
+                                    people={people}
+                                    canCreate={canCreate}
+                                    first={carried?.person?.id ?? null}
+                                />
+                            )}
+
+                            {/* Nothing learned: playing again is the first thing to do, whoever it was about. */}
+                            {learnedNothing && (me || giver) && (
+                                <a href={restart} className={buttonClasses('primary', 'lg')}>
+                                    {t('gift.taste.again')}
+                                </a>
+                            )}
+
+                            {/*
+                              A guess about somebody ends on asking them: the link
+                              opens the game about yourself, whose result can be
+                              sent back as a gift profile.
+                            */}
+                            {giver && !me && (
+                                <div>
+                                    <h3 className="gc-display text-2xl">{t('gift.taste.let_them_title')}</h3>
+                                    <p className="mt-1">{t('gift.taste.let_them_body')}</p>
+                                    <div className="mt-3">
+                                        <ShareMenu
+                                            url={new URL(`/${market.key}/gift/taste?for=me`, canonical).href}
+                                            text={t('gift.taste.let_them_text')}
+                                            label={t('gift.taste.let_them_cta')}
+                                            align="left"
+                                            triggerClassName={buttonClasses('secondary', 'md')}
+                                        />
+                                    </div>
+                                </div>
+                            )}
+
+                        </div>
                     </div>
 
-                    {mode === 'together' && (
-                        <p role="status" className="mt-5 max-w-2xl rounded-card border border-sage/40 bg-sage/10 p-4 text-sm">
-                            {t(result.recorded ? 'gift.together.recorded' : 'gift.together.not_recorded', {
-                                name: person?.name ?? '',
-                            })}
-                        </p>
-                    )}
-
-                    {mode === 'self' && !learnedNothing && <SelfSave urls={urls} choices={result.choices} name={person?.name ?? ''} />}
-
-                    {/*
-                      "My gift profile" (docs/features/gift-profile-card.md): only
-                      about yourself, only on request, and only when there is
-                      something to put on it.
-                    */}
-                    {/* "Mijn smaak": first, because it is the one friends' searches read. */}
-                    {me && mode === 'giver' && !learnedNothing && urls.mine && (
-                        <KeepAsMine url={urls.mine} choices={result.choices} />
-                    )}
-
-                    {me && mode !== 'together' && !learnedNothing && urls.card && (
-                        <MakeCard url={urls.card} choices={result.choices} />
-                    )}
-
-                    {giver && !me && !learnedNothing && (
-                        <KeepOnPerson
-                            urls={urls}
-                            choices={result.choices}
-                            recipients={recipients}
-                            people={people}
-                            canCreate={canCreate}
-                            first={carried?.person?.id ?? null}
-                        />
-                    )}
+                    <h2 className="mt-14 flex flex-wrap items-center gap-x-1">
+                        <span className="gc-display text-3xl sm:text-4xl">{t('gift.taste.ideas_title')}</span>
+                        {giver && <InfoTip>{t('gift.thumbs_hint')}</InfoTip>}
+                    </h2>
                 </>
             }
             actions={
@@ -726,16 +789,18 @@ function KeepOnPerson({
 
     if (message) {
         return (
-            <p role="status" className="mt-5 rounded-card border border-sage/40 bg-sage/10 p-4 text-sm">
+            <p role="status" className="rounded-card border border-sage/40 bg-sage/10 p-4 text-sm">
                 {message}
             </p>
         )
     }
 
     return (
-        <div className="mt-5 rounded-card border border-line bg-card p-5">
-            <h3 className="font-medium">{t('gift.taste.save_title')}</h3>
-            <p className="mt-1 text-sm text-ink-soft">{t('gift.taste.save_hint')}</p>
+        <div>
+            <h3 className="flex flex-wrap items-center gap-x-1">
+                <span className="gc-display text-2xl">{t('gift.taste.save_title')}</span>
+                <InfoTip>{t('gift.taste.save_hint')}</InfoTip>
+            </h3>
 
             {/*
               The people cards (consistency review round 3, 2026-09-27), where
@@ -785,7 +850,7 @@ function KeepOnPerson({
                 </form>
             ) : (
                 <div className="mt-4">
-                    <SignInLink hint={t('gift.taste.save_sign_in')} className={buttonClasses('secondary', 'sm')}>
+                    <SignInLink hint={t('gift.taste.save_sign_in')} className={buttonClasses('primary', 'md')}>
                         {t('gift.taste.save_sign_in')}
                     </SignInLink>
                 </div>
@@ -807,8 +872,9 @@ function SelfSave({ urls, choices, name }: { urls: Props['urls']; choices: Choic
     const [failed, setFailed] = useState(false)
 
     return (
-        <div className="mt-5 flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
             <Button
+                size="lg"
                 busy={busy}
                 aria-label={name ? `${t('gift.taste.self_save')} (${name})` : undefined}
                 onClick={() => {
@@ -876,35 +942,34 @@ function KeepAsMine({ url, choices }: { url: string; choices: Choice[] }) {
     }, [])
 
     return (
-        <div className="mt-5 rounded-card border border-line bg-card p-5">
-            <h3 className="font-medium">{t('my_taste.keep_title')}</h3>
-            {kept ? (
-                <p className="mt-1 text-sm text-ink-soft">
-                    {t('my_taste.kept')}{' '}
-                    <Link href={kept} className="text-accent underline">
-                        {t('my_taste.view')}
-                    </Link>
-                </p>
-            ) : (
-                <>
-                    <p className="mt-1 text-sm text-ink-soft">{busy ? t('my_taste.saving') : t('my_taste.keep_hint')}</p>
-                    {failed && (
-                        <Button className="mt-4" busy={busy} onClick={keep}>
-                            {t('my_taste.keep')}
-                        </Button>
-                    )}
-                </>
-            )}
+        <div className="mt-5 text-sm text-ink-soft">
+            <p role="status">
+                {kept ? (
+                    <>
+                        {t('my_taste.kept')}{' '}
+                        <Link href={kept} className="font-medium text-accent-dark underline hover:text-ink">
+                            {t('my_taste.view')}
+                        </Link>
+                    </>
+                ) : (
+                    busy && t('my_taste.saving')
+                )}
+            </p>
             {failed && (
-                <p role="alert" className="mt-3 text-sm text-danger">
-                    {t('my_taste.keep_failed')}
-                </p>
+                <div className="flex flex-wrap items-center gap-3">
+                    <p role="alert" className="text-danger">
+                        {t('my_taste.keep_failed')}
+                    </p>
+                    <Button variant="secondary" busy={busy} onClick={keep}>
+                        {t('my_taste.keep')}
+                    </Button>
+                </div>
             )}
         </div>
     )
 }
 
-function MakeCard({ url, choices }: { url: string; choices: Choice[] }) {
+function MakeCard({ url, choices, primary }: { url: string; choices: Choice[]; primary: boolean }) {
     const { t } = useTranslations()
     const [name, setName] = useState('')
     const [busy, setBusy] = useState(false)
@@ -937,12 +1002,17 @@ function MakeCard({ url, choices }: { url: string; choices: Choice[] }) {
     }
 
     return (
-        <div className="mt-5 rounded-card border border-line bg-card p-5">
-            <h3 className="font-medium">{t('gift.card.make_title')}</h3>
+        <div>
+            <h3 className="flex flex-wrap items-center gap-x-1">
+                <span className="gc-display text-2xl">{t(card ? 'gift.card.made_title' : 'gift.card.make_title')}</span>
+                {!card && <InfoTip>{t('gift.card.make_hint')}</InfoTip>}
+            </h3>
 
             {card ? (
                 <>
-                    <p className="mt-1 text-sm text-ink-soft">{t('gift.card.made', { summary: card.summary })}</p>
+                    <p role="status" className="mt-1">
+                        {t('gift.card.made', { summary: card.summary })}
+                    </p>
                     <div className="mt-3">
                         <ShareRow url={card.url} text={t('gift.card.share_text', { summary: card.summary })} />
                     </div>
@@ -952,7 +1022,7 @@ function MakeCard({ url, choices }: { url: string; choices: Choice[] }) {
                 </>
             ) : (
                 <>
-                    <p className="mt-1 text-sm text-ink-soft">{t('gift.card.make_hint')}</p>
+                    <p className="mt-1">{t('gift.card.make_lead')}</p>
                     <form
                         className="mt-4 flex flex-wrap gap-2"
                         onSubmit={(e) => {
@@ -971,7 +1041,7 @@ function MakeCard({ url, choices }: { url: string; choices: Choice[] }) {
                             placeholder={t('gift.card.name_placeholder')}
                             className={fieldClasses('min-w-0 flex-1', { inline: true })}
                         />
-                        <Button type="submit" busy={busy}>
+                        <Button type="submit" variant={primary ? 'primary' : 'secondary'} busy={busy}>
                             {t('gift.card.make')}
                         </Button>
                     </form>

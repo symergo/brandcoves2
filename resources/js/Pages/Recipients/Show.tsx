@@ -58,7 +58,7 @@ export default function RecipientShow({
               link cannot add anything to the list.
             */}
             {highlight && (
-                <section className="mt-8 rounded-card border border-accent/40 bg-accent/5 p-4">
+                <section className="mt-8 rounded-card border border-accent/40 bg-peach p-4">
                     <h2 className="text-sm font-medium text-ink-soft">{t('gift_history.from_email')}</h2>
                     <div className="mt-3 flex items-center gap-4">
                         {highlight.image && (

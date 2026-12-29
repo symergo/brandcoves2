@@ -120,6 +120,9 @@ class ListQuizController extends Controller
                  * `window` cannot be server-rendered at all.
                  */
                 'shareUrl' => url($current->url("q/{$quiz->share_token}")),
+                // The list's own token: the page used to put the quiz's in
+                // /l/{token}, which was a 404 (found 2026-12-29).
+                'listUrl' => $current->url("l/{$quiz->wishlist->share_token}"),
             ],
 
             // Meaningless for them, and it must never tell them anything.

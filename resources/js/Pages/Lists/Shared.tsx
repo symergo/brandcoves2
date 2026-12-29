@@ -10,7 +10,7 @@ import SaveToList from '../../Components/SaveToList'
 import Pledge, { type Contributions } from '../../Components/Pledge'
 import Vote from '../../Components/Vote'
 import type { SharedProps } from '../../types'
-import { formatOccasionDate, formatPrice } from '../../types'
+import { formatDay, formatOccasionDate, formatPrice } from '../../types'
 import YourTurn from '../../Components/YourTurn'
 import { useTranslations } from '../../useTranslations'
 import { HitList, HitRow, SearchField } from '../../Components/ProductSearch'
@@ -18,6 +18,7 @@ import ListBoard, { type BoardState } from '../../Components/ListBoard'
 import { send } from '../../http'
 import { useSignIn } from '../../signIn'
 import ToolIcon from '../../Components/ToolIcon'
+import InfoTip from '../../Components/InfoTip'
 
 interface Item {
     id: number
@@ -104,7 +105,7 @@ interface Props {
     hideClaims: boolean
     /** Whether a claimer's name will be shown to the others. */
     claimNames: boolean
-    /** null for anybody who may not see claims — a count is claim state too. */
+    /** null for anybody who may not see claims — a count is claim state too. Drawn as the stamp, never worked out from the items here. */
     progress: { claimed: number; total: number } | null
     items: Item[]
     /** Lists this viewer may copy an item into. Empty for a visitor with none. */
@@ -154,6 +155,7 @@ export default function SharedList({
     claimNeedsAccount,
     hideClaims,
     claimNames,
+    progress,
     items,
     copyTargets,
     canSuggest,
@@ -311,6 +313,56 @@ export default function SharedList({
     })
 
     /*
+     * How to use this page, in one or two short sentences.
+     *
+     * Built from what the server says this viewer can do, so it never tells
+     * somebody to vote on a list with voting switched off. A wish list says
+     * its owner sees nothing; a list about somebody else must not, because
+     * there the owner does see who is getting what.
+     */
+    const giver = !isOwner && list.claimable && items.length > 0
+    const lead =
+        list.kind === 'group'
+            ? list.recipient !== null
+                ? t('shared.group_for', { name: list.recipient })
+                : t('shared.group')
+            : giver
+              ? list.for !== null
+                  ? t('shared.pick_for', { name: list.for })
+                  : t('shared.pick')
+              : null
+    const who =
+        list.kind === 'group'
+            ? [canVote && items.some((item) => item.votes !== undefined) && t('shared.group_vote'), canContribute && t('shared.group_pot')].filter(Boolean).join(' ')
+            : !giver
+              ? ''
+              : list.kind !== 'mine'
+                ? t('shared.others_see')
+                : list.for !== null
+                  ? t('shared.hidden_from', { name: list.for })
+                  : t('shared.hidden_anon')
+
+    /*
+     * "Verlanglijst van Sam" already says the kind and the owner, so the pills
+     * under it would say both again. They stay where they add something: a
+     * title of somebody's own, or a list about somebody else.
+     */
+    const headingSaysIt = list.kind === 'mine' && list.sharedBy !== null && list.heading.includes(list.sharedBy)
+
+    /*
+     * How many are still free. The old "0 of 1 spoken for" strip went because
+     * nobody needed the sentence, so a single unclaimed item still says nothing.
+     */
+    const stamp =
+        progress === null || progress.total === 0 || (progress.total === 1 && progress.claimed === 0)
+            ? null
+            : progress.claimed === 0
+              ? t('shared.free_all')
+              : progress.claimed >= progress.total
+                ? t('shared.free_none')
+                : t('shared.free_some', { free: progress.total - progress.claimed, total: progress.total })
+
+    /*
      * A registry date is booked a long way out — a wedding eighteen months
      * ahead is ordinary — so the year is shown whenever it is not this one.
      * Adding it unconditionally makes every near date heavier than it needs
@@ -352,110 +404,131 @@ export default function SharedList({
             <div
                 className={
                     board !== null
-                        ? 'lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-10 xl:grid-cols-[minmax(0,1fr)_26rem] 2xl:grid-cols-[minmax(0,1fr)_30rem]'
+                        ? 'lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-10 xl:grid-cols-[minmax(0,1fr)_26rem] 2xl:grid-cols-[minmax(0,1fr)_30rem]'
                         : ''
                 }
             >
                 <div className="min-w-0">
                 <header>
-                    {/* Whose list it is, not what they filed it under. */}
-                    <h1 className="text-2xl font-semibold sm:text-3xl">{list.heading}</h1>
-
                     {/*
-                      Who the list is for, right under the title (owner's
-                      call, 2026-09-13: "for whom", not "shared by"; the
-                      owner is the card at the foot). `for` is the recipient
-                      of a list about somebody and the owner of a wish list.
-                      Skipped when the heading already says it, as it does
-                      for a default-titled list ("Anna's wishlist"), when the
-                      owner is looking, and when there is no name to give.
+                      A sheet of list paper (2026-12-29): whose list, when, and
+                      what a friend with no context does here. This is the first
+                      screen most people ever see of the site.
                     */}
-                    {list.for !== null && !isOwner && !list.heading.includes(list.for) && (
-                        <p className="mt-1 text-sm text-ink-soft">
-                            {t('lists.for_line', { name: list.for })}
-                        </p>
-                    )}
+                    <div className="bg-card p-5 sm:p-8">
+                        <div className="flex items-start justify-between gap-4 sm:gap-8">
+                            <div className="min-w-0">
+                                {/* Whose list it is, not what they filed it under. */}
+                                <h1 className="text-3xl break-words sm:text-5xl">{list.heading}</h1>
 
-                    {/*
-                      What this is and what you are on it, on the one screen
-                      that is always opened cold — from a message, by somebody
-                      with no context at all.
+                                {/*
+                                  Who the list is for, right under the title (owner's
+                                  call, 2026-09-13: "for whom", not "shared by"; the
+                                  owner is the card at the foot). `for` is the recipient
+                                  of a list about somebody and the owner of a wish list.
+                                  Skipped when the heading already says it, as it does
+                                  for a default-titled list ("Anna's wishlist"), when the
+                                  owner is looking, and when there is no name to give.
+                                */}
+                                {list.for !== null && !isOwner && !list.heading.includes(list.for) && (
+                                    <p className="mt-1 text-lg">{t('lists.for_line', { name: list.for })}</p>
+                                )}
 
-                      This used to be a kind badge here and a line of prose
-                      above the title saying "Bvandoveren shared this list".
-                      That is the same fact in two shapes on one screen, which
-                      reads as two facts; the pill carries it now, in the order
-                      and the colours the other two pages already use.
-                    */}
-                    <ListPills
-                        className="mt-2"
-                        kind={list.kind as ListKind}
-                        role={isOwner ? 'owner' : 'contributor'}
-                        ownerName={list.sharedBy}
-                        canAdd={addsDirectly}
-                    />
-                    {/* One caption line: what this is for, and when. */}
-                    {occasion !== null && (
-                        <p className="mt-1 text-sm text-ink-soft">
-                            {occasion.date
-                                ? t('registry.occasion_on', {
-                                      occasion: occasion.name,
-                                      date: formatOccasionDate(occasion.date, market),
-                                  })
-                                : occasion.name}
-                        </p>
-                    )}
+                                {/* One caption line: what this is for, and when. */}
+                                {occasion !== null && (
+                                    <p className="mt-1 text-lg">
+                                        {occasion.date
+                                            ? t('registry.occasion_on', {
+                                                  occasion: occasion.name,
+                                                  date: formatOccasionDate(occasion.date, market),
+                                              })
+                                            : occasion.name}
+                                    </p>
+                                )}
 
-                    {list.description && <p className="mt-2 text-ink-soft">{list.description}</p>}
+                                {/*
+                                  What this is and what you are on it, in the order and
+                                  the colours the other list pages use.
+                                */}
+                                {!headingSaysIt ? (
+                                    <ListPills
+                                        className="mt-3"
+                                        kind={list.kind as ListKind}
+                                        role={isOwner ? 'owner' : 'contributor'}
+                                        ownerName={list.sharedBy}
+                                        canAdd={addsDirectly}
+                                    />
+                                ) : (
+                                    addsDirectly && (
+                                        <p className="mt-3 flex text-2xs">
+                                            <span className="rounded-full border border-sage/40 bg-sage/10 px-2 py-0.5 font-medium">{t('lists.adding_allowed')}</span>
+                                        </p>
+                                    )
+                                )}
+                            </div>
 
-                    {/*
-                      "Claims are hidden from you, that is the point."
+                            {/* The date torn off the calendar; the line beside it says it in words. */}
+                            {occasion?.date && (
+                                <div className="gc-leaf" aria-hidden="true">
+                                    <b>{leafMonth(occasion.date, market)}</b>
+                                    <span>{Number(occasion.date.slice(8, 10))}</span>
+                                </div>
+                            )}
+                        </div>
 
-                      Gated on `hideClaims`, not on `isOwner`: on a gift list the
-                      owner IS looking at their own list and DOES see claim state,
-                      and on a wish list they may now have asked to. Either way this
-                      banner must only appear when something is actually withheld.
-                    */}
-                    {hideClaims && (
-                        <p className="mt-4 rounded-card border border-amber/40 bg-amber/10 p-4 text-sm">
-                            {t('lists.owner_view_note')}
-                        </p>
-                    )}
+                        {list.description && <p className="mt-4 max-w-2xl whitespace-pre-line">{list.description}</p>}
 
-                    {/*
-                      What this page is, and what to do with it — per kind.
+                        {(hideClaims || lead !== null || stamp !== null) && (
+                            <div className="mt-5 flex flex-wrap items-center justify-between gap-x-8 gap-y-4 border-t-[1.5px] border-ink pt-4">
+                                {/*
+                                  "Claims are hidden from you, that is the point."
 
-                      It used to render one sentence, written for a wish list, and
-                      only when the list was claimable. So a group list opened with
-                      nothing at all: five product cards and no statement that they
-                      are candidates for one present. Three genuinely different jobs
-                      arrive through this URL from the same kind of message, and
-                      saying the same thing to all three is how somebody acts on the
-                      wrong one.
+                                  Gated on `hideClaims`, not on `isOwner`: on a gift list the
+                                  owner IS looking at their own list and DOES see claim state,
+                                  and on a wish list they may now have asked to. Either way this
+                                  line must only appear when something is actually withheld.
+                                */}
+                                {hideClaims ? (
+                                    <p className="min-w-0 flex-1">{t('lists.owner_view_note')}</p>
+                                ) : (
+                                    /*
+                                      Back at the top since 2026-12-29. It stood at the foot
+                                      from 2026-09-13, under the last product, where a friend
+                                      with twenty things to scroll never met it before the
+                                      first "I'll get this". One line, no box.
+                                    */
+                                    lead !== null && (
+                                        <div className="min-w-0 basis-72 grow">
+                                            <p className="font-semibold">
+                                                {lead}
+                                                {claimNeedsAccount && <InfoTip className="ml-1">{t('shared.no_account')}</InfoTip>}
+                                            </p>
+                                            {who !== '' && <p className="mt-0.5">{who}</p>}
+                                        </div>
+                                    )
+                                )}
+                                {stamp !== null && <p className="gc-stamp">{stamp}</p>}
+                            </div>
+                        )}
 
-                      The wish-list branch keeps naming the person, or says nothing
-                      about a person at all — falling back to the list *title* once
-                      told visitors that "Saved items" would not see who claimed
-                      what, and an anonymous owner genuinely has no name to give.
-                    */}
-                    {/*
-                      What this page is and what a claim discloses used to be
-                      a box here, under the title; it is in the owner card at
-                      the foot since 2026-09-13, at the owner's request.
-                    */}
-                    {canClaim && claimNames && (
-                        <label className="mt-3 block text-xs font-medium">
-                            {t('pledges.your_name')}
-                            <input
-                                ref={nameField}
-                                required
-                                maxLength={80}
-                                value={claimName}
-                                onChange={(e) => setClaimName(e.target.value)}
-                                className={fieldClasses('max-w-xs')}
-                            />
-                        </label>
-                    )}
+                        {/* Consent to being named comes before the press, so beside the name and not at the foot. */}
+                        {giver && (canClaim || claimNeedsAccount) && claimNames && (
+                            <p className="mt-3 text-sm text-ink-soft">{t('lists.claim_named_note')}</p>
+                        )}
+                        {canClaim && claimNames && (
+                            <label className="mt-3 block text-sm font-medium">
+                                {t('pledges.your_name')}
+                                <input
+                                    ref={nameField}
+                                    required
+                                    maxLength={80}
+                                    value={claimName}
+                                    onChange={(e) => setClaimName(e.target.value)}
+                                    className={fieldClasses('max-w-xs')}
+                                />
+                            </label>
+                        )}
+                    </div>
 
                     {/*
                       The pot, above the shortlist rather than under a card.
@@ -483,26 +556,10 @@ export default function SharedList({
                     )}
 
                     {/*
-                      The "3 of 11 spoken for" strip used to sit here and is gone.
-                      Every row already says whether it is taken, so the count was
-                      the same information a second time, in a weaker form — and
-                      on a one-item list it read "0 of 1 spoken for", which is a
-                      sentence nobody needed.
-
-                      `progress` is still computed and still withheld from anyone
-                      who may not see claims; see ClaimView and the tests that
-                      pin it. Nothing renders it.
-                    */}
-
-                    {/*
                       The occasion, and where to send it.
 
-                      The date rides up next to the title as a single line — it is
-                      a caption for the page, not a section of it, and on a phone a
-                      bordered card for four words was a whole block of the first
-                      screen spent on "Birthday · 14 June".
-
-                      The address keeps its card, because it is the one thing here
+                      The date is on the sheet above, beside the title. The address
+                      keeps its card, because it is the one thing here
                       somebody has to read carefully and copy.
                     */}
                     {occasion !== null && (occasion.address !== null || occasion.locked) && (
@@ -538,6 +595,7 @@ export default function SharedList({
                       a tally under it. A third statement of the same thing, in
                       a grey line between them, was the one nobody needed.
                     */}
+                    {items.length === 0 && <p className="mt-6 text-ink-soft">{t('lists.empty_list')}</p>}
                     <ul className="mt-6 grid gap-3 sm:gap-4 lg:grid-cols-2">
                         {ordered.map((item) => (
                             <ListItemCard
@@ -758,7 +816,7 @@ export default function SharedList({
                     */}
                     {likeThis.length > 0 && (
                         <section className="mt-8 sm:mt-12" aria-labelledby="like-this-heading">
-                            <h2 id="like-this-heading" className="text-lg font-semibold">
+                            <h2 id="like-this-heading" className="gc-display text-2xl sm:text-3xl">
                                 {t('lists.like_this_title')}
                             </h2>
                             <p className="mt-1 text-sm text-ink-soft">{t('lists.like_this_hint')}</p>
@@ -802,7 +860,7 @@ export default function SharedList({
                               surprises an owner who thought they would be asked, or
                               makes a helper on a gift list think nothing happened.
                             */}
-                            <h2 className="font-medium">
+                            <h2 className="gc-display text-2xl">
                                 {addsDirectly ? t('suggestions.add_invite') : t('suggestions.invite')}
                             </h2>
                             <p className="mt-1 text-sm text-ink-soft">
@@ -919,76 +977,53 @@ export default function SharedList({
                             )}
                         </section>
                     )}
-
-                    {/*
-                      The owner, as a card at the foot of the list (owner's
-                      request, 2026-09-13): an initial in the accent, the name,
-                      what they are to this page, and, since the same day,
-                      what this page is and what a claim discloses — the two
-                      sentences that were a box under the title, moved here at
-                      the owner's request. The way an article ends with its
-                      author: somebody who scrolled the whole list arrives at
-                      who it belongs to and what pressing a claim means. The
-                      initial is drawn from the name rather than a photo,
-                      because the site keeps no photos of people. An anonymous
-                      owner has no name to give, so the card then carries the
-                      sentences alone. Never for the owner, who knows.
-                    */}
-                    {!isOwner && (
-                        <section
-                            className="mt-10 rounded-card border border-line bg-card p-5"
-                            aria-label={t('lists.owner_role')}
-                        >
-                            {list.sharedBy !== null && (
-                                <div className="flex items-center gap-4">
-                                    <span
-                                        aria-hidden="true"
-                                        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-accent text-lg font-semibold text-white"
-                                    >
-                                        {list.sharedBy.trim().charAt(0).toUpperCase()}
-                                    </span>
-                                    <div className="min-w-0">
-                                        <p className="font-medium">{list.sharedBy}</p>
-                                        <p className="text-sm text-ink-soft">{t('lists.owner_role')}</p>
-                                    </div>
-                                </div>
-                            )}
-
-                            {/*
-                              The wish-list branch names the person, or says
-                              nothing about a person at all — falling back to
-                              the list *title* once told visitors that "Saved
-                              items" would not see who claimed what, and an
-                              anonymous owner genuinely has no name to give.
-                            */}
-                            <p className={`text-sm ${list.sharedBy !== null ? 'mt-4' : ''}`}>
-                                {list.kind === 'mine'
-                                    ? list.for
-                                        ? t('lists.shared_intro', { name: list.for })
-                                        : t('lists.shared_intro_anon')
-                                    : list.kind === 'group'
-                                      ? t('lists.shared_intro_group')
-                                      : t('lists.shared_intro_gift')}
-                            </p>
-
-                            {/* Only when a name is shown with a claim; the
-                                anonymous case said "nobody sees it was you"
-                                and the owner asked for that line to go. */}
-                            {(canClaim || claimNeedsAccount) && claimNames && (
-                                <p className="mt-2 text-sm text-ink-soft">{t('lists.claim_named_note')}</p>
-                            )}
-                        </section>
-                    )}
-
-                    {!isOwner && <YourTurn from="list" className="mt-6" />}
                 </div>
 
+                {/*
+                  Before the owner and "your turn" in the page, so on a phone
+                  the discussion follows the list it is about. It came last
+                  there, under an invitation to leave. Beside both on a wide
+                  screen.
+                */}
                 {board !== null && (
-                    <aside className="mt-10 lg:sticky lg:top-[calc(var(--header-h)+1.5rem)] lg:mt-0">
+                    <aside className="mt-10 lg:sticky lg:top-[calc(var(--header-h)+1.5rem)] lg:row-span-2 lg:mt-0">
                         <ListBoard board={board} action={`${base}/l/${token}/messages`} />
                     </aside>
+                )}
+
+                {/*
+                  The owner, as a card at the foot of the list (owner's request,
+                  2026-09-13), the way an article ends with its author. The
+                  initial is drawn from the name, because the site keeps no
+                  photos of people. Not for the owner, who knows, and not for an
+                  anonymous one, who has no name to give. The two sentences on
+                  how the page works went back up to the sheet (2026-12-29).
+                */}
+                {!isOwner && (
+                    <div className="mt-10 min-w-0">
+                        {list.sharedBy !== null && (
+                            <section className="flex items-center gap-4" aria-label={t('lists.owner_role')}>
+                                <span
+                                    aria-hidden="true"
+                                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-accent text-lg font-semibold text-white"
+                                >
+                                    {list.sharedBy.trim().charAt(0).toUpperCase()}
+                                </span>
+                                <div className="min-w-0">
+                                    <p className="font-medium break-words">{list.sharedBy}</p>
+                                    <p className="text-sm text-ink-soft">{t('lists.owner_role')}</p>
+                                </div>
+                            </section>
+                        )}
+                        <YourTurn from="list" className={list.sharedBy !== null ? 'mt-5' : ''} />
+                    </div>
                 )}
             </div>
         </>
     )
+}
+
+/** The month on the calendar leaf, short: "sep". */
+function leafMonth(iso: string, market: SharedProps['market']): string {
+    return formatDay(iso, market, { month: 'short' }).replace(/[\d.]|\bde\b/g, '').trim()
 }

@@ -7,8 +7,9 @@ import { fieldClasses, buttonClasses } from './Button'
 import InfoTip from './InfoTip'
 import SignInLink from './SignInLink'
 import PersonPicker, { type PickablePerson } from './PersonPicker'
-import { choiceCard, choiceState } from '../choiceCard'
 import ChoiceCheck from './ChoiceCheck'
+import { choiceCard, choiceState } from '../choiceCard'
+import KindPaper from './KindPaper'
 
 /**
  * The answers to "who is it for?". Three are list kinds; `santa` is a Secret
@@ -120,6 +121,9 @@ export default function ListWizard({ signedIn, recipients, friends, myLists, rel
     const [replay, setReplay] = useState(false)
     const [titleTouched, setTitleTouched] = useState(false)
     const nameField = useRef<HTMLInputElement>(null)
+    const emailField = useRef<HTMLInputElement>(null)
+    /** Pressed without a name: said beside the button, which stays pressable. */
+    const [nameMissing, setNameMissing] = useState(false)
 
     const form = useForm({
         title: '',
@@ -201,6 +205,13 @@ export default function ListWizard({ signedIn, recipients, friends, myLists, rel
     const elapsed = useFormClock(!signedIn)
 
     function startAsVisitor() {
+        if (!/^\S+@\S+\.\S+$/.test(guestEmail)) {
+            setGuestError(t('wizard.email_needed'))
+            emailField.current?.focus()
+
+            return
+        }
+
         remember()
         setGuestState('busy')
         setGuestError(null)
@@ -252,6 +263,8 @@ export default function ListWizard({ signedIn, recipients, friends, myLists, rel
         }
 
         setKind(next)
+        // A new question: what was missing from the last one is not said about it.
+        setNameMissing(false)
         // Only a group list pools money; the server derives the kind from the
         // recipient and this bit, so the form just keeps them consistent.
         form.setData('together', next === 'group')
@@ -422,10 +435,34 @@ export default function ListWizard({ signedIn, recipients, friends, myLists, rel
 
     const ready = isSanta ? form.data.title.trim() !== '' : !forSomeone || personName !== ''
 
+    /*
+     * One press for everybody, and it always answers (2026-12-29). The button
+     * was greyed out until the form was complete, without a word on what was
+     * missing; now it names the empty field and puts the cursor there. Enter
+     * works for a visitor too: it did nothing, from when this was a link to
+     * the sign-in.
+     */
+    function press() {
+        if (!ready) {
+            setNameMissing(true)
+            nameField.current?.focus()
+
+            return
+        }
+
+        setNameMissing(false)
+
+        if (signedIn) {
+            submit()
+        } else if (guestState !== 'busy') {
+            startAsVisitor()
+        }
+    }
+
     const button = signedIn ? (
         <button
             type="submit"
-            disabled={!ready || form.processing}
+            disabled={form.processing}
             className={buttonClasses('primary', 'lg')}
         >
             {t(isSanta ? 'santa.create' : 'lists.create')}
@@ -436,19 +473,21 @@ export default function ListWizard({ signedIn, recipients, friends, myLists, rel
             <label className="block max-w-md">
                 <span className="text-sm font-medium">{t('wizard.guest_email')}</span>
                 <input
+                    ref={emailField}
                     type="email"
                     autoComplete="email"
                     inputMode="email"
                     value={guestEmail}
                     onChange={(e) => setGuestEmail(e.target.value)}
                     aria-invalid={guestError ? true : undefined}
-                    className={fieldClasses('bg-card')}
+                    aria-describedby={guestError ? 'wizard-email-error wizard-email-hint' : 'wizard-email-hint'}
+                    className={fieldClasses()}
                 />
-                <span className="mt-1 block text-xs text-ink-soft">{t('wizard.guest_hint')}</span>
+                <span id="wizard-email-hint" className="mt-1 block text-xs text-ink-soft">{t('wizard.guest_hint')}</span>
             </label>
 
             {guestError && (
-                <span className="text-sm text-danger" role="alert">
+                <span id="wizard-email-error" className="text-sm text-danger" role="alert">
                     {guestError}
                 </span>
             )}
@@ -460,9 +499,8 @@ export default function ListWizard({ signedIn, recipients, friends, myLists, rel
 
             <span className="flex flex-wrap items-center gap-x-4 gap-y-2">
                 <button
-                    type="button"
-                    onClick={startAsVisitor}
-                    disabled={!ready || guestState === 'busy' || !/^\S+@\S+\.\S+$/.test(guestEmail)}
+                    type="submit"
+                    disabled={guestState === 'busy' || form.processing}
                     className={buttonClasses('primary', 'lg')}
                 >
                     {guestState === 'busy' ? t('auth.sending') : t(isSanta ? 'santa.create' : 'wizard.guest_create')}
@@ -481,15 +519,17 @@ export default function ListWizard({ signedIn, recipients, friends, myLists, rel
         <form
             onSubmit={(e) => {
                 e.preventDefault()
-                // Signed out, the button is the sign-in link; Enter does nothing.
-                if (ready && signedIn) submit()
+                press()
             }}
-            className="rounded-card border border-accent/40 bg-accent/5 p-5 sm:p-6"
+            // The messages below are ours, in the page's language, not the browser's.
+            noValidate
+            className={`bg-card text-ink ${isSanta ? '' : 'lg:grid lg:grid-cols-[minmax(0,1fr)_20rem]'}`}
             aria-labelledby="wizard-title"
         >
+            <div className="min-w-0 p-5 sm:p-8">
             {isSanta ? (
                 <>
-                    <h2 id="wizard-title" className="text-lg font-medium">{t('wizard.title_santa')}</h2>
+                    <h2 id="wizard-title" className="gc-display text-2xl sm:text-3xl">{t('wizard.title_santa')}</h2>
                     <p className="mt-1 text-sm text-ink-soft">{t('santa.subtitle')}</p>
 
                     {/*
@@ -506,11 +546,14 @@ export default function ListWizard({ signedIn, recipients, friends, myLists, rel
                                     setTitleTouched(true)
                                     form.setData('title', e.target.value)
                                 }}
+                                ref={nameField}
+                                aria-invalid={nameMissing && !ready ? true : undefined}
+                                aria-describedby={nameMissing && !ready ? 'wizard-name-missing' : undefined}
                                 required
                                 autoFocus
                                 maxLength={120}
                                 placeholder={t('wizard.title_placeholder_santa')}
-                                className="mt-1 w-full rounded-card border border-line bg-card px-3 py-2"
+                                className="mt-1 w-full rounded-lg border border-line bg-cream px-3 py-2"
                             />
                         </label>
                         <label className="block">
@@ -524,7 +567,7 @@ export default function ListWizard({ signedIn, recipients, friends, myLists, rel
                                 step="1"
                                 value={form.data.budget_max}
                                 onChange={(e) => form.setData('budget_max', e.target.value)}
-                                className="mt-1 w-full rounded-card border border-line bg-card px-3 py-2"
+                                className="mt-1 w-full rounded-lg border border-line bg-cream px-3 py-2"
                             />
                         </label>
                         <label className="block">
@@ -533,7 +576,7 @@ export default function ListWizard({ signedIn, recipients, friends, myLists, rel
                                 type="date"
                                 value={form.data.exchange_date}
                                 onChange={(e) => form.setData('exchange_date', e.target.value)}
-                                className="mt-1 w-full rounded-card border border-line bg-card px-3 py-2"
+                                className="mt-1 w-full rounded-lg border border-line bg-cream px-3 py-2"
                             />
                         </label>
                         <label className="block">
@@ -542,7 +585,7 @@ export default function ListWizard({ signedIn, recipients, friends, myLists, rel
                                 value={form.data.theme}
                                 onChange={(e) => form.setData('theme', e.target.value)}
                                 maxLength={120}
-                                className="mt-1 w-full rounded-card border border-line bg-card px-3 py-2"
+                                className="mt-1 w-full rounded-lg border border-line bg-cream px-3 py-2"
                             />
                         </label>
                         {myLists.length > 0 && (
@@ -554,7 +597,7 @@ export default function ListWizard({ signedIn, recipients, friends, myLists, rel
                                 <select
                                     value={form.data.wishlist_id}
                                     onChange={(e) => form.setData('wishlist_id', e.target.value)}
-                                    className="mt-1 w-full rounded-card border border-line bg-card px-3 py-2"
+                                    className="mt-1 w-full rounded-lg border border-line bg-cream px-3 py-2"
                                 >
                                     <option value="">{t('santa.no_list_option')}</option>
                                     {myLists.map((list) => (
@@ -568,8 +611,9 @@ export default function ListWizard({ signedIn, recipients, friends, myLists, rel
                 </>
             ) : (
                 <fieldset>
-                    <legend id="wizard-title" className="text-lg font-medium">
-                        {t('lists.for_whom')}
+                    <legend id="wizard-title">
+                        {/* The display face on the words only: the (i) note opens inside this legend. */}
+                        <span className="gc-display text-2xl sm:text-3xl">{t('lists.for_whom')}</span>
                         <InfoTip className="ml-1">
                             <span className="block">{t('wizard.kind_hint')}</span>
                             {choices.map((choice) => (
@@ -577,6 +621,8 @@ export default function ListWizard({ signedIn, recipients, friends, myLists, rel
                                     <span className="font-medium text-ink">{choice.label}</span> — {choice.body}
                                 </span>
                             ))}
+                            {/* What moved to the list page, so nobody hunts for the occasion here. */}
+                            <span className="mt-2 block">{t('wizard.one_step_hint')}</span>
                         </InfoTip>
                     </legend>
 
@@ -620,6 +666,8 @@ export default function ListWizard({ signedIn, recipients, friends, myLists, rel
                             <input
                                 id="wizard-person"
                                 ref={nameField}
+                                aria-invalid={nameMissing && !ready ? true : undefined}
+                                aria-describedby={nameMissing && !ready ? 'wizard-name-missing' : undefined}
                                 type="text"
                                 maxLength={80}
                                 value={form.data.new_recipient}
@@ -627,7 +675,7 @@ export default function ListWizard({ signedIn, recipients, friends, myLists, rel
                                     form.setData((data) => ({ ...data, new_recipient: e.target.value, recipient_id: '', friend_id: '' }))
                                 }
                                 placeholder={t('wizard.person_placeholder')}
-                                className="mt-2 w-full rounded-card border border-line bg-card px-3 py-2"
+                                className="mt-2 w-full rounded-lg border border-line bg-cream px-3 py-2"
                             />
                         </div>
                     )}
@@ -670,10 +718,14 @@ export default function ListWizard({ signedIn, recipients, friends, myLists, rel
                                 form.setData('title', e.target.value)
                             }}
                             placeholder={suggestion || t(`wizard.title_placeholder_${kind}`)}
-                            className="mt-1 w-full rounded-card border border-line bg-card px-3 py-2"
+                            className="mt-1 w-full rounded-lg border border-line bg-cream px-3 py-2"
                         />
                     </div>
                 </div>
+            )}
+
+            {nameMissing && !ready && (
+                <p id="wizard-name-missing" className="mt-3 text-sm text-danger" role="alert">{t('wizard.name_needed')}</p>
             )}
 
             {Object.keys(form.errors).length > 0 && (
@@ -689,13 +741,8 @@ export default function ListWizard({ signedIn, recipients, friends, myLists, rel
                 )}
             </div>
 
-            {/*
-              What moved, said once, so nobody hunts for the occasion on this
-              screen. And the Secret Friend group, the fourth thing "make a
-              new list" may have meant, as a quiet way across.
-            */}
-            <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2 text-sm text-ink-soft">
-                {!isSanta && <p>{t('wizard.one_step_hint')}</p>}
+            {/* The Secret Friend group, the fourth thing "make a new list" may have meant, as a quiet way across. */}
+            <div className="mt-4 text-sm text-ink-soft">
                 {/*
                   A link to the Secret Friend page since 2026-11-12. It
                   switched this form into a second "start a group" form with
@@ -711,6 +758,14 @@ export default function ListWizard({ signedIn, recipients, friends, myLists, rel
                     </a>
                 )}
             </div>
+            </div>
+            {/*
+              Beside the form on a wide screen. Under it on a phone, and only
+              for a visitor: somebody with an account knows what a list is.
+            */}
+            {kind !== 'santa' && (
+                <KindPaper kind={kind} title={form.data.title.trim() || suggestion || t(`lists.kind_${kind}`)} className={signedIn ? 'hidden lg:flex' : 'flex'} />
+            )}
         </form>
     )
 }

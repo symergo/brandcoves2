@@ -289,7 +289,7 @@ export default function GiftCove({
                                                   and 11 the same width across a grid.
                                                 */}
                                                 {card.badge && (
-                                                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent/10 text-base font-semibold text-accent tabular-nums">
+                                                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-peach text-base font-semibold text-accent tabular-nums">
                                                         {card.badge}
                                                     </span>
                                                 )}

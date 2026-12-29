@@ -138,3 +138,11 @@ only after the one-person version has proven itself.
 ## After the result: your turn (2026-12-29)
 
 Under the score, "Hoe goed kennen ze jou?" leads to making your own list. See [sharing.md](sharing.md).
+
+## The result, and the way to the list (2026-12-29)
+
+- The result opens with the score on a slip of paper (large figure, a tick or an empty box per round, so it reads without colour), one line on how it went and "Deel je score" as the page's main button. The text that is shared did not change.
+- Then the list, then "Hoe goed kennen ze jou?".
+- The link to the list used the quiz's token and could not work. The address now comes from the server as quiz.listUrl.
+- The owner of the list, who cannot play, gets a button to send the quiz.
+- While playing: two options next to each other on a phone. After a tap the page moves to the next round, only the first time a round is answered and not for keyboard users.

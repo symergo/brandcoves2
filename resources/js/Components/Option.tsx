@@ -49,7 +49,7 @@ export default function Option({
     return (
         <label
             className={`flex cursor-pointer gap-3 rounded-lg border p-3 ${
-                checked ? 'border-accent bg-accent/5' : 'border-line hover:border-ink/30'
+                checked ? 'border-accent bg-peach' : 'border-line hover:border-ink/30'
             }`}
         >
             <input type={type} name={name} checked={checked} onChange={onChange} className="mt-0.5 shrink-0" />

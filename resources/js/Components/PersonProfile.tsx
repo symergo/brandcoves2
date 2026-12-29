@@ -102,7 +102,7 @@ const MAX_INTERESTS = 8
 
 const chip = (on: boolean) =>
     `inline-flex min-h-11 items-center rounded-full border px-3 py-1 text-sm sm:min-h-0 ${
-        on ? 'border-accent bg-accent/10 text-accent-dark' : 'border-line hover:border-ink'
+        on ? 'border-accent bg-peach text-accent-dark' : 'border-line hover:border-ink'
     }`
 
 /**
@@ -213,7 +213,7 @@ export default function PersonProfile({
                 icon={
                     <span
                         aria-hidden
-                        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-accent/10 text-lg font-semibold text-accent"
+                        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-peach text-lg font-semibold text-accent"
                     >
                         {person.name.slice(0, 1).toUpperCase()}
                     </span>

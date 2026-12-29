@@ -319,7 +319,7 @@ export default function AskShow({
                                     {picks.map((pick) => (
                                         <li
                                             key={pick.id}
-                                            className="flex items-center gap-2 rounded-full border border-accent bg-accent/10 px-3 py-1 text-xs text-accent"
+                                            className="flex items-center gap-2 rounded-full border border-accent bg-peach px-3 py-1 text-xs text-accent"
                                         >
                                             <span className="max-w-40 truncate">{pick.title}</span>
                                             <button

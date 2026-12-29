@@ -688,3 +688,10 @@ its own class (`.vc-condensed`).
 - `.gc-pick`, `.gc-deal`, `.gc-slips`, `.gc-paper`, `.gc-votes`, `.gc-leaf`: the paper objects on the
   home page. Movement is off under `prefers-reduced-motion`.
 - `ShareMenu` slides back onto the screen when its button stands near an edge.
+
+## No pink anywhere (2026-12-29)
+
+`bg-accent/5` and `/10`, red at five or ten per cent, is pink on this page. All of them are the peach token
+now, the chosen look of `choiceState()` included. Do not bring them back. Dates are drawn as a leaf:
+`DayLeaf` (with a date, Coves) and `CalendarLeaf` (My people); they could become one component. An (i)
+belongs beside a headline, not inside it.

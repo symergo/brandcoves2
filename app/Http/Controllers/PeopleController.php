@@ -31,6 +31,12 @@ class PeopleController extends Controller
 
         $user = $request->user();
 
+        // Both sign-ins end in intended(): somebody who logs in to add a person
+        // comes back here, not on Mijn Coves (2026-12-29).
+        if ($user === null) {
+            $request->session()->put('url.intended', $current->url('people'));
+        }
+
         return Inertia::render('People/Index', [
             'isSignedIn' => $user !== null,
             'people' => $user === null ? [] : $people->for($user, $current),

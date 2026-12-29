@@ -129,7 +129,7 @@ export default function MarketBar() {
         // filled button. The other countries stay as quiet buttons beside it.
         <aside
             aria-label={t('market_bar.label')}
-            className={`border-b text-sm ${suggestedCountry ? 'border-accent/40 bg-accent/10' : 'border-line bg-cream'}`}
+            className={`border-b text-sm ${suggestedCountry ? 'border-accent/40 bg-peach' : 'border-line bg-cream'}`}
         >
             {/* One line on a phone when it guides (owner, 2026-11-15: it stood three lines tall):
                 the question, a short button and the close. The full sentence, the country in the

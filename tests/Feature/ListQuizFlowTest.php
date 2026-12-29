@@ -79,6 +79,8 @@ class ListQuizFlowTest extends TestCase
             ->assertOk()
             ->assertInertia(fn ($page) => $page
                 ->component('Quiz/Play')
+                // The list's token, not the quiz's: that one is a 404 under /l/.
+                ->where('quiz.listUrl', "/be-nl/l/{$list->fresh()->share_token}")
                 ->has('quiz.rounds'));
     }
 

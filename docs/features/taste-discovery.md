@@ -322,3 +322,9 @@ choices in `sessionStorage` (this market, ten minutes, read once), and `Gift/Tas
 **Nothing erotic in the pool.** The random pool never had the filter Find a gift has, so such a
 product could turn up in This or that and in Swipe gifts. `SuggestionEngine::withoutAdult()` is now
 applied to it; the pool's cache key went to v3.
+
+## The result page (2026-12-29)
+
+- The result is on a sheet of paper, with one next step beside it. For yourself: share your gift profile. For somebody else: keep it on a person, or send that person the game so they can send their gift profile back. After playing through a friend's link: play it for yourself.
+- "Bewaard in Mijn smaak" is one line instead of a card, because it is kept automatically.
+- The long explanations moved behind the (i). The how-to-play line is gone once there is a result.

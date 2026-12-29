@@ -111,7 +111,7 @@ export default function TasteTogetherPanel({
             </p>
 
             {profile && (
-                <div className="mt-3 rounded-lg bg-accent/5 p-4">
+                <div className="mt-3 rounded-lg bg-peach p-4">
                     <h3 className="text-sm font-medium text-ink-soft">{t('gift.together.result')}</h3>
                     {found.length > 0 ? (
                         <p className="mt-1 text-lg">{found.join(', ')}</p>

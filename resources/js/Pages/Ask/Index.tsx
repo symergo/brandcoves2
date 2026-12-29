@@ -218,7 +218,7 @@ export default function AskIndex({
 
     function chip(active: boolean): string {
         return `rounded-full border px-3 py-1.5 text-sm transition ${
-            active ? 'border-accent bg-accent/10 text-accent' : 'border-line hover:border-ink'
+            active ? 'border-accent bg-peach text-accent' : 'border-line hover:border-ink'
         }`
     }
 
@@ -373,7 +373,7 @@ export default function AskIndex({
                                     <label
                                         key={value}
                                         className={`flex cursor-pointer gap-3 rounded-lg border p-4 transition ${
-                                            chosen ? 'border-accent bg-accent/5' : 'border-line hover:border-ink'
+                                            chosen ? 'border-accent bg-peach' : 'border-line hover:border-ink'
                                         }`}
                                     >
                                         <input

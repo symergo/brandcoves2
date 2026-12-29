@@ -53,7 +53,7 @@ export default function TastePairs({
                         role="group"
                         aria-label={poles.map((p) => p.label).join(' / ')}
                         className={`flex rounded-card border p-1 transition ${
-                            chosen ? 'border-accent bg-accent/5' : 'border-line bg-card'
+                            chosen ? 'border-accent bg-peach' : 'border-line bg-card'
                         } ${full ? 'opacity-40' : ''}`}
                     >
                         {poles.map((pole) => {

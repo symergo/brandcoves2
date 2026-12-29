@@ -2,6 +2,7 @@ import { Head, Link, router, usePage } from '@inertiajs/react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { buttonClasses } from '../../Components/Button'
 import PlayDialog from '../../Components/PlayDialog'
+import ShareMenu from '../../Components/ShareMenu'
 import SaveToList from '../../Components/SaveToList'
 import SwipeCard from '../../Components/SwipeCard'
 import type { ListKind } from '../../Components/ListKindBadge'
@@ -375,17 +376,23 @@ export default function Swipe({ carried, cards: first, into = null, urls }: Prop
                             <span className="motion-safe:animate-pulse">...</span>
                         </p>
                     ) : (
-                        <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-6 pb-4 text-center">
-                            <p className="text-ink-soft">{t('gift.swipe.empty')}</p>
+                        <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-3 pb-4">
                             {chosen.length > 0 && !auth.user ? (
-                                <Chosen cards={chosen} finder={urls.finder} />
+                                <>
+                                    <Chosen cards={chosen} finder={urls.finder} />
+                                    <p className="mt-6 text-sm text-ink-soft">{t('gift.swipe.empty')}</p>
+                                </>
                             ) : (
-                                <Link
-                                    href={list ? `${base}/lists/${list.id}` : urls.finder}
-                                    className={`${buttonClasses('secondary')} mt-4`}
-                                >
-                                    {list ? t('gift.swipe.to_list') : t('gift.swipe.back')}
-                                </Link>
+                                <div className="pt-10 text-center">
+                                    <h2 className="gc-display text-3xl">{t('gift.swipe.empty_title')}</h2>
+                                    <p className="mt-1 text-ink-soft">{t('gift.swipe.empty')}</p>
+                                    <Link
+                                        href={list ? `${base}/lists/${list.id}` : urls.finder}
+                                        className={buttonClasses('primary', 'lg', 'mt-4')}
+                                    >
+                                        {list ? t('gift.swipe.to_list') : t('gift.swipe.back')}
+                                    </Link>
+                                </div>
                             )}
                         </div>
                     )}
@@ -424,7 +431,7 @@ function CardPicture({ card }: { card: Card }) {
 /** What a visitor who is not signed in chose, each with the site's Save button. */
 function Chosen({ cards, finder }: { cards: Card[]; finder: string }) {
     const { t } = useTranslations()
-    const { market } = usePage<SharedProps>().props
+    const { market, canonical } = usePage<SharedProps>().props
     const signIn = useSignIn()
 
     /*
@@ -450,18 +457,21 @@ function Chosen({ cards, finder }: { cards: Card[]; finder: string }) {
 
     return (
         <div className="mt-6 text-left">
-            <h2 className="text-lg font-medium">{t('gift.swipe.done_title')}</h2>
+            <h2 className="gc-display text-3xl">
+                {cards.length === 1 ? t('gift.swipe.done_one') : t('gift.swipe.done_count', { count: String(cards.length) })}
+            </h2>
+            <p className="mt-1">{t('gift.swipe.done_lead')}</p>
             {/*
               A button rather than a sentence (owner, 2026-10-05): it read
               "Bewaar ze op een lijst. Daarvoor log je in." and left the
               visitor to find the way in themselves.
             */}
-            <button type="button" onClick={() => void signInToSave()} className={buttonClasses('primary', 'md', 'mt-3')}>
+            <button type="button" onClick={() => void signInToSave()} className={buttonClasses('primary', 'lg', 'mt-4 w-full')}>
                 {t('gift.swipe.sign_in_to_save')}
             </button>
-            <ul className="mt-4 space-y-3">
+            <ul className="mt-5 divide-y divide-line border-y-2 border-ink bg-card">
                 {cards.map((card) => (
-                    <li key={card.id} className="flex items-center gap-3 rounded-card border border-line bg-card p-3">
+                    <li key={card.id} className="flex items-center gap-3 p-3">
                         <span className="flex h-14 w-14 shrink-0 items-center justify-center">
                             {card.image && <img src={card.image} alt="" className="max-h-full max-w-full object-contain" />}
                         </span>
@@ -475,9 +485,19 @@ function Chosen({ cards, finder }: { cards: Card[]; finder: string }) {
                     </li>
                 ))}
             </ul>
-            <Link href={finder} className={`${buttonClasses('ghost')} mt-4`}>
-                {t('gift.swipe.back')}
-            </Link>
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                {/* The tool, not what they chose: that is only on this page until it is saved. */}
+                <ShareMenu
+                    url={new URL(`/${market.key}/gift/swipe`, canonical).href}
+                    text={t('gift.swipe.tip_text')}
+                    label={t('home.send_tip')}
+                    align="left"
+                    triggerClassName={buttonClasses('secondary')}
+                />
+                <Link href={finder} className={buttonClasses('ghost')}>
+                    {t('gift.swipe.back')}
+                </Link>
+            </div>
         </div>
     )
 }

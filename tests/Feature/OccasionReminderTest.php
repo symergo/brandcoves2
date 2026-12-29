@@ -93,6 +93,22 @@ class OccasionReminderTest extends TestCase
     }
 
     #[Test]
+    public function without_a_list_the_mail_is_in_the_language_of_the_site_they_use(): void
+    {
+        $this->windows(15);
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->post('/be-nl/recipients', ['name' => 'Mum'])->assertRedirect();
+        $this->assertSame(Market::BeNl, $user->fresh()->preferred_market);
+
+        $this->recipientWithBirthdayIn(15, $user);
+        app()->call([new SendOccasionReminders, 'handle']);
+
+        $url = (string) Notification::query()->where('kind', 'occasion.birthday')->value('url');
+        $this->assertStringStartsWith('/be-nl/', $url);
+    }
+
+    #[Test]
     public function every_window_fires_for_the_same_birthday(): void
     {
         $this->windows(30, 15, 2);

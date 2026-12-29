@@ -375,3 +375,7 @@ Wargaming and role-playing fit board games; crystals and incense fit `wellness`.
 `/gift?relationship=mother` skips "who" and opens on the ways, for the home page's "Voor wie zoek je
 iets?". Only the relation, from the closed list; anything else opens the normal first step. Tastes and
 budget still never go in the URL.
+
+## The grid of relations (2026-12-29)
+
+- "Voor mezelf" is still first and larger, now two tiles wide, so the ten relations fill the grid at two and at three across. The questions and section titles use the headline type.

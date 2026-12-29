@@ -136,7 +136,7 @@ export default function DiscoverCove({ urls, coves, personas, forWhom, today, da
                 <section id="today" className="mt-8 scroll-mt-24" aria-labelledby="today-heading">
                     <div className="rounded-card border border-line bg-card p-5 sm:p-6">
                         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                            <span className="rounded-full bg-accent/10 px-3 py-1 text-xs font-medium tracking-wide text-accent uppercase">
+                            <span className="rounded-full bg-peach px-3 py-1 text-xs font-medium tracking-wide text-accent uppercase">
                                 {t('home.today_badge')}
                             </span>
                             <time dateTime={today.date} className="text-sm text-ink-soft">
@@ -178,7 +178,7 @@ export default function DiscoverCove({ urls, coves, personas, forWhom, today, da
               a picture the band still stands, as words and a button.
             */}
             <section id="taste" className="mt-10 scroll-mt-24" aria-labelledby="taste-heading">
-                <div className="grid items-center gap-6 rounded-card border border-line bg-accent/5 p-5 sm:p-6 md:grid-cols-[1fr_auto]">
+                <div className="grid items-center gap-6 rounded-card border border-line bg-peach p-5 sm:p-6 md:grid-cols-[1fr_auto]">
                     <div>
                         <h2 id="taste-heading" className="flex items-center gap-2 text-xl font-semibold tracking-tight text-ink sm:text-2xl">
                             <span className="text-accent">
@@ -309,7 +309,7 @@ export default function DiscoverCove({ urls, coves, personas, forWhom, today, da
               dead feature, an invitation does not.
             */}
             <Band id="ask" title={t('ask.title')} more={{ href: urls.ask, label: t('ask.all') }}>
-                <div className="flex flex-col gap-4 rounded-card border border-accent/30 bg-accent/5 p-5 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex flex-col gap-4 rounded-card border border-accent/30 bg-peach p-5 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex items-center gap-3">
                         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-accent">
                             <CoveIcon name="ask" className="h-7 w-7" duo />

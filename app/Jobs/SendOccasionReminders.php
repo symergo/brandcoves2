@@ -226,7 +226,7 @@ class SendOccasionReminders implements ShouldBeUnique, ShouldQueue
                      * birthday reminder reached only people nobody had made a
                      * list for.
                      */
-                    $market = (string) ($recipient->wishlists()->toBase()->value('market') ?? 'en');
+                    $market = (string) ($recipient->wishlists()->toBase()->value('market') ?? self::marketOf((int) $recipient->owner_user_id));
                     $language = self::languageOf($market);
 
                     $this->notifyOnce(
@@ -248,6 +248,14 @@ class SendOccasionReminders implements ShouldBeUnique, ShouldQueue
                     );
                 }
             });
+    }
+
+    /** The market somebody uses: the one kept for them, else their newest list's, else English. */
+    private static function marketOf(int $userId): string
+    {
+        return (string) (User::query()->whereKey($userId)->toBase()->value('preferred_market')
+            ?? Wishlist::query()->where('owner_user_id', $userId)->toBase()->latest('created_at')->value('market')
+            ?? 'en');
     }
 
     /**
@@ -301,10 +309,7 @@ class SendOccasionReminders implements ShouldBeUnique, ShouldQueue
                     }
 
                     // `toBase()`, for the reason given in remindBirthdays().
-                    $market = (string) (Wishlist::query()
-                        ->where('owner_user_id', $friendship->user_id)
-                        ->toBase()
-                        ->value('market') ?? 'en');
+                    $market = self::marketOf((int) $friendship->user_id);
                     $language = self::languageOf($market);
                     $name = $friend->displayName();
 
