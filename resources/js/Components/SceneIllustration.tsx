@@ -81,10 +81,41 @@ export type SceneKey =
     // Added 2026-11-23: the Amazon Prime and Black Friday articles.
     | 'fast_delivery'
     | 'black_friday'
+    // Added 2026-12-29: topics that had borrowed a neighbour's drawing.
+    | 'board_games'
+    | 'cycling'
+    | 'festival'
+    | 'new_home'
+    | 'running'
+    | 'retirement'
+    | 'cocktails'
+    | 'teen'
+    | 'relax'
+    | 'cosy'
+    | 'shaving'
+    | 'kitchen_knife'
+    | 'powerbank'
+    | 'price_compare'
+    | 'toys'
+    | 'birthday'
+    | 'wedding'
+    | 'anniversary'
+    | 'farewell'
+    | 'thank_you'
+    | 'christmas'
+    | 'christmas_him'
+    | 'christmas_her'
+    | 'christmas_hamper'
+    | 'secret_santa'
+    | 'christmas_stocking'
+    | 'last_minute'
+    | 'gift_budget'
+    | 'unwanted_gift'
+    | 'find_out'
     | 'article'
 
 /*
- * The two drawings that cut a shape out of another. The id comes from React,
+ * The drawings that cut a shape out of another. The id comes from React,
  * because the same drawing can be on a page twice, and a clip path whose first
  * copy is hidden (`display: none`) would clip the visible one away.
  */
@@ -144,6 +175,45 @@ function Partner() {
             <rect className="fill-ill-red" x="311" y="300" width="18" height="80"/>
             <circle className="fill-ill-peach" cx="264" cy="340" r="20"/>
             <circle className="fill-ill-skin" cx="376" cy="340" r="20"/>
+        </>
+    )
+}
+
+function Cosy() {
+    const clip = useId()
+
+    return (
+        <>
+            <clipPath id={clip}>
+                <path d="M320 24c80 0 124 44 132 116c72 28 108 104 116 196a24 24 0 0 1-24 24H96a24 24 0 0 1-24-24C80 244 116 168 188 140C196 68 240 24 320 24z"/>
+            </clipPath>
+            <path className="fill-ill-teal" d="M232 392h64v24a28 28 0 0 1-28 28h-76a28 28 0 0 1 0-56c24 0 40 0 40-12z"/>
+            <path className="fill-ill-orange" d="M196 388v56h-4a28 28 0 0 1 0-56zM232 380h64v16h-64z"/>
+            <g transform="matrix(-1 0 0 1 640 0)">
+                <path className="fill-ill-teal" d="M232 392h64v24a28 28 0 0 1-28 28h-76a28 28 0 0 1 0-56c24 0 40 0 40-12z"/>
+                <path className="fill-ill-orange" d="M196 388v56h-4a28 28 0 0 1 0-56zM232 380h64v16h-64z"/>
+            </g>
+            <path className="fill-none stroke-ill-red-dark" d="M112 356v36M144 356v36M176 356v36M208 356v36M240 356v36M272 356v36M304 356v36M336 356v36M368 356v36M400 356v36M432 356v36M464 356v36M496 356v36M528 356v36" strokeWidth="14" strokeLinecap="round"/>
+            <g clipPath={`url(#${clip})`}>
+                <rect className="fill-ill-red" x="64" y="24" width="512" height="336"/>
+                <path className="fill-ill-orange" d="M64 224h512v24H64zM64 312h512v24H64z"/>
+                <path className="fill-ill-red-dark" d="M136 24h24v352h-24zM480 24h24v352h-24z"/>
+                <path className="fill-ill-red" d="M236 180c0 90 40 130 96 190H560V180z"/>
+                <path className="fill-ill-orange" d="M400 232h176v24H400zM344 312h232v24H344z"/>
+                <path className="fill-ill-red-dark" d="M480 24h24v352h-24z"/>
+                <path className="fill-none stroke-ill-red-dark" d="M246 196c0 76 44 124 100 184" strokeWidth="24"/>
+            </g>
+            <path className="fill-ill-red-dark" d="M236 144a84 84 0 0 1 168 0v32a84 84 0 0 1-168 0z"/>
+            <path className="fill-ill-peach" d="M252 128h136v52a68 68 0 0 1-136 0z"/>
+            <rect className="fill-ill-peach" x="280" y="104" width="32" height="32"/>
+            <path className="fill-ill-ink" d="M252 152v-20a68 68 0 0 1 136 0v20c-48 0-80-12-96-36c-8 20-20 32-40 36z"/>
+            <path className="fill-none stroke-ill-ink" d="M279 168a11 11 0 0 1 22 0M339 168a11 11 0 0 1 22 0" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round"/>
+            <path className="fill-none stroke-ill-ink" d="M298 188a22 22 0 0 0 44 0" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round"/>
+            <path className="fill-none stroke-ill-peach" d="M396 220c-12-16 12-28 0-44M432 224c-12-16 12-28 0-44" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round"/>
+            <path className="fill-none stroke-ill-ink" d="M448 268h8a24 24 0 0 1 0 48h-8" strokeWidth="16" strokeLinecap="round" strokeLinejoin="round"/>
+            <rect className="fill-ill-ink" x="368" y="240" width="88" height="100" rx="16"/>
+            <circle className="fill-ill-peach" cx="368" cy="292" r="28"/>
+            <circle className="fill-ill-peach" cx="448" cy="296" r="28"/>
         </>
     )
 }
@@ -1660,6 +1730,915 @@ const scenes: Record<SceneKey, ReactNode> = {
                 <circle className="fill-white" cx="364" cy="302" r="22"/>
                 <circle className="fill-white" cx="436" cy="378" r="22"/>
             </g>
+        </>
+    ),
+
+    // Board games: a hand moves a pawn over a chequered board on a table, with a big die and a second pawn on it
+    board_games: (
+        <>
+            <path className="fill-ill-skin-dark" d="M112 408h40v32h-40zM488 408h40v32h-40z"/>
+            <path className="fill-ill-skin" d="M104 192h432l80 184H24z"/>
+            <rect className="fill-ill-skin-dark" x="24" y="376" width="592" height="36" rx="8"/>
+            <path className="fill-ill-peach" d="M152 216L488 216L568 360L72 360z"/>
+            <path className="fill-ill-teal" d="M198 243L442 243L468 313L172 313z"/>
+            <path className="fill-ill-red" d="M152 216L208 216L198 243L137 243zM264 216L320 216L320 243L259 243zM376 216L432 216L442 243L381 243zM442 243L503 243L520 274L454 274zM468 313L542 313L568 360L485 360zM320 313L394 313L403 360L320 360zM172 313L246 313L237 360L155 360zM120 274L186 274L172 313L98 313z"/>
+            <g transform="translate(176 304) scale(1.05)">
+                <path className="fill-ill-orange" d="M-44 0a8 8 0 0 1-8-8v-8a16 16 0 0 1 16-16c12-16 18-36 20-56h32c2 20 8 40 20 56a16 16 0 0 1 16 16v8a8 8 0 0 1-8 8z"/>
+                <circle className="fill-ill-orange" cx="0" cy="-112" r="36"/>
+            </g>
+            <g transform="translate(0 16)">
+                <path className="fill-white" d="M264 216l64-28 64 28-64 28z"/>
+                <path className="fill-ill-peach" d="M264 216l64 28v84l-64-28z"/>
+                <path className="fill-ill-orange" d="M392 216l-64 28v84l64-28z"/>
+                <ellipse className="fill-ill-ink" cx="328" cy="216" rx="18" ry="9"/>
+                <circle className="fill-ill-ink" cx="284" cy="248" r="9"/>
+                <circle className="fill-ill-ink" cx="308" cy="298" r="9"/>
+                <circle className="fill-ill-ink" cx="345" cy="300" r="8"/>
+                <circle className="fill-ill-ink" cx="360" cy="270" r="8"/>
+                <circle className="fill-ill-ink" cx="375" cy="240" r="8"/>
+            </g>
+            <g transform="rotate(-14 480 100)">
+                <g transform="translate(480 188) scale(1.05)">
+                    <path className="fill-ill-ink" d="M-44 0a8 8 0 0 1-8-8v-8a16 16 0 0 1 16-16c12-16 18-36 20-56h32c2 20 8 40 20 56a16 16 0 0 1 16 16v8a8 8 0 0 1-8 8z"/>
+                    <circle className="fill-ill-ink" cx="0" cy="-112" r="36"/>
+                </g>
+            </g>
+            <path className="fill-ill-red" d="M616 24v72L540 120 520 68z"/>
+            <circle className="fill-ill-peach" cx="508" cy="88" r="30"/>
+        </>
+    ),
+
+    // Cycling: a smiling rider with a teal helmet on a red racing bike
+    cycling: (
+        <>
+            <g className="fill-none stroke-ill-ink" strokeWidth="20">
+                <circle cx="136" cy="344" r="86"/>
+                <circle cx="504" cy="344" r="86"/>
+            </g>
+            <path className="fill-none stroke-ill-ink" d="M264 184L367 234" strokeWidth="44" strokeLinecap="round" strokeLinejoin="round"/>
+            <path className="fill-none stroke-ill-skin-dark" d="M367 234L296 304" strokeWidth="28" strokeLinecap="round" strokeLinejoin="round"/>
+            <path className="fill-none stroke-ill-red-dark" d="M284 312h28" strokeWidth="24" strokeLinecap="round" strokeLinejoin="round"/>
+            <path className="fill-none stroke-ill-red" d="M136 344L300 344L264 216zM300 344L428 220M268 220H420M416 188L504 344" strokeWidth="18" strokeLinecap="round" strokeLinejoin="round"/>
+            <path className="fill-none stroke-ill-ink" d="M416 188l-8-28h44a20 20 0 0 1 0 40" strokeWidth="16" strokeLinecap="round" strokeLinejoin="round"/>
+            <circle className="fill-ill-ink" cx="136" cy="344" r="16"/>
+            <circle className="fill-ill-ink" cx="504" cy="344" r="16"/>
+            <circle className="fill-ill-ink" cx="300" cy="344" r="24"/>
+            <rect className="fill-ill-ink" x="216" y="196" width="88" height="20" rx="10"/>
+            <path className="fill-none stroke-ill-ink" d="M268 184L342 266" strokeWidth="48" strokeLinecap="round" strokeLinejoin="round"/>
+            <path className="fill-none stroke-ill-skin" d="M342 266L312 368" strokeWidth="32" strokeLinecap="round" strokeLinejoin="round"/>
+            <path className="fill-ill-red-dark" d="M288 360h36l36 16a12 12 0 0 1-4 24h-68z"/>
+            <path className="fill-ill-orange" d="M232 200l8-32a72 72 0 0 1 24-36l68-52a40 40 0 0 1 60 56l-72 64z"/>
+            <path className="fill-none stroke-ill-skin-dark" d="M360 112L392 164L444 160" strokeWidth="30" strokeLinecap="round" strokeLinejoin="round"/>
+            <path className="fill-ill-skin" d="M372 72h88v28a44 44 0 0 1-88 0z"/>
+            <path className="fill-ill-teal" d="M356 80a60 60 0 0 1 116 0z"/>
+            <path className="fill-none stroke-ill-ink" d="M396 44l8 34M436 44l4 34" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round"/>
+            <circle className="fill-ill-ink" cx="416" cy="96" r="7"/>
+            <circle className="fill-ill-ink" cx="446" cy="96" r="7"/>
+            <path className="fill-none stroke-ill-ink" d="M421 112a11 11 0 0 0 22 0" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round"/>
+        </>
+    ),
+
+    // Festival: a singer on stage between two speakers, raised hands with wristbands in front and a tent beside it; the wristbands are lost at 44 px
+    festival: (
+        <>
+            <rect className="fill-ill-red" x="96" y="72" width="288" height="280"/>
+            <path className="fill-ill-orange" d="M168 72l-64 272h136zM312 72l64 272H240z"/>
+            <rect className="fill-ill-ink" x="24" y="40" width="432" height="32" rx="8"/>
+            <circle className="fill-ill-ink" cx="104" cy="80" r="20"/>
+            <circle className="fill-ill-ink" cx="376" cy="80" r="20"/>
+            <circle className="fill-ill-ink" cx="240" cy="80" r="20"/>
+            <rect className="fill-ill-ink" x="24" y="136" width="88" height="208" rx="8"/>
+            <rect className="fill-ill-ink" x="368" y="136" width="88" height="208" rx="8"/>
+            <circle className="fill-ill-orange" cx="68" cy="168" r="16"/>
+            <circle className="fill-ill-orange" cx="68" cy="224" r="28"/>
+            <circle className="fill-ill-orange" cx="412" cy="168" r="16"/>
+            <circle className="fill-ill-orange" cx="412" cy="224" r="28"/>
+            <path className="fill-ill-teal" d="M184 344v-80a48 48 0 0 1 48-48h16a48 48 0 0 1 48 48v80z"/>
+            <path className="fill-ill-skin-dark" d="M196 144h88v36a44 44 0 0 1-88 0z"/>
+            <path className="fill-ill-ink" d="M188 160a52 52 0 0 1 104 0z"/>
+            <circle className="fill-ill-peach" cx="222" cy="176" r="7"/>
+            <circle className="fill-ill-peach" cx="258" cy="176" r="7"/>
+            <path className="fill-none stroke-ill-peach" d="M222 194a10 10 0 0 0 20 0" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round"/>
+            <path className="fill-none stroke-ill-skin-dark" d="M322 262L282 220" strokeWidth="24" strokeLinecap="round" strokeLinejoin="round"/>
+            <path className="stroke-ill-teal" d="M276 246L322 262" strokeWidth="34" strokeLinecap="round"/>
+            <path className="fill-none stroke-ill-ink" d="M284 224l-22-18" strokeWidth="14" strokeLinecap="round"/>
+            <circle className="fill-ill-ink" cx="260" cy="204" r="13"/>
+            <rect className="fill-ill-red-dark" x="24" y="336" width="432" height="104" rx="8"/>
+            <rect className="fill-ill-skin-dark" x="70" y="328" width="36" height="112"/>
+            <path className="fill-none stroke-ill-skin-dark" d="M68 312V284M88 308V272M108 312V284M108 328l22-16" strokeWidth="16" strokeLinecap="round" strokeLinejoin="round"/>
+            <circle className="fill-ill-skin-dark" cx="88" cy="324" r="28"/>
+            <rect className="fill-ill-orange" x="66" y="364" width="44" height="20" rx="4"/>
+            <rect className="fill-ill-peach" x="182" y="352" width="36" height="88"/>
+            <path className="fill-none stroke-ill-peach" d="M180 336V308M200 332V296M220 336V308M220 352l22-16" strokeWidth="16" strokeLinecap="round" strokeLinejoin="round"/>
+            <circle className="fill-ill-peach" cx="200" cy="348" r="28"/>
+            <rect className="fill-ill-teal" x="178" y="388" width="44" height="20" rx="4"/>
+            <rect className="fill-ill-skin" x="294" y="328" width="36" height="112"/>
+            <path className="fill-none stroke-ill-skin" d="M292 312V284M312 308V272M332 312V284M332 328l22-16" strokeWidth="16" strokeLinecap="round" strokeLinejoin="round"/>
+            <circle className="fill-ill-skin" cx="312" cy="324" r="28"/>
+            <rect className="fill-ill-orange" x="290" y="364" width="44" height="20" rx="4"/>
+            <path className="fill-ill-orange" d="M496 224L624 440H368z"/>
+            <path className="fill-ill-ink" d="M496 288l48 152H448z"/>
+            <path className="fill-none stroke-ill-ink" d="M496 232v-56" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round"/>
+            <path className="fill-ill-red" d="M496 168l56 20-56 20z"/>
+        </>
+    ),
+
+    // New home: a smiling person with a moving box holds up a big key next to a house
+    new_home: (
+        <>
+            <rect className="fill-ill-red-dark" x="264" y="64" width="40" height="96"/>
+            <path className="fill-ill-orange" d="M64 208h288v232H64z"/>
+            <path className="fill-ill-ink" d="M208 40L24 188a14 14 0 0 0 10 28h348a14 14 0 0 0 10-28z"/>
+            <rect className="fill-ill-red" x="168" y="288" width="96" height="152"/>
+            <circle className="fill-ill-peach" cx="244" cy="368" r="9"/>
+            <circle className="fill-ill-peach" cx="208" cy="136" r="26"/>
+            <rect className="fill-ill-peach" x="88" y="272" width="56" height="64" rx="4"/>
+            <rect className="fill-ill-peach" x="436" y="196" width="56" height="72" rx="24"/>
+            <path className="fill-ill-teal" d="M368 440V312a64 64 0 0 1 64-64h64a64 64 0 0 1 64 64v128z"/>
+            <path className="fill-ill-peach" d="M392 88h136v64a68 68 0 0 1-136 0z"/>
+            <path className="fill-ill-skin-dark" d="M384 152v-48a72 72 0 0 1 144 0v24a100 80 0 0 1-92-32a64 64 0 0 1-36 56z"/>
+            <path className="fill-none stroke-ill-ink" d="M435 148a11 11 0 0 1 22 0M489 148a11 11 0 0 1 22 0" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round"/>
+            <path className="fill-none stroke-ill-ink" d="M451 170a22 22 0 0 0 44 0" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round"/>
+            <circle className="fill-none stroke-ill-orange" cx="584" cy="60" r="26" strokeWidth="20"/>
+            <path className="fill-none stroke-ill-orange" d="M584 100v112M584 168h-28M584 200h-28" strokeWidth="20" strokeLinecap="round" strokeLinejoin="round"/>
+            <path className="fill-none stroke-ill-teal" d="M536 300L584 240" strokeWidth="44" strokeLinecap="round" strokeLinejoin="round"/>
+            <circle className="fill-ill-peach" cx="584" cy="236" r="26"/>
+            <rect className="fill-ill-skin" x="360" y="328" width="208" height="112" rx="8"/>
+            <rect className="fill-ill-peach" x="444" y="328" width="40" height="48"/>
+            <rect className="fill-ill-skin-dark" x="352" y="316" width="224" height="28" rx="8"/>
+            <circle className="fill-ill-peach" cx="364" cy="388" r="26"/>
+        </>
+    ),
+
+    // Running: a runner with a race bib breaks the finish ribbon beside a chequered flag (only the bib was made narrower)
+    running: (
+        <>
+            <rect className="fill-ill-ink" x="552" y="24" width="20" height="416" rx="8"/>
+            <rect className="fill-ill-ink" x="448" y="24" width="112" height="117" rx="4"/>
+            <rect className="fill-white" x="460" y="36" width="93" height="93"/>
+            <path className="fill-ill-ink" d="M460 36h31v31h-31zM460 98h31v31h-31zM491 67h31v31h-31zM522 36h31v31h-31zM522 98h31v31h-31z"/>
+            <path className="fill-none stroke-ill-skin-dark" d="M352 184L424 240L472 184" strokeWidth="34" strokeLinecap="round" strokeLinejoin="round"/>
+            <path className="fill-none stroke-ill-ink" d="M288 296L240 376" strokeWidth="52" strokeLinecap="round" strokeLinejoin="round"/>
+            <path className="fill-none stroke-ill-skin" d="M240 376L136 352" strokeWidth="34" strokeLinecap="round" strokeLinejoin="round"/>
+            <path className="fill-ill-orange" d="M144 312l-4 76-28 8a14 14 0 0 1-20-12l12-76z"/>
+            <path className="fill-none stroke-ill-ink" d="M296 296L388 312" strokeWidth="56" strokeLinecap="round" strokeLinejoin="round"/>
+            <path className="fill-none stroke-ill-skin" d="M388 312L376 400" strokeWidth="34" strokeLinecap="round" strokeLinejoin="round"/>
+            <path className="fill-ill-orange" d="M352 392h52l40 20a14 14 0 0 1-6 28H352z"/>
+            <path className="fill-ill-red" d="M296 176a48 48 0 0 1 48-40a48 48 0 0 1 48 52l-40 128-96-16z"/>
+            <path className="fill-none stroke-ill-orange" d="M388 216L560 224" strokeWidth="20" strokeLinecap="round" strokeLinejoin="round"/>
+            <path className="fill-none stroke-ill-orange" d="M300 236C240 260 200 200 136 232S60 220 40 232" strokeWidth="20" strokeLinecap="round" strokeLinejoin="round"/>
+            <g transform="rotate(14 332 224)">
+                <rect className="fill-white" x="300" y="184" width="62" height="68" rx="6"/>
+                <rect className="fill-ill-red-dark" x="300" y="184" width="62" height="20"/>
+                <path className="fill-none stroke-ill-ink" d="M316 228h30" strokeWidth="14" strokeLinecap="round" strokeLinejoin="round"/>
+            </g>
+            <path className="fill-none stroke-ill-skin" d="M312 176L212 204L240 276" strokeWidth="34" strokeLinecap="round" strokeLinejoin="round"/>
+            <rect className="fill-ill-skin" x="336" y="112" width="44" height="56" rx="20"/>
+            <path className="fill-ill-skin" d="M316 56h104v40a52 52 0 0 1-104 0z"/>
+            <path className="fill-ill-ink" d="M308 72a60 56 0 0 1 116-8v8z"/>
+            <rect className="fill-ill-teal" x="312" y="64" width="112" height="18"/>
+            <circle className="fill-ill-ink" cx="372" cy="96" r="8"/>
+            <circle className="fill-ill-ink" cx="404" cy="96" r="8"/>
+            <path className="fill-none stroke-ill-ink" d="M375 112a13 13 0 0 0 26 0" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round"/>
+        </>
+    ),
+
+    // Retirement: an older man with a white moustache and straw hat leans back in a deck chair, feet up on his closed briefcase with the tie hanging out
+    retirement: (
+        <>
+            <path className="fill-none stroke-ill-ink" d="M168 424L312 312M264 432L96 104" strokeWidth="18" strokeLinecap="round"/>
+            <path className="fill-none stroke-ill-ink" d="M576 300v-36h-64v36" strokeWidth="16" strokeLinecap="round" strokeLinejoin="round"/>
+            <rect className="fill-ill-skin" x="416" y="296" width="192" height="144" rx="16"/>
+            <path className="fill-ill-skin-dark" d="M416 344h192v16H416z"/>
+            <rect className="fill-ill-orange" x="440" y="336" width="32" height="32" rx="4"/>
+            <rect className="fill-ill-orange" x="552" y="336" width="32" height="32" rx="4"/>
+            <path className="fill-ill-red" d="M496 296h32l-4 24 16 80-28 28-28-28 16-80z"/>
+            <path className="fill-none stroke-ill-red" d="M120 136L232 344L424 304" strokeWidth="40" strokeLinecap="round" strokeLinejoin="round"/>
+            <path className="fill-none stroke-ill-ink" d="M264 300L372 244L452 268" strokeWidth="52" strokeLinecap="round" strokeLinejoin="round"/>
+            <path className="fill-ill-orange" d="M436 240c16-4 20-16 20-32c0-20 12-32 28-32c14 0 20 10 20 24v96h-68z"/>
+            <path className="fill-ill-red-dark" d="M488 176h4a16 16 0 0 1 16 16v104h-20z"/>
+            <path className="fill-ill-teal" d="M152 208l96-40 72 112a48 48 0 0 1-72 60z"/>
+            <g transform="rotate(-14 208 136)">
+                <rect className="fill-ill-skin" x="180" y="168" width="56" height="60" rx="24"/>
+                <path className="fill-ill-skin" d="M144 104h128v40a64 64 0 0 1-128 0z"/>
+                <path className="fill-none stroke-ill-ink" d="M168 134a12 12 0 0 1 24 0M224 134a12 12 0 0 1 24 0M193 182a15 12 0 0 0 30 0" strokeWidth="9" strokeLinecap="round"/>
+                <path className="fill-white" d="M208 148c12-9 32-6 42 12c-14 9-30 9-42 1c-12 8-28 8-42-1c10-18 30-21 42-12z"/>
+                <path className="fill-ill-orange" d="M148 96V72a48 48 0 0 1 48-48h24a48 48 0 0 1 48 48v24z"/>
+                <path className="fill-ill-ink" d="M148 72h120v24H148z"/>
+                <rect className="fill-ill-orange" x="104" y="92" width="208" height="24" rx="12"/>
+            </g>
+            <path className="fill-none stroke-ill-skin" d="M216 226L268 290L344 244" strokeWidth="34" strokeLinecap="round" strokeLinejoin="round"/>
+        </>
+    ),
+
+    // Cocktails: a big shaker next to a cocktail glass with cherries and a slice of orange
+    cocktails: (
+        <>
+            <path className="fill-ill-red" d="M64 208h208l-28 216a16 16 0 0 1-16 16H108a16 16 0 0 1-16-16z"/>
+            <path className="fill-ill-red-dark" d="M208 208h64l-28 216a16 16 0 0 1-16 16h-48z"/>
+            <path className="fill-ill-orange" d="M80 184c0-56 24-88 48-96h80c24 8 48 40 48 96z"/>
+            <rect className="fill-ill-ink" x="56" y="176" width="224" height="40" rx="8"/>
+            <rect className="fill-ill-ink" x="120" y="24" width="96" height="72" rx="16"/>
+            <path className="fill-white" d="M328 144h272L464 304z"/>
+            <path className="fill-ill-orange" d="M362 184h204L464 304z"/>
+            <path className="fill-none stroke-ill-ink" d="M328 144h272L464 304zM464 304v120M392 432h144" strokeWidth="16" strokeLinecap="round" strokeLinejoin="round"/>
+            <circle className="fill-ill-orange" cx="344" cy="136" r="44"/>
+            <circle className="fill-ill-peach" cx="344" cy="136" r="30"/>
+            <path className="fill-none stroke-ill-orange" d="M344 116v40M326 126l36 20M362 126l-36 20" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round"/>
+            <path className="fill-none stroke-ill-skin-dark" d="M440 232L560 72" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round"/>
+            <circle className="fill-ill-red" cx="488" cy="168" r="24"/>
+            <circle className="fill-ill-red" cx="524" cy="120" r="24"/>
+        </>
+    ),
+
+    // Teenager: a boy with a beanie and hoodie looks up from his phone and holds a skateboard with visible wheels
+    teen: (
+        <>
+            <g transform="rotate(-8 128 256)">
+                <rect className="fill-ill-orange" x="80" y="56" width="96" height="384" rx="48"/>
+                <path className="stroke-ill-ink" d="M60 136h136M60 360h136" strokeWidth="16"/>
+                <path className="fill-ill-ink" d="M108 112h40v48h-40zM108 336h40v48h-40z"/>
+                <path className="stroke-ill-teal" d="M56 124v24M200 124v24M56 348v24M200 348v24" strokeWidth="28" strokeLinecap="round"/>
+                <path className="fill-ill-red" d="M140 184l-40 72h24l-8 56 40-72h-24z"/>
+            </g>
+            <path className="fill-ill-red-dark" d="M232 256a96 72 0 0 1 192 0v48H232z"/>
+            <path className="fill-ill-red" d="M184 440V328a72 72 0 0 1 72-72h144a72 72 0 0 1 72 72v112z"/>
+            <rect className="fill-ill-peach" x="296" y="208" width="64" height="80" rx="28"/>
+            <path className="fill-none stroke-ill-peach" d="M296 280v56M360 280v56" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round"/>
+            <path className="fill-ill-red-dark" d="M264 440v-24a24 24 0 0 1 24-24h80a24 24 0 0 1 24 24v24z"/>
+            <path className="fill-ill-peach" d="M256 112h144v72a72 72 0 0 1-144 0z"/>
+            <path className="fill-ill-skin-dark" d="M248 176V104h160v24c-56 24-88 24-112 8c-8 24-24 40-48 40z"/>
+            <path className="fill-ill-teal" d="M248 112a80 88 0 0 1 160 0z"/>
+            <rect className="fill-ill-ink" x="240" y="96" width="176" height="32" rx="12"/>
+            <circle className="fill-ill-ink" cx="312" cy="168" r="10"/>
+            <circle className="fill-ill-ink" cx="376" cy="168" r="10"/>
+            <path className="fill-none stroke-ill-ink" d="M322 192a22 22 0 0 0 44 0" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round"/>
+            <path className="fill-none stroke-ill-red-dark" d="M216 336L176 384" strokeWidth="48" strokeLinecap="round" strokeLinejoin="round"/>
+            <circle className="fill-ill-peach" cx="174" cy="386" r="29"/>
+            <g transform="rotate(12 504 240)">
+                <rect className="fill-ill-ink" x="464" y="176" width="80" height="136" rx="12"/>
+                <rect className="fill-ill-peach" x="476" y="190" width="56" height="96" rx="4"/>
+            </g>
+            <path className="fill-none stroke-ill-red-dark" d="M440 360L504 384V312" strokeWidth="48" strokeLinecap="round" strokeLinejoin="round"/>
+            <circle className="fill-ill-peach" cx="504" cy="296" r="30"/>
+        </>
+    ),
+
+    // Rest: a person with a towel on the head and cucumber slices on the eyes lies in a bubble bath, feet up and a hand over the rim
+    relax: (
+        <>
+            <path className="fill-ill-skin" d="M496 176c0 40 -4 64 -4 112h-48c0-48 -20-72 -20-112a36 24 0 0 1 72 0z"/>
+            <circle className="fill-ill-skin" cx="480" cy="152" r="17"/>
+            <circle className="fill-ill-skin" cx="454" cy="148" r="11"/>
+            <circle className="fill-ill-skin" cx="434" cy="158" r="10"/>
+            <path className="fill-ill-skin" d="M508 176c0 40 4 64 4 112h48c0-48 20-72 20-112a36 24 0 0 0 -72 0z"/>
+            <circle className="fill-ill-skin" cx="524" cy="152" r="17"/>
+            <circle className="fill-ill-skin" cx="550" cy="148" r="11"/>
+            <circle className="fill-ill-skin" cx="570" cy="158" r="10"/>
+            <path className="fill-ill-peach" d="M80 288a40 40 0 0 1 48-56a52 52 0 0 1 80-8h80a48 48 0 0 1 72 8a44 44 0 0 1 72 8a48 48 0 0 1 80 8a32 32 0 0 1 48 40z"/>
+            <path className="fill-ill-skin" d="M160 288v-8a48 48 0 0 1 48-48h64a48 48 0 0 1 48 48v8z"/>
+            <rect className="fill-ill-skin" x="212" y="192" width="56" height="64" rx="24"/>
+            <path className="fill-ill-skin" d="M172 92h136v68a68 68 0 0 1-136 0z"/>
+            <path className="fill-ill-orange" d="M160 120C152 64 192 24 248 24c56 0 80 40 72 96c-56-32-104-32-160 0z"/>
+            <path className="fill-none stroke-ill-red" d="M176 96C208 56 264 48 296 48" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round"/>
+            <circle className="fill-ill-teal" cx="208" cy="144" r="29"/>
+            <circle className="fill-ill-peach" cx="208" cy="144" r="20"/>
+            <circle className="fill-ill-teal" cx="208" cy="136" r="5"/>
+            <circle className="fill-ill-teal" cx="200" cy="150" r="5"/>
+            <circle className="fill-ill-teal" cx="216" cy="150" r="5"/>
+            <circle className="fill-ill-teal" cx="272" cy="144" r="29"/>
+            <circle className="fill-ill-peach" cx="272" cy="144" r="20"/>
+            <circle className="fill-ill-teal" cx="272" cy="136" r="5"/>
+            <circle className="fill-ill-teal" cx="264" cy="150" r="5"/>
+            <circle className="fill-ill-teal" cx="280" cy="150" r="5"/>
+            <path className="fill-none stroke-ill-ink" d="M220 188a20 20 0 0 0 40 0" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round"/>
+            <path className="fill-ill-red" d="M72 288h496l-24 88a64 64 0 0 1-60 48H156a64 64 0 0 1-60-48z"/>
+            <rect className="fill-ill-red-dark" x="40" y="272" width="560" height="40" rx="20"/>
+            <path className="fill-ill-ink" d="M144 420h48l-24 28h-24zM448 420h48v28h-24z"/>
+            <path className="fill-none stroke-ill-skin" d="M296 256L376 276" strokeWidth="40" strokeLinecap="round"/>
+            <path className="fill-none stroke-ill-skin" d="M352 284v32M374 284v38M396 280v32" strokeWidth="17" strokeLinecap="round"/>
+            <path className="fill-ill-skin" d="M344 262h44a16 16 0 0 1 16 16v22h-60z"/>
+        </>
+    ),
+
+    // Always cold: a person wrapped up to the head in a big checked blanket with fringes, with a steaming mug and thick socks
+    cosy: <Cosy />,
+
+    // Beard trimmer: a bearded man trims his cheek with a red trimmer with a wide toothed blade, the beard already shorter on that side and hairs falling on his shirt.
+    shaving: (
+        <>
+            <path className="fill-ill-orange" d="M56 440v-32a88 88 0 0 1 88-88h176a88 88 0 0 1 88 88v32z"/>
+            <path className="fill-ill-ink" d="M136 168v-56a88 88 0 0 1 88-88h64a48 48 0 0 1 48 48v96z"/>
+            <path className="fill-ill-peach" d="M144 136l40-32h104l40 32v120a92 92 0 0 1-184 0z"/>
+            <path className="fill-ill-skin-dark" d="M128 192h32l16 32q60-44 120 0v44l28 50A108 108 0 0 1 128 256z"/>
+            <circle className="fill-ill-ink" cx="196" cy="168" r="12"/>
+            <circle className="fill-ill-ink" cx="276" cy="168" r="12"/>
+            <path className="fill-none stroke-ill-peach" d="M210 266a26 26 0 0 0 52 0" strokeWidth="14" strokeLinecap="round"/>
+            <path className="fill-ill-orange" d="M484 440l12-88h72l12 88z"/>
+            <path className="fill-none stroke-ill-skin-dark" d="M370 362l12 8M344 392l14-8M392 398l4 14" strokeWidth="13" strokeLinecap="round"/>
+            <g transform="translate(346 250) rotate(-64)">
+                <path className="fill-ill-ink" d="M-56 32v-44h16v18h16v-18h16v18h16v-18h16v18h16v-18h16v44z"/>
+                <path className="fill-ill-red-dark" d="M-44 32h88l-12 32h-64z"/>
+                <path className="fill-ill-red" d="M-36 60h72l8 40v148a32 32 0 0 1-32 32h-24a32 32 0 0 1-32-32V100z"/>
+                <rect className="fill-ill-peach" x="-14" y="80" width="28" height="52" rx="14"/>
+                <rect className="fill-ill-peach" x="-56" y="168" width="88" height="28" rx="14"/>
+                <rect className="fill-ill-peach" x="-56" y="194" width="88" height="28" rx="14"/>
+                <rect className="fill-ill-peach" x="-52" y="220" width="84" height="28" rx="14"/>
+                <rect className="fill-ill-peach" x="8" y="162" width="56" height="88" rx="24"/>
+            </g>
+        </>
+    ),
+
+    // Chef knife as a gift: a big chef knife with a red bow on its handle at a tomato on a cutting board, with two slices already cut.
+    kitchen_knife: (
+        <>
+            <rect className="fill-ill-skin" x="32" y="392" width="576" height="48" rx="16"/>
+            <circle className="fill-ill-red" cx="224" cy="280" r="112"/>
+            <path className="fill-ill-teal" d="M208 184l-64-8 48-24 16 8V120h32v40l16-8 48 24-64 8-16 16z"/>
+            <g transform="rotate(-7 320 264)">
+                <path className="fill-ill-ink" d="M24 232q120-24 232-24H400V328H224C128 328 56 288 24 232z"/>
+                <rect className="fill-ill-orange" x="384" y="208" width="224" height="56" rx="24"/>
+                <circle className="fill-ill-ink" cx="576" cy="236" r="10"/>
+                <path className="fill-ill-red-dark" d="M480 240l-34 52h34l12-20 12 20h34l-34-52z"/>
+                <path className="fill-ill-red" d="M492 236l-64-40v80zl64-40v80z"/>
+                <circle className="fill-ill-red-dark" cx="492" cy="236" r="20"/>
+            </g>
+            <circle className="fill-ill-red" cx="424" cy="340" r="52"/>
+            <circle className="fill-ill-peach" cx="424" cy="340" r="38"/>
+            <ellipse className="fill-ill-orange" cx="424" cy="318" rx="9" ry="13" transform="rotate(0 424 340)"/>
+            <ellipse className="fill-ill-orange" cx="424" cy="318" rx="9" ry="13" transform="rotate(120 424 340)"/>
+            <ellipse className="fill-ill-orange" cx="424" cy="318" rx="9" ry="13" transform="rotate(240 424 340)"/>
+            <circle className="fill-ill-red-dark" cx="536" cy="340" r="52"/>
+            <circle className="fill-ill-peach" cx="536" cy="340" r="38"/>
+            <ellipse className="fill-ill-orange" cx="536" cy="318" rx="9" ry="13" transform="rotate(60 536 340)"/>
+            <ellipse className="fill-ill-orange" cx="536" cy="318" rx="9" ry="13" transform="rotate(180 536 340)"/>
+            <ellipse className="fill-ill-orange" cx="536" cy="318" rx="9" ry="13" transform="rotate(300 536 340)"/>
+        </>
+    ),
+
+    // Power bank: a red power bank with a lightning bolt and charge dots charges a phone by cable, the battery on the phone screen filling up.
+    powerbank: (
+        <>
+            <path className="fill-none stroke-ill-orange" d="M264 400h144a64 64 0 0 0 64-64" strokeWidth="24"/>
+            <rect className="fill-ill-ink" x="256" y="372" width="56" height="56" rx="8"/>
+            <rect className="fill-ill-red" x="56" y="176" width="208" height="264" rx="32"/>
+            <path className="fill-ill-orange" d="M174 200l-74 100h48l-16 76 84-108h-54z"/>
+            <circle className="fill-ill-peach" cx="106" cy="404" r="12"/>
+            <circle className="fill-ill-peach" cx="142" cy="404" r="12"/>
+            <circle className="fill-ill-peach" cx="178" cy="404" r="12"/>
+            <circle className="fill-ill-red-dark" cx="214" cy="404" r="12"/>
+            <rect className="fill-ill-ink" x="444" y="328" width="56" height="48" rx="8"/>
+            <rect className="fill-ill-ink" x="556" y="104" width="28" height="64" rx="8"/>
+            <rect className="fill-ill-ink" x="368" y="24" width="208" height="320" rx="36"/>
+            <path className="fill-white" d="M392 64a16 16 0 0 1 16-16h28v4a16 16 0 0 0 16 16h40a16 16 0 0 0 16-16v-4h28a16 16 0 0 1 16 16v240a16 16 0 0 1-16 16H408a16 16 0 0 1-16-16z"/>
+            <rect className="fill-ill-ink" x="452" y="96" width="40" height="28" rx="6"/>
+            <rect className="fill-ill-ink" x="424" y="112" width="96" height="184" rx="18"/>
+            <rect className="fill-white" x="438" y="126" width="68" height="156" rx="6"/>
+            <path className="fill-ill-teal" d="M438 172h68v104a6 6 0 0 1-6 6h-56a6 6 0 0 1-6-6z"/>
+        </>
+    ),
+
+    // Where to buy it cheapest: one kettle with three price tags of three, two and one euro signs, the lowest one in teal with a tick.
+    price_compare: (
+        <>
+            <path className="fill-none stroke-ill-ink" d="M112 168V128a56 56 0 0 1 56-56h40a56 56 0 0 1 56 56v40" strokeWidth="24" strokeLinecap="round" strokeLinejoin="round"/>
+            <path className="fill-ill-red-dark" d="M104 232L48 160L16 176L40 256L88 320z"/>
+            <path className="fill-ill-red" d="M112 168h152l40 224a16 16 0 0 1-16 16H88a16 16 0 0 1-16-16z"/>
+            <rect className="fill-ill-red-dark" x="104" y="144" width="168" height="32" rx="16"/>
+            <rect className="fill-ill-ink" x="56" y="400" width="264" height="32" rx="16"/>
+            <rect className="fill-ill-peach" x="168" y="240" width="40" height="112" rx="20"/>
+            <path className="fill-ill-orange" d="M336 92l40-52h216a16 16 0 0 1 16 16v72a16 16 0 0 1-16 16h-216z"/>
+            <circle className="fill-white" cx="376" cy="92" r="10"/>
+            <path className="fill-none stroke-ill-ink" d="M445.2 75.5a22 22 0 1 0 0 33M404.5 85.4h28.6M404.5 98.6h28.6" strokeWidth="11" strokeLinecap="round" strokeLinejoin="round"/>
+            <path className="fill-none stroke-ill-ink" d="M513.2 75.5a22 22 0 1 0 0 33M472.5 85.4h28.6M472.5 98.6h28.6" strokeWidth="11" strokeLinecap="round" strokeLinejoin="round"/>
+            <path className="fill-none stroke-ill-ink" d="M581.2 75.5a22 22 0 1 0 0 33M540.5 85.4h28.6M540.5 98.6h28.6" strokeWidth="11" strokeLinecap="round" strokeLinejoin="round"/>
+            <path className="fill-ill-orange" d="M336 220l40-52h152a16 16 0 0 1 16 16v72a16 16 0 0 1-16 16h-152z"/>
+            <circle className="fill-white" cx="376" cy="220" r="10"/>
+            <path className="fill-none stroke-ill-ink" d="M445.2 203.5a22 22 0 1 0 0 33M404.5 213.4h28.6M404.5 226.6h28.6" strokeWidth="11" strokeLinecap="round" strokeLinejoin="round"/>
+            <path className="fill-none stroke-ill-ink" d="M513.2 203.5a22 22 0 1 0 0 33M472.5 213.4h28.6M472.5 226.6h28.6" strokeWidth="11" strokeLinecap="round" strokeLinejoin="round"/>
+            <path className="fill-ill-teal" d="M336 348l40-52h88a16 16 0 0 1 16 16v72a16 16 0 0 1-16 16h-88z"/>
+            <circle className="fill-white" cx="376" cy="348" r="10"/>
+            <path className="fill-none stroke-white" d="M445.2 331.5a22 22 0 1 0 0 33M404.5 341.4h28.6M404.5 354.6h28.6" strokeWidth="11" strokeLinecap="round" strokeLinejoin="round"/>
+            <circle className="fill-ill-teal" cx="552" cy="352" r="64"/>
+            <path className="fill-none stroke-white" d="M522.9 354.5l20.5 20.5 39.1-42.2" strokeWidth="20" strokeLinecap="round" strokeLinejoin="round"/>
+        </>
+    ),
+
+    // Toys of the year: a teddy bear, a big red rocket and an orange toy car together as one group.
+    toys: (
+        <>
+            <path className="fill-ill-red-dark" d="M264 288l-56 56v72l56-24zM376 288l56 56v72l-56-24z"/>
+            <path className="fill-ill-orange" d="M280 392h80l-40 56z"/>
+            <path className="fill-ill-red" d="M256 392V184C256 152 262 124 272 99H368C378 124 384 152 384 184V392z"/>
+            <path className="fill-ill-orange" d="M320 16C334 35 355 63 368 100H272C285 63 306 35 320 16z"/>
+            <circle className="fill-ill-peach" cx="320" cy="176" r="40"/>
+            <circle className="fill-ill-teal" cx="320" cy="176" r="26"/>
+            <circle className="fill-ill-skin" cx="92" cy="216" r="28"/>
+            <circle className="fill-ill-skin" cx="196" cy="216" r="28"/>
+            <rect className="fill-ill-skin" x="80" y="208" width="128" height="112" rx="56"/>
+            <rect className="fill-ill-skin" x="72" y="304" width="144" height="136" rx="56"/>
+            <rect className="fill-ill-peach" x="112" y="344" width="64" height="72" rx="32"/>
+            <rect className="fill-ill-peach" x="116" y="264" width="56" height="40" rx="20"/>
+            <circle className="fill-ill-ink" cx="120" cy="248" r="9"/>
+            <circle className="fill-ill-ink" cx="168" cy="248" r="9"/>
+            <rect className="fill-ill-ink" x="134" y="266" width="20" height="14" rx="7"/>
+            <circle className="fill-ill-skin-dark" cx="80" cy="412" r="28"/>
+            <circle className="fill-ill-skin-dark" cx="208" cy="412" r="28"/>
+            <path className="fill-ill-orange" d="M400 400V344a24 24 0 0 1 24-24h24l32-56a16 16 0 0 1 14-8h66a16 16 0 0 1 14 8l24 56a24 24 0 0 1 18 24v56z"/>
+            <path className="fill-white" d="M480 320l24-40h24v40zM544 320v-40h12l18 40z"/>
+            <circle className="fill-ill-ink" cx="456" cy="400" r="40"/>
+            <circle className="fill-ill-peach" cx="456" cy="400" r="16"/>
+            <circle className="fill-ill-ink" cx="568" cy="400" r="40"/>
+            <circle className="fill-ill-peach" cx="568" cy="400" r="16"/>
+        </>
+    ),
+
+    // Birthday: a two-layer birthday cake with icing and three burning candles.
+    birthday: (
+        <>
+            <g transform="translate(0 8)">
+                <rect className="fill-ill-teal" x="204" y="104" width="24" height="96" rx="4"/>
+                <path className="fill-ill-orange" d="M216 32q28 32 28 44a28 26 0 0 1-56 0q0-12 28-44z"/>
+                <rect className="fill-ill-teal" x="308" y="88" width="24" height="96" rx="4"/>
+                <path className="fill-ill-orange" d="M320 16q28 32 28 44a28 26 0 0 1-56 0q0-12 28-44z"/>
+                <rect className="fill-ill-teal" x="412" y="104" width="24" height="96" rx="4"/>
+                <path className="fill-ill-orange" d="M424 32q28 32 28 44a28 26 0 0 1-56 0q0-12 28-44z"/>
+                <rect className="fill-ill-red" x="192" y="198" width="256" height="82"/>
+                <path className="fill-ill-peach" d="M192 224v-24a24 24 0 0 1 24-24h208a24 24 0 0 1 24 24v24a21 21 0 0 1-43 0a21 21 0 0 0-42 0v16a21 21 0 0 1-43 0v-16a21 21 0 0 0-42 0a21 21 0 0 1-43 0a21 21 0 0 0-43 0z"/>
+                <rect className="fill-ill-red-dark" x="120" y="296" width="400" height="112"/>
+                <path className="fill-ill-orange" d="M120 328v-32a24 24 0 0 1 24-24h352a24 24 0 0 1 24 24v32a25 25 0 0 1-50 0a25 25 0 0 0-50 0v24a25 25 0 0 1-50 0v-24a25 25 0 0 0-50 0a25 25 0 0 1-50 0a25 25 0 0 0-50 0v16a25 25 0 0 1-50 0v-16a25 25 0 0 0-50 0z"/>
+                <rect className="fill-ill-ink" x="80" y="400" width="480" height="40" rx="20"/>
+            </g>
+        </>
+    ),
+
+    // Wedding: a bride with veil and bouquet and a groom with bow tie under an arch of flowers.
+    wedding: (
+        <>
+            <path className="fill-ill-teal" d="M72 440V272a248 248 0 0 1 496 0v168z"/>
+            <path className="fill-ill-orange" d="M112 440V272a208 208 0 0 1 416 0v168z"/>
+            <path className="fill-white" d="M128 440V232a96 96 0 0 1 192 0v208z"/>
+            <path className="fill-ill-peach" d="M152 440V376a48 48 0 0 1 48-48h48a56 56 0 0 1 56 56v56z"/>
+            <rect className="fill-ill-peach" x="204" y="280" width="40" height="64" rx="16"/>
+            <path className="fill-ill-peach" d="M168 232l56-48 56 48v32a56 56 0 0 1-112 0z"/>
+            <path className="fill-ill-skin-dark" d="M160 232v-16a64 64 0 0 1 128 0v16q-48-8-64-40q-16 32-64 40z"/>
+            <path className="fill-white" d="M152 440v-56q36-16 76 8q40-24 76-8v56z"/>
+            <path className="fill-ill-ink" d="M320 440V360a56 56 0 0 1 56-56h48a56 56 0 0 1 56 56v80z"/>
+            <path className="fill-white" d="M364 304h72l-36 88z"/>
+            <rect className="fill-ill-skin" x="376" y="256" width="48" height="64" rx="20"/>
+            <path className="fill-ill-red" d="M400 332l-32-16v32zl32-16v32z"/>
+            <path className="fill-ill-skin" d="M340 184l24-20h72l24 20v48a60 60 0 0 1-120 0z"/>
+            <path className="fill-ill-ink" d="M340 184v-32a48 48 0 0 1 48-48h32a40 40 0 0 1 40 40v40l-24-16h-72z"/>
+            <path className="fill-none stroke-ill-ink" d="M192 240a8 8 0 0 1 16 0M240 240a8 8 0 0 1 16 0" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round"/>
+            <path className="fill-none stroke-ill-ink" d="M208 260a16 16 0 0 0 32 0" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round"/>
+            <path className="fill-none stroke-ill-ink" d="M365.5 200a8.5 8.5 0 0 1 17.0 0M417.5 200a8.5 8.5 0 0 1 17.0 0" strokeWidth="8.5" strokeLinecap="round" strokeLinejoin="round"/>
+            <path className="fill-none stroke-ill-ink" d="M382 220a18 18 0 0 0 36 0" strokeWidth="8.5" strokeLinecap="round" strokeLinejoin="round"/>
+            <rect className="fill-ill-teal" x="72" y="424" width="496" height="24" rx="4"/>
+            <path className="fill-ill-teal" d="M0 0Q34-34 68 0Q34 34 0 0z" transform="translate(312 400) rotate(-170)"/>
+            <path className="fill-ill-teal" d="M0 0Q34-34 68 0Q34 34 0 0z" transform="translate(312 400) rotate(160)"/>
+            <path className="fill-ill-teal" d="M0 0Q34-34 68 0Q34 34 0 0z" transform="translate(312 400) rotate(-10)"/>
+            <path className="fill-ill-teal" d="M0 0Q34-34 68 0Q34 34 0 0z" transform="translate(312 400) rotate(20)"/>
+            <g className="fill-ill-red stroke-ill-red" strokeWidth="27" strokeLinecap="round" strokeDasharray="0 16.34">
+                <circle cx="276" cy="404" r="15.6"/>
+                <circle cx="348" cy="404" r="15.6"/>
+                <circle cx="312" cy="376" r="15.6"/>
+            </g>
+            <g className="fill-ill-peach">
+                <circle cx="276" cy="404" r="10.2"/>
+                <circle cx="348" cy="404" r="10.2"/>
+                <circle cx="312" cy="376" r="10.2"/>
+            </g>
+            <g className="fill-ill-red stroke-ill-red" strokeWidth="28.8" strokeLinecap="round" strokeDasharray="0 17.43">
+                <circle cx="92" cy="272" r="16.6"/>
+                <circle cx="134" cy="144" r="16.6"/>
+                <circle cx="232" cy="58" r="16.6"/>
+                <circle cx="408" cy="58" r="16.6"/>
+                <circle cx="506" cy="144" r="16.6"/>
+                <circle cx="548" cy="272" r="16.6"/>
+            </g>
+            <g className="fill-ill-peach">
+                <circle cx="92" cy="272" r="10.9"/>
+                <circle cx="134" cy="144" r="10.9"/>
+                <circle cx="232" cy="58" r="10.9"/>
+                <circle cx="408" cy="58" r="10.9"/>
+                <circle cx="506" cy="144" r="10.9"/>
+                <circle cx="548" cy="272" r="10.9"/>
+            </g>
+        </>
+    ),
+
+    // Anniversary: two champagne glasses clink inside a bold laurel wreath with a red heart at the bottom.
+    anniversary: (
+        <>
+            <path className="fill-none stroke-ill-teal" d="M320 416C160 416 76 316 80 176" strokeWidth="22"/>
+            <g className="fill-ill-teal">
+                <path d="M0 0Q50-52 100 0Q50 52 0 0z" transform="translate(80 184) rotate(-94)"/>
+                <path d="M0 0Q46-47.84 92 0Q46 47.84 0 0z" transform="translate(86 250) rotate(-42)"/>
+                <path d="M0 0Q42-43.68 84 0Q42 43.68 0 0z" transform="translate(92 272) rotate(-146)"/>
+                <path d="M0 0Q48-49.92 96 0Q48 49.92 0 0z" transform="translate(132 346) rotate(176)"/>
+                <path d="M0 0Q44-45.76 88 0Q44 45.76 0 0z" transform="translate(204 394) rotate(162)"/>
+                <path d="M0 0Q36-37.44 72 0Q36 37.44 0 0z" transform="translate(146 350) rotate(-62)"/>
+            </g>
+            <g transform="matrix(-1 0 0 1 640 0)">
+                <path className="fill-none stroke-ill-teal" d="M320 416C160 416 76 316 80 176" strokeWidth="22"/>
+                <g className="fill-ill-teal">
+                    <path d="M0 0Q50-52 100 0Q50 52 0 0z" transform="translate(80 184) rotate(-94)"/>
+                    <path d="M0 0Q46-47.84 92 0Q46 47.84 0 0z" transform="translate(86 250) rotate(-42)"/>
+                    <path d="M0 0Q42-43.68 84 0Q42 43.68 0 0z" transform="translate(92 272) rotate(-146)"/>
+                    <path d="M0 0Q48-49.92 96 0Q48 49.92 0 0z" transform="translate(132 346) rotate(176)"/>
+                    <path d="M0 0Q44-45.76 88 0Q44 45.76 0 0z" transform="translate(204 394) rotate(162)"/>
+                    <path d="M0 0Q36-37.44 72 0Q36 37.44 0 0z" transform="translate(146 350) rotate(-62)"/>
+                </g>
+            </g>
+            <g transform="translate(226 208) rotate(15)">
+                <path className="fill-ill-orange" d="M-52-176h104q12 100-14 152a44 44 0 0 1-76 0q-26-52-14-152z"/>
+                <path className="fill-white" d="M-38-162h76l1 40h-78z"/>
+                <circle className="fill-ill-peach" cx="-14" cy="-84" r="10"/>
+                <circle className="fill-ill-peach" cx="14" cy="-46" r="10"/>
+                <path className="fill-none stroke-ill-ink" d="M0 4v84M-40 96h80" strokeWidth="22" strokeLinecap="round"/>
+            </g>
+            <g transform="translate(414 208) rotate(-15)">
+                <path className="fill-ill-orange" d="M-52-176h104q12 100-14 152a44 44 0 0 1-76 0q-26-52-14-152z"/>
+                <path className="fill-white" d="M-38-162h76l1 40h-78z"/>
+                <circle className="fill-ill-peach" cx="-14" cy="-84" r="10"/>
+                <circle className="fill-ill-peach" cx="14" cy="-46" r="10"/>
+                <path className="fill-none stroke-ill-ink" d="M0 4v84M-40 96h80" strokeWidth="22" strokeLinecap="round"/>
+            </g>
+            <path className="fill-ill-red" d="M320 444l-54-54a36 36 0 1 1 54-48a36 36 0 1 1 54 48z"/>
+        </>
+    ),
+
+    // Goodbye present: a man walks off with his suitcase and a wrapped present on top, looking back and waving to a woman who stays behind and waves too (could still briefly be read as a greeting).
+    farewell: (
+        <>
+            <path className="fill-none stroke-ill-ink" d="M88 344v80M144 344v80" strokeWidth="36"/>
+            <path className="fill-ill-ink" d="M70 408h40l16 32H70zM126 408h40l16 32h-56z"/>
+            <path className="fill-none stroke-ill-orange" d="M148 252l44-76" strokeWidth="36" strokeLinecap="round"/>
+            <g transform="translate(208 142) rotate(16)">
+                <rect className="fill-ill-skin" x="-24" y="-14" width="48" height="42" rx="16"/>
+                <path className="fill-none stroke-ill-skin" d="M-17 0l-10-26M-6 0l-3-36M6 0l3-36M17 0l10-26" strokeWidth="14" strokeLinecap="round"/>
+            </g>
+            <path className="fill-ill-orange" d="M56 368V264a48 48 0 0 1 48-48h24a48 48 0 0 1 48 48v104z"/>
+            <circle className="fill-ill-ink" cx="112" cy="44" r="28"/>
+            <rect className="fill-ill-skin" x="96" y="184" width="36" height="48" rx="12"/>
+            <path className="fill-ill-skin" d="M60 104h108v44a54 54 0 0 1-108 0z"/>
+            <path className="fill-ill-ink" d="M52 120v-8a58 58 0 0 1 120 0v8z"/>
+            <circle className="fill-ill-ink" cx="108" cy="138" r="8"/>
+            <circle className="fill-ill-ink" cx="148" cy="138" r="8"/>
+            <path className="fill-none stroke-ill-ink" d="M112 160a16 16 0 0 0 32 0" strokeWidth="9" strokeLinecap="round"/>
+            <path className="fill-none stroke-ill-ink" d="M412 344l-40 76h-14M436 344l52 72h16" strokeWidth="38" strokeLinecap="round" strokeLinejoin="round"/>
+            <path className="fill-none stroke-ill-teal" d="M396 248l-40-68" strokeWidth="36" strokeLinecap="round"/>
+            <g transform="translate(340 144) rotate(-16)">
+                <rect className="fill-ill-peach" x="-24" y="-14" width="48" height="42" rx="16"/>
+                <path className="fill-none stroke-ill-peach" d="M-17 0l-10-26M-6 0l-3-36M6 0l3-36M17 0l10-26" strokeWidth="14" strokeLinecap="round"/>
+            </g>
+            <path className="fill-ill-teal" d="M368 360V256a48 48 0 0 1 48-48h24a48 48 0 0 1 48 48v104z"/>
+            <rect className="fill-ill-peach" x="408" y="176" width="36" height="48" rx="12"/>
+            <path className="fill-ill-peach" d="M372 96h108v44a54 54 0 0 1-108 0z"/>
+            <path className="fill-ill-skin-dark" d="M372 104V72a48 48 0 0 1 48-48h20a48 48 0 0 1 48 48v32z"/>
+            <circle className="fill-ill-ink" cx="392" cy="130" r="8"/>
+            <circle className="fill-ill-ink" cx="432" cy="130" r="8"/>
+            <path className="fill-none stroke-ill-ink" d="M396 152a16 16 0 0 0 32 0" strokeWidth="9" strokeLinecap="round"/>
+            <rect className="fill-ill-red" x="504" y="296" width="112" height="128" rx="20"/>
+            <path className="fill-ill-red-dark" d="M526 296h18v128h-18zM576 296h18v128h-18z"/>
+            <circle className="fill-ill-ink" cx="532" cy="426" r="14"/>
+            <circle className="fill-ill-ink" cx="588" cy="426" r="14"/>
+            <path className="fill-none stroke-ill-red" d="M560 224h-16a17 17 0 1 1 16-17zh16a17 17 0 1 0-16-17z" strokeWidth="13"/>
+            <rect className="fill-ill-orange" x="516" y="228" width="88" height="68" rx="6"/>
+            <path className="fill-ill-red" d="M550 228h20v68h-20z"/>
+            <path className="fill-none stroke-ill-teal" d="M464 256l40 18" strokeWidth="36" strokeLinecap="round"/>
+            <circle className="fill-ill-peach" cx="520" cy="280" r="20"/>
+        </>
+    ),
+
+    // Thank-you present: a smiling woman holds out a big bouquet with a white heart on the wrapping (only the hand was redrawn; the receiver is not shown).
+    thank_you: (
+        <>
+            <g transform="translate(20)">
+                <path className="fill-ill-teal" d="M16 440V336a72 72 0 0 1 72-72h96a72 72 0 0 1 72 72v104z"/>
+                <path className="fill-ill-ink" d="M48 280V128a88 88 0 0 1 176 0v152z"/>
+                <rect className="fill-ill-skin" x="108" y="216" width="56" height="72" rx="24"/>
+                <path className="fill-ill-skin" d="M72 152l64-44 64 44v40a64 64 0 0 1-128 0z"/>
+                <path className="fill-ill-ink" d="M72 152v-24a64 64 0 0 1 128 0v24q-64-8-88-40q-8 32-40 40z"/>
+                <path className="fill-none stroke-ill-ink" d="M96.4 176a9.6 9.6 0 0 1 19.2 0M156.4 176a9.6 9.6 0 0 1 19.2 0" strokeWidth="9.6" strokeLinecap="round" strokeLinejoin="round"/>
+                <path className="fill-none stroke-ill-ink" d="M115 198a21 21 0 0 0 42 0" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round"/>
+                <path className="fill-ill-teal" d="M0 0Q88-88 176 0Q88 88 0 0z" transform="translate(432 224) rotate(-160)"/>
+                <path className="fill-ill-teal" d="M0 0Q88-88 176 0Q88 88 0 0z" transform="translate(432 224) rotate(-122)"/>
+                <path className="fill-ill-teal" d="M0 0Q88-88 176 0Q88 88 0 0z" transform="translate(432 224) rotate(-58)"/>
+                <path className="fill-ill-teal" d="M0 0Q88-88 176 0Q88 88 0 0z" transform="translate(432 224) rotate(-20)"/>
+                <path className="fill-ill-teal" d="M0 0Q75-75 150 0Q75 75 0 0z" transform="translate(432 232) rotate(-90)"/>
+                <path className="fill-ill-orange" d="M304 208h256l-80 232h-96z"/>
+                <g className="fill-ill-red stroke-ill-red" strokeWidth="43.2" strokeLinecap="round" strokeDasharray="0 26.14">
+                    <circle cx="344" cy="144" r="25"/>
+                    <circle cx="520" cy="144" r="25"/>
+                    <circle cx="432" cy="84" r="25"/>
+                </g>
+                <g className="fill-ill-peach">
+                    <circle cx="344" cy="144" r="16.3"/>
+                    <circle cx="520" cy="144" r="16.3"/>
+                    <circle cx="432" cy="84" r="16.3"/>
+                </g>
+                <g className="fill-ill-red-dark stroke-ill-red-dark" strokeWidth="37.8" strokeLinecap="round" strokeDasharray="0 22.87">
+                    <circle cx="386" cy="204" r="21.8"/>
+                    <circle cx="478" cy="204" r="21.8"/>
+                </g>
+                <g className="fill-ill-peach">
+                    <circle cx="386" cy="204" r="14.3"/>
+                    <circle cx="478" cy="204" r="14.3"/>
+                </g>
+                <path className="fill-white" d="M432 372l-50.9-50.9a36 36 0 1 1 50.9-50.9a36 36 0 1 1 50.9 50.9z"/>
+                <path className="fill-none stroke-ill-teal" d="M136 376h208" strokeWidth="52" strokeLinecap="round" strokeLinejoin="round"/>
+                <circle className="fill-ill-skin" cx="372" cy="376" r="32"/>
+            </g>
+        </>
+    ),
+
+    // Christmas: a decorated tree with a star and three presents under it
+    christmas: (
+        <>
+            <rect className="fill-ill-skin-dark" x="296" y="392" width="48" height="48"/>
+            <path className="fill-ill-teal stroke-ill-teal" d="M320 80L416 192Q320 224 224 192zM320 136L464 296Q320 336 176 296zM320 232L504 392Q320 432 136 392z" strokeWidth="16" strokeLinejoin="round"/>
+            <path className="fill-none stroke-ill-orange" d="M250 176Q330 196 376 144M208 276Q340 296 420 236M172 372Q360 384 462 340" strokeWidth="14" strokeLinecap="round" strokeLinejoin="round"/>
+            <path className="fill-ill-orange" d="M320 16L336 56L379 60L346 88L356 130L320 108L284 130L294 88L261 60L304 56z"/>
+            <circle className="fill-ill-red" cx="316" cy="232" r="18"/>
+            <circle className="fill-ill-red" cx="238" cy="304" r="14"/>
+            <circle className="fill-ill-red" cx="372" cy="304" r="18"/>
+            <circle className="fill-ill-red" cx="330" cy="152" r="14"/>
+            <path className="fill-none stroke-ill-orange" d="M136 312C118.4 259.2 65.6 276.8 83.19999999999999 312zM136 312C153.6 259.2 206.4 276.8 188.8 312z" strokeWidth="16" strokeLinecap="round" strokeLinejoin="round"/>
+            <path className="fill-ill-red" d="M68 340h136v92a8 8 0 0 1-8 8h-120a8 8 0 0 1-8-8z"/>
+            <rect className="fill-ill-red" x="56" y="312" width="160" height="36" rx="8"/>
+            <rect className="fill-ill-orange" x="122" y="312" width="28" height="128"/>
+            <path className="fill-none stroke-ill-red-dark" d="M500 280C482.4 227.2 429.6 244.8 447.2 280zM500 280C517.6 227.2 570.4 244.8 552.8 280z" strokeWidth="16" strokeLinecap="round" strokeLinejoin="round"/>
+            <path className="fill-ill-orange" d="M436 308h128v124a8 8 0 0 1-8 8h-112a8 8 0 0 1-8-8z"/>
+            <rect className="fill-ill-orange" x="424" y="280" width="152" height="36" rx="8"/>
+            <rect className="fill-ill-red-dark" x="486" y="280" width="28" height="160"/>
+            <path className="fill-none stroke-ill-peach" d="M288 360C275.2 321.6 236.8 334.4 249.6 360zM288 360C300.8 321.6 339.2 334.4 326.4 360z" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round"/>
+            <path className="fill-ill-red-dark" d="M244 380h88v52a8 8 0 0 1-8 8h-72a8 8 0 0 1-8-8z"/>
+            <rect className="fill-ill-red-dark" x="232" y="360" width="112" height="28" rx="8"/>
+            <rect className="fill-ill-peach" x="278" y="360" width="20" height="80"/>
+        </>
+    ),
+
+    // Christmas present for him: a bearded man with a Santa hat holding out a red present
+    christmas_him: (
+        <>
+            <path className="fill-ill-teal" d="M96 440V360a72 72 0 0 1 72-72h160a72 72 0 0 1 72 72v80z"/>
+            <rect className="fill-ill-skin-dark" x="216" y="224" width="64" height="88" rx="24"/>
+            <path className="fill-ill-skin" d="M176 136h144v68a72 72 0 0 1-144 0z"/>
+            <path className="fill-ill-ink" d="M176 196l16 12c30-12 82-12 112 0l16-12v12a72 72 0 0 1-144 0z"/>
+            <path className="fill-none stroke-ill-peach" d="M230 236a18 18 0 0 0 36 0" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round"/>
+            <circle className="fill-ill-ink" cx="218" cy="180" r="10"/>
+            <circle className="fill-ill-ink" cx="278" cy="180" r="10"/>
+            <g transform="translate(248 0)">
+                <path className="fill-ill-red" d="M80 136C80 64 40 16-24 16C-104 16-144 72-148 152L-112 156L-72 140V136z"/>
+                <circle className="fill-ill-peach" cx="-130" cy="172" r="28"/>
+                <rect className="fill-ill-peach" x="-88" y="112" width="176" height="48" rx="24"/>
+            </g>
+            <path className="fill-none stroke-ill-teal" d="M340 344L392 404H472" strokeWidth="48" strokeLinecap="round" strokeLinejoin="round"/>
+            <path className="fill-none stroke-ill-orange" d="M488 208C467.2 145.6 404.8 166.4 425.6 208zM488 208C508.8 145.6 571.2 166.4 550.4 208z" strokeWidth="18" strokeLinecap="round" strokeLinejoin="round"/>
+            <path className="fill-ill-red" d="M412 240h152v128a8 8 0 0 1-8 8h-136a8 8 0 0 1-8-8z"/>
+            <rect className="fill-ill-red" x="400" y="208" width="176" height="40" rx="8"/>
+            <rect className="fill-ill-orange" x="472" y="208" width="32" height="168"/>
+            <circle className="fill-ill-skin" cx="492" cy="392" r="30"/>
+        </>
+    ),
+
+    // Christmas present for her: a smiling woman with long hair and a Santa hat holding up a teal present
+    christmas_her: (
+        <>
+            <path className="fill-ill-skin-dark" d="M288 344V176a104 88 0 0 1 208 0v168z"/>
+            <path className="fill-ill-orange" d="M248 440V360a72 72 0 0 1 72-72h144a72 72 0 0 1 72 72v80z"/>
+            <rect className="fill-ill-peach" x="360" y="224" width="64" height="88" rx="24"/>
+            <path className="fill-ill-peach" d="M320 136h144v68a72 72 0 0 1-144 0z"/>
+            <path className="fill-ill-skin-dark" d="M320 200v-48h144v48a96 80 0 0 1-88-40a72 72 0 0 1-56 40z"/>
+            <path className="fill-none stroke-ill-ink" d="M350 208a10 10 0 0 1 20 0M414 208a10 10 0 0 1 20 0M370 228a22 22 0 0 0 44 0" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round"/>
+            <g transform="translate(392 0) scale(-1 1)">
+                <path className="fill-ill-red" d="M80 136C80 64 40 16-24 16C-104 16-144 72-148 152L-112 156L-72 140V136z"/>
+                <circle className="fill-ill-peach" cx="-130" cy="172" r="28"/>
+                <rect className="fill-ill-peach" x="-88" y="112" width="176" height="48" rx="24"/>
+            </g>
+            <path className="fill-none stroke-ill-orange" d="M296 352L200 408L152 328" strokeWidth="44" strokeLinecap="round" strokeLinejoin="round"/>
+            <circle className="fill-ill-peach" cx="148" cy="304" r="28"/>
+            <path className="fill-none stroke-ill-orange" d="M148 128C127.2 65.6 64.8 86.4 85.6 128zM148 128C168.8 65.6 231.2 86.4 210.4 128z" strokeWidth="18" strokeLinecap="round" strokeLinejoin="round"/>
+            <path className="fill-ill-teal" d="M68 160h160v120a8 8 0 0 1-8 8h-144a8 8 0 0 1-8-8z"/>
+            <rect className="fill-ill-teal" x="56" y="128" width="184" height="40" rx="8"/>
+            <rect className="fill-ill-orange" x="132" y="128" width="32" height="160"/>
+        </>
+    ),
+
+    // Christmas hamper: a wicker basket with a red bow, filled with a bottle wearing a Santa hat, cheese, a jar and a small Christmas tree
+    christmas_hamper: (
+        <>
+            <rect className="fill-ill-ink" x="136" y="96" width="48" height="72"/>
+            <path className="fill-ill-teal" d="M136 144h48c0 32 24 32 24 60v76H112v-76c0-28 24-28 24-60z"/>
+            <rect className="fill-ill-peach" x="112" y="208" width="96" height="48"/>
+            <path className="fill-ill-red" d="M124 104C124 48 148 24 180 24C220 24 244 56 248 96L216 104H124z"/>
+            <circle className="fill-ill-peach" cx="236" cy="108" r="22"/>
+            <rect className="fill-ill-peach" x="104" y="92" width="112" height="32" rx="16"/>
+            <path className="fill-ill-teal" d="M564 88L600 140H586L606 188H590L608 240H568V272H548V240H516V188H538L522 188L542 140H528z"/>
+            <circle className="fill-ill-red" cx="564" cy="160" r="13"/>
+            <circle className="fill-ill-orange" cx="562" cy="214" r="14"/>
+            <path className="fill-ill-orange" d="M232 264V176L360 136V264z"/>
+            <circle className="fill-ill-peach" cx="272" cy="216" r="14"/>
+            <circle className="fill-ill-peach" cx="324" cy="188" r="16"/>
+            <rect className="fill-ill-red-dark" x="384" y="136" width="128" height="136" rx="24"/>
+            <rect className="fill-ill-peach" x="400" y="168" width="96" height="80" rx="8"/>
+            <path className="fill-ill-red" d="M448 232l-28-28a16 16 0 0 1 28-18a16 16 0 0 1 28 18z"/>
+            <rect className="fill-ill-ink" x="392" y="112" width="112" height="36" rx="8"/>
+            <path className="fill-ill-skin" d="M96 280H544L512 432a10 10 0 0 1-10 8H138a10 10 0 0 1-10-8z"/>
+            <path className="fill-none stroke-ill-skin-dark" d="M136 320h48M216 320h48M376 320h48M456 320h48M176 360h48M416 360h48M152 400h48M232 400h176M440 400h48" strokeWidth="16" strokeLinecap="round" strokeLinejoin="round"/>
+            <rect className="fill-ill-skin-dark" x="80" y="256" width="480" height="44" rx="16"/>
+            <g transform="translate(320 304) scale(1.3)">
+                <path className="fill-ill-red" d="M0 0L-72-36a8 8 0 0 0-12 8V28a8 8 0 0 0 12 8zM0 0L72-36a8 8 0 0 1 12 8V28a8 8 0 0 1-12 8z"/>
+                <path className="fill-ill-red" d="M-8 0L-44 60L-20 56L-8 72L12 8zM8 0L44 60L20 56L8 72L-12 8z"/>
+                <rect className="fill-ill-red-dark" x="-18" y="-20" width="36" height="40" rx="8"/>
+            </g>
+        </>
+    ),
+
+    // Secret Santa: a woman in a Santa hat behind a big bowl of name slips, holding up the slip she drew with a question mark on it
+    secret_santa: (
+        <>
+            <path className="fill-ill-teal" d="M104 440V344a72 72 0 0 1 72-72h176a72 72 0 0 1 72 72v96z"/>
+            <path className="fill-none stroke-ill-teal" d="M384 320L464 336L500 232" strokeWidth="48" strokeLinecap="round" strokeLinejoin="round"/>
+            <rect className="fill-ill-peach" x="232" y="216" width="64" height="84" rx="24"/>
+            <path className="fill-ill-ink" d="M184 256V128h160v128z"/>
+            <path className="fill-ill-peach" d="M200 136h128v56a64 64 0 0 1-128 0z"/>
+            <path className="fill-ill-ink" d="M196 120h136v48q-68 0-88-24q-16 24-48 24z"/>
+            <circle className="fill-ill-ink" cx="246" cy="192" r="10"/>
+            <circle className="fill-ill-ink" cx="298" cy="192" r="10"/>
+            <path className="fill-none stroke-ill-ink" d="M250 220a22 22 0 0 0 44 0" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round"/>
+            <path className="fill-ill-red" d="M344 120C344 60 312 20 252 20C180 20 136 64 128 148L164 152L192 132V120z"/>
+            <circle className="fill-ill-peach" cx="146" cy="166" r="28"/>
+            <rect className="fill-ill-peach" x="176" y="96" width="176" height="44" rx="22"/>
+            <g transform="rotate(8 516 128)">
+                <rect className="fill-ill-red-dark" x="440" y="32" width="152" height="176" rx="8"/>
+                <rect className="fill-white" x="456" y="48" width="120" height="144"/>
+                <g transform="translate(516 112) scale(1.15)">
+                    <path className="fill-none stroke-ill-ink" d="M-26-30a27 27 0 1 1 40 24c-11 6-14 10-14 20" strokeWidth="14" strokeLinecap="round" strokeLinejoin="round"/>
+                    <circle className="fill-ill-ink" cx="0" cy="42" r="9"/>
+                </g>
+            </g>
+            <circle className="fill-ill-peach" cx="504" cy="216" r="30"/>
+            <g transform="rotate(-14 196 312)">
+                <rect className="fill-ill-peach" x="160" y="284" width="72" height="80" rx="4"/>
+                <path className="stroke-ill-ink" d="M176 304h40" strokeWidth="10"/>
+            </g>
+            <g transform="rotate(6 264 312)">
+                <rect className="fill-white" x="228" y="292" width="72" height="80" rx="4"/>
+                <path className="stroke-ill-ink" d="M244 312h40" strokeWidth="10"/>
+            </g>
+            <g transform="rotate(16 336 312)">
+                <rect className="fill-ill-orange" x="300" y="284" width="72" height="80" rx="4"/>
+                <path className="stroke-ill-ink" d="M316 304h40" strokeWidth="10"/>
+            </g>
+            <path className="fill-ill-red" d="M112 344H416C416 400 384 440 336 440H192C144 440 112 400 112 344z"/>
+            <rect className="fill-ill-red-dark" x="96" y="328" width="336" height="36" rx="16"/>
+        </>
+    ),
+
+    // Stocking fillers: a red Christmas stocking with two small presents and a candy cane sticking out
+    christmas_stocking: (
+        <>
+            <g transform="translate(-32)">
+                <g transform="rotate(-14 240 96)">
+                    <path className="fill-none stroke-ill-red" d="M232 80C219.2 41.599999999999994 180.8 54.4 193.6 80zM232 80C244.8 41.599999999999994 283.2 54.4 270.4 80z" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round"/>
+                    <path className="fill-ill-orange" d="M188 100h88v92a8 8 0 0 1-8 8h-72a8 8 0 0 1-8-8z"/>
+                    <rect className="fill-ill-orange" x="176" y="80" width="112" height="28" rx="8"/>
+                    <rect className="fill-ill-red" x="222" y="80" width="20" height="120"/>
+                </g>
+                <path className="fill-none stroke-ill-red" d="M320 192V76a36 36 0 0 1 72 0v12" strokeWidth="28" strokeLinecap="round" strokeLinejoin="round"/>
+                <path className="fill-ill-peach" d="M306 116l28 16v20l-28-16zM312 52l20 16-10 14-16-18zM346 26l8 28h16l-8-29zM392 48l-14 14 14 10 14-12z"/>
+                <g transform="rotate(12 408 144)">
+                    <path className="fill-none stroke-ill-orange" d="M412 120C399.2 81.6 360.8 94.4 373.6 120zM412 120C424.8 81.6 463.2 94.4 450.4 120z" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round"/>
+                    <path className="fill-ill-teal" d="M372 140h80v68a8 8 0 0 1-8 8h-64a8 8 0 0 1-8-8z"/>
+                    <rect className="fill-ill-teal" x="360" y="120" width="104" height="28" rx="8"/>
+                    <rect className="fill-ill-orange" x="402" y="120" width="20" height="96"/>
+                </g>
+                <path className="fill-ill-red" d="M200 200H424V304L520 336a56 56 0 0 1-24 108H272a72 72 0 0 1-72-72z"/>
+                <path className="fill-ill-red-dark" d="M200 340a72 72 0 0 1 72 104a72 72 0 0 1-72-72zM472 320L520 336a56 56 0 0 1-24 108H456a72 72 0 0 1 16-124z"/>
+                <rect className="fill-ill-peach" x="176" y="176" width="272" height="64" rx="24"/>
+            </g>
+        </>
+    ),
+
+    // Last-minute present: a person running with a present past a big clock showing almost twelve
+    last_minute: (
+        <>
+            <circle className="fill-ill-red-dark" cx="200" cy="192" r="168"/>
+            <circle className="fill-white" cx="200" cy="192" r="132"/>
+            <path className="fill-none stroke-ill-ink" d="M200 192V124M200 192L156 108" strokeWidth="18" strokeLinecap="round" strokeLinejoin="round"/>
+            <circle className="fill-ill-ink" cx="200" cy="192" r="16"/>
+            <path className="fill-none stroke-ill-ink" d="M384 296L324 364L236 356" strokeWidth="48" strokeLinecap="round" strokeLinejoin="round"/>
+            <path className="fill-none stroke-ill-ink" d="M384 296L472 316L456 392" strokeWidth="48" strokeLinecap="round" strokeLinejoin="round"/>
+            <path className="fill-ill-teal" d="M240 330L228 382L172 412a14 14 0 0 1-20-14L188 324zM432 388h48l40 28a14 14 0 0 1-8 24H432z"/>
+            <path className="fill-ill-orange" d="M336 312L368 200a56 56 0 0 1 56-40h16a48 48 0 0 1 44 60L456 312z"/>
+            <rect className="fill-ill-peach" x="408" y="128" width="40" height="56" rx="16"/>
+            <path className="fill-ill-peach" d="M376 56h112v44a56 56 0 0 1-112 0z"/>
+            <path className="fill-ill-ink" d="M368 104V72a48 48 0 0 1 48-48h48a32 32 0 0 1 32 32v16H416z"/>
+            <path className="fill-none stroke-ill-ink" d="M448 84v4M476 84v4M448 110a14 14 0 0 0 26 0" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round"/>
+            <path className="fill-none stroke-ill-orange" d="M560 192C547.2 153.6 508.8 166.4 521.6 192zM560 192C572.8 153.6 611.2 166.4 598.4 192z" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round"/>
+            <path className="fill-ill-red" d="M516 212h88v84a8 8 0 0 1-8 8h-72a8 8 0 0 1-8-8z"/>
+            <rect className="fill-ill-red" x="504" y="192" width="112" height="28" rx="8"/>
+            <rect className="fill-ill-orange" x="550" y="192" width="20" height="112"/>
+            <path className="fill-none stroke-ill-orange" d="M416 216L432 288H512" strokeWidth="36" strokeLinecap="round" strokeLinejoin="round"/>
+            <circle className="fill-ill-peach" cx="528" cy="288" r="24"/>
+        </>
+    ),
+
+    // How much to spend on a present: a big present with a price tag showing a euro sign and a question mark, next to a euro coin and a stack of coins
+    gift_budget: (
+        <>
+            <path className="fill-none stroke-ill-orange" d="M164 184C138.4 107.19999999999999 61.599999999999994 132.8 87.19999999999999 184zM164 184C189.6 107.19999999999999 266.4 132.8 240.8 184z" strokeWidth="28" strokeLinecap="round" strokeLinejoin="round"/>
+            <path className="fill-ill-red" d="M44 240h240v192a8 8 0 0 1-8 8h-224a8 8 0 0 1-8-8z"/>
+            <rect className="fill-ill-red" x="32" y="184" width="264" height="64" rx="8"/>
+            <rect className="fill-ill-orange" x="138" y="184" width="52" height="256"/>
+            <path className="fill-none stroke-ill-ink" d="M168 176L340 128" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round"/>
+            <g transform="rotate(6 460 136)">
+                <path className="fill-ill-ink" d="M308 136l60-92a16 16 0 0 1 14-8H600a16 16 0 0 1 16 16V220a16 16 0 0 1-16 16H382a16 16 0 0 1-14-8z"/>
+                <path className="fill-white" d="M334 136l50-76H592V212H384z"/>
+                <circle className="fill-ill-ink" cx="366" cy="136" r="11"/>
+                <g transform="translate(446 136) scale(1.35)">
+                    <path className="fill-none stroke-ill-ink" d="M20-19A27 27 0 1 0 20 19M-38-9H6M-38 9H2" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round"/>
+                </g>
+                <g transform="translate(534 128) scale(1.15)">
+                    <path className="fill-none stroke-ill-red" d="M-26-30a27 27 0 1 1 40 24c-11 6-14 10-14 20" strokeWidth="14" strokeLinecap="round" strokeLinejoin="round"/>
+                    <circle className="fill-ill-red" cx="0" cy="42" r="8.68"/>
+                </g>
+            </g>
+            <rect className="fill-ill-orange" x="472" y="272" width="136" height="168" rx="12"/>
+            <path className="fill-ill-red-dark" d="M472 308h136v12H472zM472 350h136v12H472zM472 392h136v12H472z"/>
+            <circle className="fill-ill-red-dark" cx="412" cy="364" r="76"/>
+            <circle className="fill-ill-orange" cx="412" cy="364" r="60"/>
+            <g transform="translate(418 364) scale(1.1)">
+                <path className="fill-none stroke-ill-ink" d="M20-19A27 27 0 1 0 20 19M-38-9H6M-38 9H2" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round"/>
+            </g>
+        </>
+    ),
+
+    // A present you do not like: a man with a pained grin and a sweat drop holding an ugly reindeer jumper at arm's length out of an open gift box
+    unwanted_gift: (
+        <>
+            <path className="fill-none stroke-ill-ink" d="M184 296L300 200L508 152" strokeWidth="44" strokeLinecap="round" strokeLinejoin="round"/>
+            <path className="fill-ill-ink" d="M40 440V352a64 64 0 0 1 64-64h88a64 64 0 0 1 64 64v88z"/>
+            <rect className="fill-ill-peach" x="116" y="224" width="64" height="88" rx="24"/>
+            <path className="fill-ill-peach" d="M76 136h144v60a72 72 0 0 1-144 0z"/>
+            <path className="fill-ill-skin-dark" d="M68 168V136a64 64 0 0 1 64-64h48a48 48 0 0 1 48 48v40l-24-24h-104z"/>
+            <path className="fill-none stroke-ill-ink" d="M102 166l26-14M202 166l-26-14" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round"/>
+            <circle className="fill-ill-ink" cx="126" cy="184" r="10"/>
+            <circle className="fill-ill-ink" cx="182" cy="184" r="10"/>
+            <rect className="fill-white stroke-ill-ink" x="112" y="210" width="80" height="32" rx="12" strokeWidth="9"/>
+            <path className="stroke-ill-ink" d="M139 210v32M165 210v32" strokeWidth="7"/>
+            <path className="fill-ill-teal" d="M40 72c16 22 20 28 20 38a20 20 0 0 1-40 0c0-10 4-16 20-38z" transform="translate(8 0)"/>
+            <path className="fill-ill-red-dark" d="M320 352L272 304H352L376 352zM568 352L616 304H536L512 352z"/>
+            <path className="fill-ill-orange" d="M352 104H400a44 32 0 0 0 88 0H536L616 264L560 288L528 232V376H360V232L328 288L272 264z"/>
+            <path className="fill-ill-teal" d="M272 264l12-24 56 24-12 24zM616 264l-12-24-56 24 12 24z"/>
+            <path className="fill-ill-teal" d="M360 328l21-20 21 20 21-20 21 20 21-20 21 20 21-20 21 20v40H360z"/>
+            <path className="fill-none stroke-ill-ink" d="M412 188l-22-14v-18M476 188l22-14v-18" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round"/>
+            <circle className="fill-ill-skin" cx="444" cy="224" r="52"/>
+            <circle className="fill-ill-ink" cx="424" cy="208" r="10"/>
+            <circle className="fill-ill-ink" cx="464" cy="208" r="10"/>
+            <circle className="fill-ill-red" cx="444" cy="240" r="22"/>
+            <path className="fill-ill-red" d="M320 352H568V432a8 8 0 0 1-8 8H328a8 8 0 0 1-8-8z"/>
+            <rect className="fill-ill-peach" x="420" y="352" width="48" height="88"/>
+            <circle className="fill-ill-peach" cx="348" cy="124" r="28"/>
+            <circle className="fill-ill-peach" cx="540" cy="124" r="28"/>
+        </>
+    ),
+
+    // Find out in secret what someone likes: a snooper with a hat and magnifying glass next to a person who is dreaming of a present
+    find_out: (
+        <>
+            <rect className="fill-ill-orange" x="320" y="64" width="296" height="104" rx="52"/>
+            <circle className="fill-ill-orange" cx="400" cy="76" r="48"/>
+            <circle className="fill-ill-orange" cx="496" cy="72" r="48"/>
+            <circle className="fill-ill-orange" cx="552" cy="112" r="56"/>
+            <circle className="fill-ill-orange" cx="432" cy="136" r="48"/>
+            <circle className="fill-ill-orange" cx="520" cy="140" r="48"/>
+            <circle className="fill-ill-orange" cx="400" cy="212" r="16"/>
+            <circle className="fill-ill-orange" cx="424" cy="248" r="10"/>
+            <path className="fill-none stroke-ill-peach" d="M464 84C449.6 40.8 406.4 55.2 420.8 84zM464 84C478.4 40.8 521.6 55.2 507.2 84z" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round"/>
+            <path className="fill-ill-red" d="M412 104h104v56a8 8 0 0 1-8 8h-88a8 8 0 0 1-8-8z"/>
+            <rect className="fill-ill-red" x="400" y="84" width="128" height="28" rx="8"/>
+            <rect className="fill-ill-peach" x="452" y="84" width="24" height="84"/>
+            <path className="fill-ill-red" d="M400 440V408a56 56 0 0 1 56-56h104a56 56 0 0 1 56 56v32z"/>
+            <rect className="fill-ill-skin-dark" x="484" y="320" width="48" height="56" rx="20"/>
+            <path className="fill-ill-skin" d="M452 256h112v44a56 56 0 0 1-112 0z"/>
+            <path className="fill-ill-ink" d="M444 288a64 64 0 0 1 128 0l-40-16h-48z"/>
+            <path className="fill-none stroke-ill-ink" d="M478 296a8 8 0 0 1 16 0M522 296a8 8 0 0 1 16 0M494 318a14 14 0 0 0 28 0" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round"/>
+            <path className="fill-ill-teal" d="M24 440V376a64 64 0 0 1 64-64h112a64 64 0 0 1 64 64v64z"/>
+            <rect className="fill-ill-peach" x="120" y="272" width="56" height="64" rx="24"/>
+            <path className="fill-ill-peach" d="M80 176h136v56a68 68 0 0 1-136 0z"/>
+            <path className="fill-ill-skin-dark" d="M72 172a76 84 0 0 1 152 0h48v24H32v-24z"/>
+            <rect className="fill-ill-orange" x="72" y="152" width="152" height="20"/>
+            <circle className="fill-ill-ink" cx="112" cy="224" r="10"/>
+            <path className="fill-none stroke-ill-ink" d="M116 264q16 14 32 4" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round"/>
+            <path className="fill-none stroke-ill-teal" d="M208 400L284 412L268 304" strokeWidth="44" strokeLinecap="round" strokeLinejoin="round"/>
+            <path className="fill-none stroke-ill-ink" d="M264 296L232 260" strokeWidth="24" strokeLinecap="round" strokeLinejoin="round"/>
+            <circle className="fill-ill-ink" cx="196" cy="228" r="60"/>
+            <circle className="fill-white" cx="196" cy="228" r="42"/>
+            <circle className="fill-ill-ink" cx="208" cy="216" r="19"/>
+            <circle className="fill-ill-peach" cx="268" cy="304" r="28"/>
         </>
     ),
 

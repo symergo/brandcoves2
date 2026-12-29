@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use App\Enums\CoveScene;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 
@@ -15,9 +14,8 @@ use Illuminate\Support\Facades\DB;
  * 2026_11_08_000400 did before it.
  *
  * Widening only: every value that was legal stays legal and no row is
- * rewritten, so it is safe under expand and contract. `up()` reads the enum
- * because it *is* the current vocabulary; the next scene freezes this list and
- * writes the next migration, as this one froze its predecessor's 68.
+ * rewritten, so it is safe under expand and contract. Frozen by
+ * 2026_12_29_000100: `up()` read the enum until then.
  */
 return new class extends Migration
 {
@@ -37,7 +35,7 @@ return new class extends Migration
 
     public function up(): void
     {
-        $this->constrain(CoveScene::values());
+        $this->constrain([...self::BEFORE, 'fast_delivery', 'black_friday']);
     }
 
     public function down(): void

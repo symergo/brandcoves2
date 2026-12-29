@@ -1,9 +1,23 @@
 ---
 name: Cove scenes
 area: Content / Frontend
-status: Active — 70 scenes, redrawn 2026-12-29; personas, articles, and figures inside articles
+status: Active — 100 scenes, redrawn 2026-12-29; personas, articles, and figures inside articles
 date_added: 2026-09-05
 ---
+
+> **2026-12-29, later: thirty more, and every Cove its own (owner: "Not all drawings match the topic",
+> "Eg bordspeler en game controller").** The board gamer carried a game controller, the occasions shared
+> one letter and one calendar, and seventy pages showed the default, because their drawing did not exist
+> when they were written. Every live Cove was put next to its drawing; topics without one got one.
+>
+> - `resources/content/cove-drawings.php` says which drawing belongs to which address, and
+>   `bc:match-drawings` (a dry run unless `--write`) puts it on the plan and the page without a rebuild.
+>   Run it **after** a deploy that adds scenes, never in a migration: migrations run while the previous
+>   release still answers, and that release cannot cast a scene it does not know.
+> - A guide may now carry some of the interest drawings (`coffee`, `cycling`, `running` ...): a guide is
+>   about what somebody is into as often as an article is about a rule.
+> - **Before writing a Cove, choose its scene by the subject.** If the nearest one is a neighbour's (a
+>   board game is not a video game), the drawing is missing: add it, do not borrow.
 
 > **2026-12-29: all 70 redrawn (owner).** The outlined icons of 2026-11-08 were "not nice enough".
 > Three rich styles (cut paper, screen print, painted) were refused as "too classical, detailed,
@@ -223,6 +237,36 @@ declaration and a stamp, the stars sit under a lens, and the doorstep is empty.
 | `trust_mark` | This webshop has an official quality seal. |
 | `fast_delivery` | A delivery van races along: very fast delivery. |
 | `black_friday` | Black Friday: a black shopping bag with a big discount tag. |
+| `board_games` | Board games: a hand moves a pawn over a chequered board on a table, with a big die and a second pawn on it. |
+| `cycling` | Cycling: a smiling rider with a teal helmet on a red racing bike. |
+| `festival` | Festival: a singer on stage between two speakers, raised hands with wristbands in front and a tent beside it. |
+| `new_home` | New home: a smiling person with a moving box holds up a big key next to a house. |
+| `running` | Running: a runner with a race bib breaks the finish ribbon beside a chequered flag. |
+| `retirement` | Retirement: an older man with a white moustache and straw hat leans back in a deck chair, feet up on his closed briefcase with the tie hanging out. |
+| `cocktails` | Cocktails: a big shaker next to a cocktail glass with cherries and a slice of orange. |
+| `teen` | Teenager: a boy with a beanie and hoodie looks up from his phone and holds a skateboard with visible wheels. |
+| `relax` | Rest: a person with a towel on the head and cucumber slices on the eyes lies in a bubble bath, feet up and a hand over the rim. |
+| `cosy` | Always cold: a person wrapped up to the head in a big checked blanket with fringes, with a steaming mug and thick socks. |
+| `farewell` | Goodbye present: a man walks off with his suitcase and a wrapped present on top, looking back and waving to a woman who stays behind and waves too. |
+| `birthday` | Birthday: a two-layer birthday cake with icing and three burning candles. |
+| `price_compare` | Where to buy it cheapest: one kettle with three price tags of three, two and one euro signs, the lowest one in teal with a tick. |
+| `shaving` | Beard trimmer: a bearded man trims his cheek with a red trimmer with a wide toothed blade, the beard already shorter on that side and hairs falling on his shirt. |
+| `anniversary` | Anniversary: two champagne glasses clink inside a bold laurel wreath with a red heart at the bottom. |
+| `toys` | Toys of the year: a teddy bear, a big red rocket and an orange toy car together as one group. |
+| `thank_you` | Thank-you present: a smiling woman holds out a big bouquet with a white heart on the wrapping. |
+| `powerbank` | Power bank: a red power bank with a lightning bolt and charge dots charges a phone by cable, the battery on the phone screen filling up. |
+| `wedding` | Wedding: a bride with veil and bouquet and a groom with bow tie under an arch of flowers. |
+| `kitchen_knife` | Chef knife as a gift: a big chef knife with a red bow on its handle at a tomato on a cutting board, with two slices already cut. |
+| `last_minute` | Last-minute present: a person running with a present past a big clock showing almost twelve. |
+| `christmas_her` | Christmas present for her: a smiling woman with long hair and a Santa hat holding up a teal present. |
+| `find_out` | Find out in secret what someone likes: a snooper with a hat and magnifying glass next to a person who is dreaming of a present. |
+| `christmas_stocking` | Stocking fillers: a red Christmas stocking with two small presents and a candy cane sticking out. |
+| `gift_budget` | How much to spend on a present: a big present with a price tag showing a euro sign and a question mark, next to a euro coin and a stack of coins. |
+| `christmas` | Christmas: a decorated tree with a star and three presents under it. |
+| `unwanted_gift` | A present you do not like: a man with a pained grin and a sweat drop holding an ugly reindeer jumper at arm's length out of an open gift box. |
+| `secret_santa` | Secret Santa: a woman in a Santa hat behind a big bowl of name slips, holding up the slip she drew with a question mark on it. |
+| `christmas_him` | Christmas present for him: a bearded man with a Santa hat holding out a red present. |
+| `christmas_hamper` | Christmas hamper: a wicker basket with a red bow, filled with a bottle wearing a Santa hat, cheese, a jar and a small Christmas tree. |
 | `article` | An article: a folded newspaper page with a picture of a present. |
 
 ### Eight were redrawn before they shipped, and that is the process

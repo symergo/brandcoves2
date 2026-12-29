@@ -305,6 +305,102 @@ enum CoveScene: string
     /** A dark shopping bag and a sale tag with a percent sign. Black Friday. */
     case BlackFriday = 'black_friday';
 
+    /*
+    | Added 2026-12-29 (owner: "Not all drawings match the topic", the board gamer
+    | carried a game controller). Every live Cove was put next to its drawing; these
+    | are the topics that had borrowed a neighbour's or fell back to the default.
+    */
+
+    /** A board, a die and pawns. */
+    case BoardGames = 'board_games';
+
+    /** Someone on a bicycle. */
+    case Cycling = 'cycling';
+
+    /** A festival. */
+    case Festival = 'festival';
+
+    /** A first home of their own, housewarming. */
+    case NewHome = 'new_home';
+
+    /** A runner. */
+    case Running = 'running';
+
+    /** Just retired. */
+    case Retirement = 'retirement';
+
+    /** Shaker and glass. */
+    case Cocktails = 'cocktails';
+
+    /** A teenager. */
+    case Teen = 'teen';
+
+    /** Someone who needs rest. */
+    case Relax = 'relax';
+
+    /** Someone who is always cold. */
+    case Cosy = 'cosy';
+
+    /** A beard trimmer. */
+    case Shaving = 'shaving';
+
+    /** A chef's knife. */
+    case KitchenKnife = 'kitchen_knife';
+
+    /** A phone being charged. */
+    case Powerbank = 'powerbank';
+
+    /** One product, several prices. */
+    case PriceCompare = 'price_compare';
+
+    /** The toys of the year. */
+    case Toys = 'toys';
+
+    /** A cake with candles. */
+    case Birthday = 'birthday';
+
+    /** A couple getting married. */
+    case Wedding = 'wedding';
+
+    /** Years together. */
+    case Anniversary = 'anniversary';
+
+    /** Someone leaving. */
+    case Farewell = 'farewell';
+
+    /** A bouquet handed over. */
+    case ThankYou = 'thank_you';
+
+    /** A tree with presents. */
+    case Christmas = 'christmas';
+
+    /** A Christmas present for him. */
+    case ChristmasHim = 'christmas_him';
+
+    /** A Christmas present for her. */
+    case ChristmasHer = 'christmas_her';
+
+    /** A filled basket. */
+    case ChristmasHamper = 'christmas_hamper';
+
+    /** A name drawn from a hat. */
+    case SecretSanta = 'secret_santa';
+
+    /** A filled stocking. */
+    case ChristmasStocking = 'christmas_stocking';
+
+    /** Running with a present. */
+    case LastMinute = 'last_minute';
+
+    /** What to spend on a present. */
+    case GiftBudget = 'gift_budget';
+
+    /** A present that misses. */
+    case UnwantedGift = 'unwanted_gift';
+
+    /** Finding out what someone likes. */
+    case FindOut = 'find_out';
+
     /**
      * Pages of an article, and nothing saying which one.
      *
@@ -389,6 +485,36 @@ enum CoveScene: string
             self::TrustMark => 'Trust marks',
             self::FastDelivery => 'Fast delivery and memberships',
             self::BlackFriday => 'Black Friday and sales',
+            self::BoardGames => 'Board games',
+            self::Cycling => 'Cycling',
+            self::Festival => 'Festivals',
+            self::NewHome => 'A new home',
+            self::Running => 'Running',
+            self::Retirement => 'Retirement',
+            self::Cocktails => 'Cocktails at home',
+            self::Teen => 'A teenager',
+            self::Relax => 'Rest and relaxation',
+            self::Cosy => 'Warm and cosy',
+            self::Shaving => 'Shaving and beards',
+            self::KitchenKnife => 'Kitchen knives',
+            self::Powerbank => 'Power banks',
+            self::PriceCompare => 'Where it is cheapest',
+            self::Toys => 'Toys',
+            self::Birthday => 'Birthday',
+            self::Wedding => 'Wedding',
+            self::Anniversary => 'Anniversary',
+            self::Farewell => 'Farewell',
+            self::ThankYou => 'Thank you',
+            self::Christmas => 'Christmas',
+            self::ChristmasHim => 'Christmas, for him',
+            self::ChristmasHer => 'Christmas, for her',
+            self::ChristmasHamper => 'Christmas hamper',
+            self::SecretSanta => 'Secret Santa',
+            self::ChristmasStocking => 'Stocking fillers',
+            self::LastMinute => 'Last minute',
+            self::GiftBudget => 'How much to spend',
+            self::UnwantedGift => 'An unwanted present',
+            self::FindOut => 'Finding out what they like',
             self::Article => 'No particular subject',
         };
     }
@@ -438,6 +564,8 @@ enum CoveScene: string
                 self::Baby, self::Grandparents, self::Siblings, self::Friend,
                 self::Colleague, self::Host, self::Teacher, self::HomeOffice,
                 self::BuildingBlocks, self::Crafts, self::Student, self::SmartHome,
+                self::BoardGames, self::Cycling, self::Festival, self::NewHome, self::Running,
+                self::Retirement, self::Cocktails, self::Teen, self::Relax, self::Cosy,
                 self::Someone,
             ],
             // The drawings that suit a day or a gesture, rather than a person.
@@ -448,6 +576,8 @@ enum CoveScene: string
                 self::Mum, self::Dad, self::Baby, self::Partner, self::Graduation,
                 self::Host, self::Colleague, self::Friend, self::Teacher,
                 self::Sinterklaas, self::ChristmasMarket, self::Halloween, self::GiftCard,
+                self::Birthday, self::Wedding, self::Anniversary, self::Farewell, self::ThankYou,
+                self::Christmas, self::NewHome, self::Retirement,
             ],
             CoveKind::Guide, CoveKind::Seasonal, CoveKind::Advice => [
                 self::Rights, self::PriceHistory, self::Seller, self::Reviews,
@@ -460,6 +590,13 @@ enum CoveScene: string
                 self::ChristmasMarket, self::WishList, self::Repair, self::PrivateSale,
                 self::Subscription, self::LateDelivery, self::Payment, self::TrustMark,
                 self::FastDelivery, self::BlackFriday,
+                self::LastMinute, self::GiftBudget, self::UnwantedGift, self::FindOut, self::PriceCompare,
+                self::Toys, self::Shaving, self::KitchenKnife, self::Powerbank, self::Christmas,
+                self::ChristmasHim, self::ChristmasHer, self::ChristmasHamper, self::SecretSanta, self::ChristmasStocking,
+                self::Birthday,
+                // A guide is about what somebody is into as often as an article is about a rule.
+                self::Coffee, self::Cycling, self::Running, self::Cosy, self::HasEverything,
+                self::Colleague, self::Teen,
                 self::Article,
             ],
             CoveKind::Daily, CoveKind::Shop, CoveKind::Brand => [],
