@@ -369,3 +369,9 @@ interest and are simply untagged (guitars, fishing rods, tents, pens). Genuinely
 owner's yes: food and delicacies (`delicacies`, "Lekker eten", 4,370: sauces, oil and vinegar, spices)
 and motorcycles (`motorcycles`, "Motoren", 1,334).
 Wargaming and role-playing fit board games; crystals and incense fit `wellness`.
+
+## A relation in the address (2026-12-29)
+
+`/gift?relationship=mother` skips "who" and opens on the ways, for the home page's "Voor wie zoek je
+iets?". Only the relation, from the closed list; anything else opens the normal first step. Tastes and
+budget still never go in the URL.

@@ -7,6 +7,38 @@ date_added: 2026-08-10
 
 # The homepage
 
+## Play, send, come back (2026-12-29, the page as it is now)
+
+Owner: "redesign giftcoves. make it more attractive and give it a better user experience so people
+come back often and share the tools with friends". The old page was eight blocks of equal weight
+(5,264 px on a phone), asked for a new Cove three times, and showed neither This or that nor
+anything to send to somebody. Top to bottom now (`Pages/Home.tsx`):
+
+1. **Hero.** The owner's title and subtitle, unchanged, and the search card. Beside them, instead of
+   the drawing, **three pairs of This or that to play** (`HeroPairs`): doing something says more
+   than a drawing. "Kies verder" continues the game at round 4, see
+   [taste-discovery.md](taste-discovery.md). Signed in with a birthday within 30 days, the headline
+   names that person and the button opens Find a gift for them.
+2. **Voor jou**, signed in only.
+3. **Voor wie zoek je iets?** One tap per relation, to `/gift?relationship=mother`.
+4. **Stuur ze iets** (`SendSomething`): voucher, drawing names, wish list, group gift. All four
+   are only finished when somebody else opens a link. Replaces the Secret Friend band, the vouchers
+   band and the three entry cards. "Tip een vriend" shares the tool itself.
+5. **Today**: the Daily and the morning mail; the four newest Coves; "Wie is er binnenkort jarig?"
+   to `/people`. A birthday is the return reason that belongs to a gift site, and the reminder
+   mails already existed; nothing on the page led to them.
+6. **From anywhere** and one line on where products and the commission come from.
+
+**The pairs** (`FrontPagePairs`): only products a published gift Cove holds (Dailies fill up below
+24), never anything erotic, at most EUR 150, two different categories, the dearer at most 2.5 times the
+other. The same for everybody that day, new ones tomorrow. Five are sent and three played: a shop
+can take a picture down before its feed says so, and a pair with a dead picture is skipped. No
+pairs (a market with few Coves) means the old drawing. No prices on them: with prices the question
+becomes which one is worth more.
+
+**Not done on purpose:** the daily price game stays gone (owner, August 2026); no streaks or points.
+Everything below is the log of earlier pages.
+
 **Since 2026-09-26: seven sections in the owner's order** (the repositioning in
 [../strategy.md](../strategy.md), section 6): the hero, three ways in, "From anywhere", Coves,
 Daily, trust, and "Start your first Cove". The sections below that are a dated log; everything

@@ -543,7 +543,8 @@ class SantaGameTest extends TestCase
         $this->get('/be-nl')->assertOk();
 
         // The band is drawn client-side; what the server owes it is the words.
-        $this->assertNotSame('site.home.santa_title', __('site.home.santa_title'));
-        $this->assertStringContainsString('santa?new=1', (string) file_get_contents(resource_path('js/Pages/Home.tsx')));
+        $this->assertNotSame('site.home.send_santa_title', __('site.home.send_santa_title'));
+        $this->assertStringContainsString('<SendSomething', (string) file_get_contents(resource_path('js/Pages/Home.tsx')));
+        $this->assertStringContainsString('santa?new=1', (string) file_get_contents(resource_path('js/Components/SendSomething.tsx')));
     }
 }

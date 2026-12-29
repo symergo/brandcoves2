@@ -11,6 +11,7 @@ import Pledge, { type Contributions } from '../../Components/Pledge'
 import Vote from '../../Components/Vote'
 import type { SharedProps } from '../../types'
 import { formatOccasionDate, formatPrice } from '../../types'
+import YourTurn from '../../Components/YourTurn'
 import { useTranslations } from '../../useTranslations'
 import { HitList, HitRow, SearchField } from '../../Components/ProductSearch'
 import ListBoard, { type BoardState } from '../../Components/ListBoard'
@@ -978,6 +979,8 @@ export default function SharedList({
                             )}
                         </section>
                     )}
+
+                    {!isOwner && <YourTurn from="list" className="mt-6" />}
                 </div>
 
                 {board !== null && (

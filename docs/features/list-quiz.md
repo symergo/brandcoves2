@@ -134,3 +134,7 @@ nobody had finished, and it was disabled with nothing saying why. It says "See h
 **Match-the-gift-to-the-person** across a family or a Secret Santa group — a set
 of people who each have a list — follows almost free from this machinery, but
 only after the one-person version has proven itself.
+
+## After the result: your turn (2026-12-29)
+
+Under the score, "Hoe goed kennen ze jou?" leads to making your own list. See [sharing.md](sharing.md).

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import ShareIcon, { type ShareIconKey } from './ShareIcon'
 import { useCopy } from '../useCopy'
 import { useTranslations } from '../useTranslations'
@@ -50,11 +50,17 @@ export default function ShareMenu({
     url,
     text,
     label,
+    align = 'right',
+    triggerClassName = 'inline-flex items-center gap-2 rounded-lg border border-line px-3 py-2 text-sm whitespace-nowrap hover:border-ink',
 }: {
     url: string
     /** Prose to accompany the link. Ignored by Facebook, which only takes URLs. */
     text?: string
     label?: string
+    /** The button's edge the menu lines up with: `left` where the button starts a column. */
+    align?: 'left' | 'right'
+    /** The button's look, where it stands on something other than the page (the dark table). */
+    triggerClassName?: string
 }) {
     const { t } = useTranslations()
     const [open, setOpen] = useState(false)
@@ -63,6 +69,7 @@ export default function ShareMenu({
     const [native, setNative] = useState(false)
 
     const box = useRef<HTMLDivElement>(null)
+    const panel = useRef<HTMLDivElement>(null)
     const trigger = useRef<HTMLButtonElement>(null)
     const items = useRef<(HTMLElement | null)[]>([])
 
@@ -89,6 +96,18 @@ export default function ShareMenu({
         items.current[0]?.focus()
 
         return () => document.removeEventListener('mousedown', away)
+    }, [open])
+
+    // Slid back onto the screen where the button stands near an edge: neither
+    // side is right for every column of a row that folds from four to one.
+    useLayoutEffect(() => {
+        const el = panel.current
+        if (!open || !el) return
+
+        const { left, right } = el.getBoundingClientRect()
+        const width = document.documentElement.clientWidth
+        const shift = right > width - 8 ? width - 8 - right : left < 8 ? 8 - left : 0
+        if (shift !== 0) el.style.transform = `translateX(${shift}px)`
     }, [open])
 
     const message = text ? `${text}\n${url}` : url
@@ -184,7 +203,7 @@ export default function ShareMenu({
                 // would describe a control that is not there.
                 aria-expanded={native ? undefined : open}
                 aria-haspopup={native ? undefined : 'menu'}
-                className="inline-flex items-center gap-2 rounded-lg border border-line px-3 py-2 text-sm whitespace-nowrap hover:border-ink"
+                className={triggerClassName}
             >
                 <ShareIcon name="share" />
                 {/* "Stuur via…" beside "Link kopiëren": after pressing "Delen" to get here, a second "Delen" read as the same button again (owner, 2026-09-27). Pages where this is the only share button pass their own label. */}
@@ -192,7 +211,7 @@ export default function ShareMenu({
             </button>
 
             {open && (
-                <div className="absolute right-0 z-50 mt-1 w-60 rounded-card border border-line bg-card p-1 shadow-xl">
+                <div ref={panel} className={`absolute ${align === 'left' ? 'left-0' : 'right-0'} z-50 mt-1 w-60 rounded-card border border-line bg-card p-1 text-ink shadow-xl`}>
                     <div role="menu" onKeyDown={onKeyDown}>
                         {channels.map((channel, i) => (
                             <a

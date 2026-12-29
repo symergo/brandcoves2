@@ -282,6 +282,11 @@
     @if ($interRegular)
         <link rel="preload" href="{{ $interRegular }}" as="font" type="font/woff2" crossorigin>
     @endif
+    {{-- The headline face (22 KB): every page's h1 is set in it since 2026-12-29. --}}
+    @php($headline = rescue(fn () => \Illuminate\Support\Facades\Vite::asset('resources/fonts/barlow-condensed/barlow-condensed-800-latin.woff2'), null, false))
+    @if ($headline)
+        <link rel="preload" href="{{ $headline }}" as="font" type="font/woff2" crossorigin>
+    @endif
 
     {{-- Most product images come from bol's CDN. Opening that connection while
          the HTML is still arriving saves the DNS, TCP and TLS round trips from

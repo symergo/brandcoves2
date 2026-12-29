@@ -36,7 +36,7 @@ export default function CoveSubscribe({ source = 'daily' }: { source?: string })
             aria-labelledby="cove-subscribe"
         >
             <div>
-                <h2 id="cove-subscribe" className="text-xl font-semibold tracking-tight">
+                <h2 id="cove-subscribe" className="gc-display text-2xl">
                     {t('cove.subscribe_heading')}
                 </h2>
                 <p className="mt-2 max-w-xl text-sm text-ink-soft">{t('cove.subscribe_intro')}</p>

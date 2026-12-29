@@ -82,6 +82,25 @@ class SuggestionEngine
 
     private const ADULT_TITLE = 'vibrator|dildo|masturbat|sex ?toy|seksspeeltje|erotisch|érotique|erotic|bondage|fetish|bdsm|strap-?on|cockring|penisring|glijmiddel|pocket pussy|kunstvagina|sexy lingerie|lingerie sexy|body ?stocking|netkous|facesitting|tepelklem|nipple clamp';
 
+    /**
+     * Leave out what is erotic by tag, category or title.
+     *
+     * Public since 2026-12-29: This or that and the home page's three pairs
+     * draw products without a brief, and need the same rule.
+     *
+     * @param  Builder<ProductGroup>  $groups
+     * @return Builder<ProductGroup>
+     */
+    public static function withoutAdult(Builder $groups): Builder
+    {
+        foreach (['gift_tags', 'auto_tags', 'crowd_tags'] as $column) {
+            $groups->whereRaw("not (coalesce(product_groups.{$column}, '[]'::jsonb) ?? 'interest:adult')");
+        }
+
+        return $groups->whereRaw("coalesce(product_groups.category, '') !~* ?", [self::ADULT_CATEGORY])
+            ->whereRaw('product_groups.title !~* ?', [self::ADULT_TITLE]);
+    }
+
     /** Angle queries per retrieval. Beyond this the tsquery stops being selective. */
     private const MAX_QUERIES = 24;
 
@@ -588,12 +607,7 @@ class SuggestionEngine
          * erotic, and it stays out of every brief that did not ask for `adult`.
          */
         if (! in_array('adult', array_map(fn (string $i) => mb_strtolower(trim($i)), $brief->interests), true)) {
-            foreach (['gift_tags', 'auto_tags', 'crowd_tags'] as $column) {
-                $groups->whereRaw("not (coalesce(product_groups.{$column}, '[]'::jsonb) ?? 'interest:adult')");
-            }
-
-            $groups->whereRaw("coalesce(product_groups.category, '') !~* ?", [self::ADULT_CATEGORY])
-                ->whereRaw('product_groups.title !~* ?', [self::ADULT_TITLE]);
+            self::withoutAdult($groups);
         }
 
         /*

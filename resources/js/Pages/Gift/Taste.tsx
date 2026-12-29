@@ -11,6 +11,7 @@ import PlayDialog from '../../Components/PlayDialog'
 import { send } from '../../http'
 import { pictureAttributes, type ShopSizes } from '../../imageUrl'
 import { formatBudget, formatPrice, type Cents, type SavingTo, type SharedProps } from '../../types'
+import { takeTasteStart } from '../../tasteStart'
 import { useTranslations } from '../../useTranslations'
 
 interface Card {
@@ -201,6 +202,19 @@ function Play({ mode, urls, total, rounds, carried }: Props) {
     const [fetching, setFetching] = useState(false)
     const [exhausted, setExhausted] = useState(rounds.length === 0)
     const [finishing, setFinishing] = useState(false)
+
+    // The pairs already chosen in the home page's hero come first, answered.
+    useEffect(() => {
+        const start = mode === 'giver' && carried?.forMe ? takeTasteStart<Card>(market.key) : null
+        if (start === null) return
+
+        const seen = new Set(start.rounds.flat().map((card) => card.id))
+        setQueue((q) => [...start.rounds, ...q.filter((round) => !round.some((card) => seen.has(card.id)))].slice(0, total))
+        setChoices(start.choices)
+        setIndex(start.choices.length)
+        // Once, on arrival: the hand-over is cleared as it is read.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [])
 
     const answered = choices.filter((c) => c.picked != null || c.verdict != null).length
     const current: Round | undefined = queue[index]

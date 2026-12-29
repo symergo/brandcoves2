@@ -2,6 +2,7 @@ import { Head, Link, router, usePage } from '@inertiajs/react'
 import { useState } from 'react'
 import ShareMenu from '../../Components/ShareMenu'
 import type { SharedProps } from '../../types'
+import YourTurn from '../../Components/YourTurn'
 import { useTranslations } from '../../useTranslations'
 
 interface Option {
@@ -118,6 +119,8 @@ ${result.grid}`}
                             a different page, and it was labelling this one. */}
                         {t('lists.view_list')}
                     </Link>
+
+                    <YourTurn from="quiz" className="mt-12" />
                 </section>
             ) : (
                 <form

@@ -109,6 +109,8 @@ interface Props extends GiftResultsExtras {
      * step, so swiping and every other way is there.
      */
     startWith?: string | null
+    /** A kind of person to start with (`?relationship=mother`, from the home page). */
+    startKind?: string | null
     /** Your own "Mijn smaak", for "Voor mezelf"; null when you keep none or are not signed in. */
     myTaste?: {
         interests: string[]
@@ -445,7 +447,7 @@ function AskThemCard({ recipient, peopleUrl }: { recipient: Recipient | null; pe
  * straight on the results. See docs/features/find-a-gift.md.
  */
 export default function GiftWizard(props: Props) {
-    const { options, recipients, picks, brief, recipientList, card = null, personas = [], tasteUrl, people = [], myTaste = null, startWith = null } = props
+    const { options, recipients, picks, brief, recipientList, card = null, personas = [], tasteUrl, people = [], myTaste = null, startWith = null, startKind = null } = props
     const { market } = usePage<SharedProps>().props
     const { t } = useTranslations()
 
@@ -463,7 +465,7 @@ export default function GiftWizard(props: Props) {
      */
     const preset = !card && !brief && startWith ? (recipients.find((r) => r.id === startWith) ?? null) : null
 
-    const [stage, setStage] = useState<'who' | 'ways' | 'questions'>(card || brief ? 'questions' : preset ? 'ways' : 'who')
+    const [stage, setStage] = useState<'who' | 'ways' | 'questions'>(card || brief ? 'questions' : preset || startKind ? 'ways' : 'who')
     const [step, setStep] = useState(0)
     const [interests, setInterests] = useState<string[]>(brief?.interests ?? preset?.interests ?? [])
     const [preferences, setPreferences] = useState<string[]>(brief?.preferences ?? preset?.preferences ?? [])
@@ -474,7 +476,7 @@ export default function GiftWizard(props: Props) {
     // the questions" posts it here, so it has to travel back with each post.
     const [budgetMin, setBudgetMin] = useState<number | null>(brief?.budget_min ?? null)
     const [avoid, setAvoid] = useState<string[]>(brief?.avoid ?? preset?.avoid ?? [])
-    const [relationship, setRelationship] = useState<string | null>(brief?.relationship ?? preset?.relationship ?? null)
+    const [relationship, setRelationship] = useState<string | null>(brief?.relationship ?? preset?.relationship ?? startKind)
     // One of the fixed groups the server offers, never typed: an editor tags
     // a product with the same strings, so the two meet as one value.
     const [ageBand, setAgeBand] = useState<string | null>(brief?.age_band ?? preset?.ageBand ?? null)

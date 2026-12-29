@@ -312,3 +312,13 @@ Two things now store something, each by choice and each in its own table, so the
 Both have retention windows in `bc:prune-personal-data` and a line on the privacy page.
 `TasteController::outcome()`, `firstRounds()` and `choiceRules()` are `protected` so
 `TasteTogetherController` can reuse them.
+
+## Started on the home page (2026-12-29)
+
+The hero plays the first three rounds ([homepage.md](homepage.md)). `tasteStart.ts` leaves the rounds and
+choices in `sessionStorage` (this market, ten minutes, read once), and `Gift/Taste` starts at round
+4 with them. Not in the URL: they are somebody's taste. `TasteCards` builds the cards for both pages.
+
+**Nothing erotic in the pool.** The random pool never had the filter Find a gift has, so such a
+product could turn up in This or that and in Swipe gifts. `SuggestionEngine::withoutAdult()` is now
+applied to it; the pool's cache key went to v3.

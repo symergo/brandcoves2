@@ -184,3 +184,9 @@ resolves.
 - [social-cards.md](social-cards.md) — what the shared link renders as once it lands
 - [list-quiz.md](list-quiz.md) — the score being shared
 - [secret-santa.md](secret-santa.md) — the invite being shared
+
+## Your turn (2026-12-29)
+
+A received link was a dead end: a friend's list and the quiz result asked nothing of the person
+reading them; only a voucher did. Both now end with one line and one button to make your own list
+(`YourTurn`), not shown to the list's owner. On the home page "Tip een vriend" shares each tool.

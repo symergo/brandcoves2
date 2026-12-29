@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Enums\CoveKind;
+use App\Enums\RecipientType;
 use App\Models\DailyPick;
 use App\Models\DailyPickSet;
 use App\Models\Wishlist;
+use App\Services\Gift\FrontPagePairs;
+use App\Services\Gift\TasteCards;
 use App\Services\Guides\CoveMarkup;
 use App\Services\Search\AmazonEvent;
 use App\Services\Seo\PageMeta;
@@ -92,6 +95,19 @@ class HomeController extends Controller
              * a personal answer never reaches somebody else.
              */
             'mine' => $this->mine($request, $current, $people),
+
+            /*
+             * Three pairs of This or that to play in the hero (2026-12-29),
+             * the same for everybody that day; see FrontPagePairs.
+             */
+            'pairs' => app(TasteCards::class)->rounds(app(FrontPagePairs::class)->for($current->get())),
+
+            // Who a gift can be for, as Find a gift asks it.
+            'relationships' => RecipientType::options(),
+
+            // Absolute, for the share buttons: a page rendered on the server
+            // has no window to read the host from.
+            'origin' => url($current->url()),
 
             // An Amazon sales event under the hero while it runs (AmazonEvent).
             'amazonEvent' => AmazonEvent::current($current->get()),

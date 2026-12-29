@@ -591,3 +591,88 @@
 /* A global input rule sets 16px; the ticket fields are bigger. */
 .vc input.vc-field, .vc textarea.vc-field { font-size: 18px; }
 .vc-condensed.normal-case { text-transform: none; letter-spacing: -0.005em; }
+
+/*
+ * The poster look (2026-12-29, docs/features/design-system.md).
+ *
+ * Headlines in the vouchers' condensed face, in sentence case. The same two
+ * files under a second name, with `size-adjust`: a condensed face looks small
+ * beside Inter at the same size, and this lets every h1 keep its size class.
+ */
+@font-face {
+    font-family: 'GC Display';
+    font-weight: 800;
+    font-display: swap;
+    size-adjust: 122%;
+    src: url('../fonts/barlow-condensed/barlow-condensed-800-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: 'GC Display';
+    font-weight: 800;
+    font-display: swap;
+    size-adjust: 122%;
+    src: url('../fonts/barlow-condensed/barlow-condensed-800-latin-ext.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+.gc-display,
+main h1:not(.vc-condensed) {
+    font-family: 'GC Display', 'Arial Narrow', var(--font-sans);
+    font-weight: 800;
+    line-height: 1.12;
+    letter-spacing: -0.005em;
+    text-wrap: balance;
+}
+
+/*
+ * A band from edge to edge whose content stays on the page's grid. Painted by
+ * a shadow on a pseudo-element, so no 100vw width can add a sideways scrollbar,
+ * and clipped there rather than on the band, so a share menu may hang out of it.
+ */
+.gc-bleed { position: relative; background: none; }
+.gc-bleed::before {
+    content: ''; position: absolute; inset: 0; z-index: -1; background: var(--gc-band);
+    box-shadow: 0 0 0 100vmax var(--gc-band); clip-path: inset(0 -100vmax);
+}
+.gc-bleed.vc-band { --gc-band: var(--vc-table); background: none; }
+
+/* The two gifts in the hero, laid down slightly askew; straight once pointed at. */
+.gc-pick { transition: transform .18s ease-out; box-shadow: 0 0 0 2px var(--color-ink); }
+.gc-pick:nth-child(1) { transform: rotate(-1.5deg); }
+.gc-pick:nth-child(2) { transform: rotate(1.2deg) translateY(6px); }
+.gc-pick:active { transform: scale(.97); }
+@media (hover: hover) { .gc-pick:hover { transform: rotate(0) translateY(-4px); } }
+.gc-deal { animation: gc-deal .28s ease-out; }
+@keyframes gc-deal { from { opacity: 0; transform: translateX(28px); } }
+
+/* Names out of the hat, a wish list and a vote: flat paper on the dark table. */
+.gc-slips { width: 150px; font-family: 'GC Display', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 25px; line-height: 1; color: var(--vc-ink); }
+.gc-slips span { display: block; padding: 13px 14px; background: var(--vc-chalk); }
+.gc-slips span:nth-child(1) { width: 78%; transform: rotate(-5deg); }
+.gc-slips span:nth-child(2) { width: 82%; margin: 5px 0 0 16%; transform: rotate(4deg); }
+.gc-slips span:nth-child(3) { width: 100%; margin-top: 7px; background: var(--color-hero); transform: rotate(-2deg); }
+
+.gc-paper, .gc-votes { width: 156px; padding: 14px 15px 16px; color: var(--vc-ink); font-size: 14px; font-weight: 500; }
+.gc-paper { position: relative; background: #fff; transform: rotate(1.6deg); }
+.gc-paper b { display: block; margin-bottom: 4px; font-family: 'GC Display', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 20px; line-height: 1.1; }
+.gc-paper span { display: block; padding: 8px 0; border-top: 1.5px solid var(--vc-ink); }
+.gc-paper .is-done { text-decoration: line-through; opacity: .55; }
+.gc-paper i {
+    position: absolute; right: -14px; top: 76px; padding: 3px 8px; border: 2.5px solid var(--color-accent); background: #fff; color: var(--color-accent);
+    font-family: 'GC Display', 'Arial Narrow', sans-serif; font-style: normal; font-weight: 800; font-size: 15px; line-height: 1.1; transform: rotate(-9deg);
+}
+.gc-votes { background: var(--color-ill-sky); transform: rotate(-1.4deg); }
+.gc-votes span { display: block; padding: 7px 0; }
+.gc-votes span + span { border-top: 1.5px solid var(--vc-ink); }
+.gc-votes b { display: block; font-weight: 600; }
+.gc-votes em { display: flex; gap: 2px; margin-top: 3px; color: var(--color-accent-dark); }
+
+/* A calendar leaf with the day still open. */
+.gc-leaf { width: 84px; flex: none; border: 2px solid var(--color-ink); background: #fff; text-align: center; transform: rotate(-3deg); }
+.gc-leaf b { display: block; padding: 4px 0; background: var(--color-accent); color: #fff; font-size: 12px; font-weight: 600; }
+.gc-leaf span { display: block; padding: 6px 0 10px; font-family: 'GC Display', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 44px; line-height: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+    .gc-deal { animation: none; }
+    .gc-pick { transition: none; }
+}

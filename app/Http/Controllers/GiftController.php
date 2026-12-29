@@ -147,6 +147,12 @@ class GiftController extends Controller
             'myTaste' => $this->myTaste($request),
             // `?person=`: the saved person to start with, on the ways step.
             'startWith' => $startWith?->id,
+            // `?relationship=mother`: a kind of person already chosen, from the
+            // home page's "Voor wie zoek je iets?" (2026-12-29). Closed
+            // vocabulary; anything else opens the plain first step.
+            'startKind' => $startWith === null
+                ? RecipientType::tryFrom((string) $request->query('relationship', ''))?->value
+                : null,
         ]);
     }
 

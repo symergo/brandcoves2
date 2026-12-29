@@ -533,8 +533,9 @@ final class TasteDeck
     /**
      * Version 2 since 2026-11-07: BackgroundCache stores the value with the
      * time it was built, which the plain array under the old key did not have.
+     * Version 3 since 2026-12-29, so a pool from before the adult filter is not served.
      */
-    private const POOL_KEY = 'bc:taste-deck:pool:v2:';
+    private const POOL_KEY = 'bc:taste-deck:pool:v3:';
 
     /**
      * The pool, built now. Only through BackgroundCache (pool()).
@@ -555,7 +556,7 @@ final class TasteDeck
          * filter for the same change. A random sort is fine here: the tags
          * narrow be-nl to some 18,000 rows, 0.3 s on production.
          */
-        $tagged = $this->base($market, [])
+        $tagged = $this->openToAll($market)
             ->where(fn (Builder $q) => $q
                 ->whereRaw('product_groups.gift_tags ??| ?::text[]', [$interests])
                 ->orWhereRaw('product_groups.crowd_tags ??| ?::text[]', [$interests]))
@@ -596,7 +597,7 @@ final class TasteDeck
         $percent = self::samplePercent(self::POOL_OTHER * 2, $rows, null, null);
 
         for ($try = 0; $try < 2 && $percent !== null; $try++) {
-            $found = $this->base($market, [])
+            $found = $this->openToAll($market)
                 ->fromRaw('product_groups tablesample system ('.number_format($percent, 4, '.', '').')')
                 ->inRandomOrder()
                 ->limit(self::POOL_OTHER)
@@ -609,7 +610,7 @@ final class TasteDeck
             $percent = self::samplePercent(self::POOL_OTHER * 2, $rows, $percent, $found->count());
         }
 
-        return $this->base($market, [])
+        return $this->openToAll($market)
             ->inRandomOrder()
             ->limit(self::POOL_OTHER)
             ->get(self::POOL_COLUMNS);
@@ -747,5 +748,17 @@ final class TasteDeck
         }
 
         return $query;
+    }
+
+    /**
+     * What the random pool may hold: never anything erotic. Nobody asked for
+     * it, and the home page leads straight into this game. An interest
+     * somebody named themselves still reaches its products (drawCarrying).
+     *
+     * @return Builder<ProductGroup>
+     */
+    private function openToAll(Market $market): Builder
+    {
+        return SuggestionEngine::withoutAdult($this->base($market, []));
     }
 }

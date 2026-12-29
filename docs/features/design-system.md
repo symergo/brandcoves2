@@ -675,3 +675,16 @@ Owner: "Are there other ways to streamline design, reuse code, simplify ux?" the
 - **One Secret Friend start form**: the list wizard links to the Secret Friend page instead of switching into a second, shorter form. The wizard still contains that branch for `?new=santa`; removing it is open.
 
 Not done, and why: splitting the largest page files (a pure refactor with nothing to see, better done one file at a time with its tests), the scanner and quiz popups (each manages the camera or the keyboard itself), and the word "Cove" for two things (the owner decides the words).
+
+## Headlines in the vouchers' type (2026-12-29)
+
+The vouchers were the one part of the site with a face of its own: Barlow Condensed 800 and flat
+paper on a dark table. That type now sets every page's `h1` and the home page's section titles
+(`.gc-display`, `GC Display` in app.css, the same font file with a size adjustment, preloaded).
+Body text, buttons and the red + orange palette did not change. A heading inside the vouchers keeps
+its own class (`.vc-condensed`).
+
+- `.gc-bleed`: a band across the whole window; colour in `--gc-band`.
+- `.gc-pick`, `.gc-deal`, `.gc-slips`, `.gc-paper`, `.gc-votes`, `.gc-leaf`: the paper objects on the
+  home page. Movement is off under `prefers-reduced-motion`.
+- `ShareMenu` slides back onto the screen when its button stands near an edge.
