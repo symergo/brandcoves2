@@ -695,3 +695,10 @@ its own class (`.vc-condensed`).
 now, the chosen look of `choiceState()` included. Do not bring them back. Dates are drawn as a leaf:
 `DayLeaf` (with a date, Coves) and `CalendarLeaf` (My people); they could become one component. An (i)
 belongs beside a headline, not inside it.
+
+## Quiet by default (owner, 2026-12-29)
+
+No black or second coloured band outside the vouchers' own pages, no tilted objects, and one card style
+per page. Repeated side actions (a share link on every card) become one per section. Paper objects have
+an ink edge (`.gc-paper`, `.gc-slips`, `.gc-votes`), so they show on white. A voucher ticket outside the
+dark table needs `.gc-thing` around it for its colours.

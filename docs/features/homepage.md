@@ -29,6 +29,14 @@ anything to send to somebody. Top to bottom now (`Pages/Home.tsx`):
    mails already existed; nothing on the page led to them.
 6. **From anywhere** and one line on where products and the commission come from.
 
+**Calmer, the same evening** (owner: "the black background on the sharing does not look right", "the whole
+page looks a bit messy"). The hero is the only coloured band; everything under it is on the page's cream,
+with one distance between sections, one heading size and one card. Drawings are straight, not tilted.
+The ten relations are a full grid (2 or 5 across). The four things to send are whole-card links, with
+one "Tip een vriend" for the section instead of four. The newest Coves are rows in one card beside the
+Daily; the birthday card and the morning mail stand side by side under them. The dark table is only for
+the vouchers' own pages.
+
 **The pairs** (`FrontPagePairs`): only products a published gift Cove holds (Dailies fill up below
 24), never anything erotic, at most EUR 150, two different categories, the dearer at most 2.5 times the
 other. The same for everybody that day, new ones tomorrow. Five are sent and three played: a shop

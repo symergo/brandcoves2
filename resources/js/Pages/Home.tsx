@@ -41,6 +41,12 @@ interface Props {
 /** A birthday this close is the first thing the page says. */
 const SOON = 30
 
+/** One rhythm for the whole page: the same air, heading and side link in every section. */
+const SECTION = 'mt-16 sm:mt-24'
+const HEADING = 'gc-display text-3xl sm:text-4xl'
+const HEADING_ROW = 'flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2'
+const HEADING_LINK = 'font-medium text-accent-dark hover:text-ink'
+
 /** Rows beside the Daily card, so the two columns end at about the same height. */
 const LATEST_SHOWN = 4
 
@@ -149,37 +155,37 @@ export default function Home({ today, amazonEvent = null, mine = null, latest = 
 
             {/* One tap instead of two: Find a gift opens with the answer given. */}
             {relationships.length > 0 && (
-                <section className="mt-12 sm:mt-16" aria-labelledby="who-heading">
-                    <h2 id="who-heading" className="gc-display text-3xl sm:text-4xl">
-                        {t('home.who_title')}
-                    </h2>
-                    <ul className="mt-5 flex flex-wrap gap-2.5">
+                <section className={SECTION} aria-labelledby="who-heading">
+                    <div className={HEADING_ROW}>
+                        <h2 id="who-heading" className={HEADING}>
+                            {t('home.who_title')}
+                        </h2>
+                        <Link href={`${base}/gift`} className={HEADING_LINK}>
+                            {t('home.who_other')}
+                        </Link>
+                    </div>
+                    {/* Ten answers: two or five columns, so every row is full. */}
+                    <ul className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-5">
                         {relationships.map((option) => (
                             <li key={option.value}>
                                 <Link
                                     href={`${base}/gift?relationship=${option.value}`}
-                                    className="flex min-h-12 items-center rounded-lg border border-line bg-card px-5 text-lg font-medium transition hover:border-ink"
+                                    className="flex h-full min-h-14 items-center rounded-card border border-line bg-card px-4 font-medium transition hover:border-ink"
                                 >
                                     {option.label}
                                 </Link>
                             </li>
                         ))}
-                        <li>
-                            <Link href={`${base}/gift`} className="flex min-h-12 items-center px-3 font-medium text-accent-dark hover:text-ink">
-                                {t('home.who_other')}
-                            </Link>
-                        </li>
                     </ul>
                 </section>
             )}
 
             <SendSomething vouchers={vouchers} origin={origin} />
 
-            <section className="gc-bleed py-12 [--gc-band:var(--color-band)] sm:py-16" aria-labelledby={today ? 'today-heading' : 'dates-heading'}>
-                <div className={`grid gap-6 ${today || latest.length > 0 ? 'lg:grid-cols-2 lg:gap-8' : ''}`}>
+            <section className={SECTION} aria-labelledby={today ? 'today-heading' : 'dates-heading'}>
+                <div className={`grid gap-6 ${today && latest.length > 0 ? 'lg:grid-cols-2' : ''}`}>
                 {today && (
-                <div>
-                    {/* No line above the card (owner, 2026-10-05): its own badge and title say what it is. */}
+                    /* No line above the card (owner, 2026-10-05): its own badge and title say what it is. */
                     <div className="rounded-card border border-line bg-card p-5 sm:p-6">
                         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                             <span className="rounded-full bg-ink px-3 py-1 text-xs font-medium text-white">
@@ -245,63 +251,58 @@ export default function Home({ today, amazonEvent = null, mine = null, latest = 
                             </Link>
                         </div>
                     </div>
-
-                    {/* Only where there is a Cove to subscribe to: a daily email
-                        on a site with no editions is a promise we would then
-                        have to keep. */}
-                    <div className="mt-6">
-                        <CoveSubscribe source="home" />
-                    </div>
-                </div>
                 )}
 
-                    <div className="flex flex-col gap-6">
-                        {latest.length > 0 && (
-                            <div>
-                                {/* No heading (owner, 2026-11-07); the name is there for a screen reader. */}
-                                <ul aria-label={t('home.latest_heading')} className="grid gap-3">
-                                    {latest.slice(0, LATEST_SHOWN).map((cove) => (
-                                        <LatestCoveCard key={cove.id} cove={cove} />
-                                    ))}
-                                </ul>
-                                <Link href={`${base}/coves`} className="mt-3 inline-flex min-h-11 items-center text-sm font-medium text-accent-dark hover:text-ink sm:min-h-0">
-                                    {t('home.coves_all')} →
-                                </Link>
-                            </div>
-                        )}
+                    {latest.length > 0 && (
+                        <div className="flex flex-col rounded-card border border-line bg-card p-5 sm:p-6">
+                            {/* No heading (owner, 2026-11-07); the name is there for a screen reader. */}
+                            <ul aria-label={t('home.latest_heading')} className="flex flex-1 flex-col divide-y divide-line">
+                                {latest.slice(0, LATEST_SHOWN).map((cove) => (
+                                    <LatestCoveRow key={cove.id} cove={cove} />
+                                ))}
+                            </ul>
+                            <Link href={`${base}/coves`} className="mt-5 font-medium text-accent-dark hover:text-ink">
+                                {t('home.coves_all')} →
+                            </Link>
+                        </div>
+                    )}
+                </div>
 
-                        {/* The reason to come back that belongs to a gift site: somebody's day. */}
-                        <div className="flex items-center gap-5 rounded-card border border-line bg-card p-5 sm:p-6">
-                            <div className="gc-leaf" aria-hidden="true">
-                                <b>{t('home.dates_leaf')}</b>
-                                <span>?</span>
-                            </div>
-                            <div className="min-w-0">
-                                <h2 id="dates-heading" className="gc-display text-2xl">
-                                    {t('home.dates_title')}
-                                </h2>
-                                <p className="mt-1 text-ink-soft">{t('home.dates_body')}</p>
-                                <Link href={`${base}/people`} className={buttonClasses('secondary', 'md', 'mt-3')}>
-                                    {t('home.dates_cta')}
-                                </Link>
-                            </div>
+                {/* The two ways this page writes to you: somebody's day, and the Cove of the day.
+                    The second only where there is a Cove to subscribe to: a daily email
+                    on a site with no editions is a promise we would then have to keep. */}
+                <div className={`mt-6 grid gap-6 ${today ? 'lg:grid-cols-2' : ''}`}>
+                    <div className="flex items-center gap-5 rounded-card border border-line bg-card p-5 sm:p-6">
+                        <div className="gc-leaf" aria-hidden="true">
+                            <b>{t('home.dates_leaf')}</b>
+                            <span>?</span>
+                        </div>
+                        <div className="min-w-0">
+                            <h2 id="dates-heading" className="gc-display text-2xl">
+                                {t('home.dates_title')}
+                            </h2>
+                            <p className="mt-1 text-sm text-ink-soft">{t('home.dates_body')}</p>
+                            <Link href={`${base}/people`} className="mt-3 inline-block font-medium text-accent-dark hover:text-ink">
+                                {t('home.dates_cta')} →
+                            </Link>
                         </div>
                     </div>
+                    {today && <CoveSubscribe source="home" />}
                 </div>
             </section>
 
-            <section className="mt-12 sm:mt-16" aria-labelledby="open-heading">
-                <h2 id="open-heading" className="gc-display text-3xl sm:text-4xl">
+            <section className={SECTION} aria-labelledby="open-heading">
+                <h2 id="open-heading" className={HEADING}>
                     {t('home.open_title')}
                 </h2>
                 {/* Four ways, so 2 or 4 columns: 3 would leave the fourth alone on a row. */}
-                <ul className="mt-5 grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-4">
+                <ul className="mt-6 grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-4">
                     <OpenWay icon="link" text={t('home.open_link')} href={`${base}/lists`} />
                     <OpenWay icon="barcode" text={t('home.open_scan')} href={`${base}/scan`} />
                     <OpenWay icon="search" text={t('home.open_search')} href={`${base}/search`} />
                     <OpenWay icon="picture" text={t('home.open_photo')} href={`${base}/lists`} />
                 </ul>
-                <p className="mt-8 max-w-3xl border-t border-ink/15 pt-5 text-sm text-ink-soft">
+                <p className="mt-8 max-w-3xl text-sm text-ink-soft">
                     {t('home.trust_sources')} {t('home.trust_commission')}{' '}
                     <Link href={`${base}/help`} className="font-medium text-accent-dark underline underline-offset-4 hover:text-ink">
                         {t('home.trust_link')}
@@ -441,16 +442,16 @@ function OpenWay({ icon, text, href }: { icon: ToolKey; text: string; href: stri
  * the start of its intro, the whole row one link. The picture is its first
  * product, or the drawing an advice article carries.
  */
-function LatestCoveCard({ cove }: { cove: LatestCove }) {
+function LatestCoveRow({ cove }: { cove: LatestCove }) {
     const { t } = useTranslations()
     const label = { daily: t('nav.daily'), gift: t('nav.gift_ideas'), guide: t('nav.smart'), brand: t('nav.brands_shops') }[cove.kind]
     const icon: CoveKey = { daily: 'daily', gift: 'persona', guide: 'idea', brand: 'brand' }[cove.kind] as CoveKey
 
     return (
-        <li>
+        <li className="flex flex-1 items-center py-3 first:pt-0 last:pb-0">
             <Link
                 href={cove.url}
-                className="group flex h-full items-center gap-4 rounded-card border border-line bg-card p-3 transition hover:border-ink"
+                className="group flex w-full min-w-0 items-center gap-4"
             >
                 <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white">
                     {cove.image ? (

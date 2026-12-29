@@ -62,14 +62,14 @@ export default function HeroPairs({ pairs: given, origin }: { pairs: PairCard[][
             </div>
 
             {pair ? (
-                <div key={picked.length} className="gc-deal relative mt-3 grid grid-cols-2 gap-3">
+                <div key={picked.length} className="gc-deal relative mt-4 grid grid-cols-2 gap-3">
                     {pair.map((card) => (
                         <button
                             key={card.id}
                             type="button"
                             onClick={() => setPicked([...picked, card.id])}
                             aria-label={t('gift.taste.pick_label', { title: card.title })}
-                            className="gc-pick flex min-w-0 flex-col bg-card p-3 text-left"
+                            className="gc-pick flex min-w-0 flex-col rounded-card bg-card p-4 text-left"
                         >
                             <Picture card={card} className="aspect-square w-full" onBroken={() => setBroken((ids) => [...ids, card.id])} />
                             <span className="mt-2 line-clamp-2 min-h-10 text-sm leading-5 font-medium">{card.title}</span>
@@ -83,7 +83,7 @@ export default function HeroPairs({ pairs: given, origin }: { pairs: PairCard[][
                     </span>
                 </div>
             ) : (
-                <div className="mt-3 bg-card p-5">
+                <div className="mt-3 rounded-card bg-card p-5">
                     <ul className="grid grid-cols-3 gap-3" aria-label={t('home.pairs_yours')}>
                         {chosen.map((card) => (
                             <li key={card.id} className="min-w-0">

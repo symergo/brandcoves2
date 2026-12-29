@@ -1,6 +1,5 @@
 import { Link, usePage } from '@inertiajs/react'
 import type { ReactNode } from 'react'
-import { buttonClasses } from './Button'
 import ShareMenu from './ShareMenu'
 import ToolIcon from './ToolIcon'
 import VoucherTicket, { EXAMPLE_VOUCHER } from './VoucherTicket'
@@ -11,9 +10,10 @@ import { useTranslations } from '../useTranslations'
  * The four things here that need a second person, each drawn as what that
  * person gets: a ticket, a name out of the hat, a list, a vote.
  *
- * Drawn on the vouchers' dark table, so the ticket on the home page and the
- * page it opens are one place. Replaced the Secret Friend band and the
- * vouchers band, which each took a screen on a phone (2026-12-29).
+ * Four equal cards on the page itself (owner, 2026-12-29: "the black background
+ * does not look right", "the whole page looks a bit messy"): the dark table is
+ * the vouchers' own room. One link per card, and one share button for the
+ * section instead of the same one four times.
  */
 export default function SendSomething({ vouchers, origin }: { vouchers: { url: string; make: string } | null; origin: string }) {
     const { market } = usePage<SharedProps>().props
@@ -21,30 +21,33 @@ export default function SendSomething({ vouchers, origin }: { vouchers: { url: s
     const base = `/${market.key}`
 
     return (
-        <section className="vc-band gc-bleed mt-14 py-12 sm:mt-20 sm:py-16" aria-labelledby="send-heading">
-            <div className="max-w-2xl">
-                <h2 id="send-heading" className="gc-display text-4xl sm:text-5xl">
-                    {t('home.send_title')}
-                </h2>
-                <p className="mt-3 text-lg text-[#c9c3b8]">{t('home.send_lead')}</p>
+        <section className="mt-16 sm:mt-24" aria-labelledby="send-heading">
+            <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+                <div className="max-w-2xl">
+                    <h2 id="send-heading" className="gc-display text-3xl sm:text-4xl">
+                        {t('home.send_title')}
+                    </h2>
+                    <p className="mt-2 text-ink-soft">{t('home.send_lead')}</p>
+                </div>
+                <ShareMenu url={origin} text={t('home.send_tip_text')} label={t('home.send_tip')} align="left" />
             </div>
 
-            <ul className={`mt-8 grid gap-x-8 gap-y-10 sm:mt-10 sm:grid-cols-2 ${vouchers ? 'xl:grid-cols-4' : 'xl:grid-cols-3'}`}>
+            <ul className={`mt-6 grid gap-3 sm:grid-cols-2 sm:gap-6 ${vouchers ? 'xl:grid-cols-4' : 'xl:grid-cols-3'}`}>
                 {vouchers && (
-                    <Thing name="voucher" make={vouchers.make} share={`${origin}/vouchers`}>
-                        <div className="w-[300px] [zoom:0.46]">
+                    <Thing name="voucher" href={vouchers.make}>
+                        <div className="w-[300px] [zoom:0.4]">
                             <VoucherTicket voucher={EXAMPLE_VOUCHER} closed />
                         </div>
                     </Thing>
                 )}
-                <Thing name="santa" make={`${base}/santa?new=1`} share={`${origin}/santa`}>
+                <Thing name="santa" href={`${base}/santa?new=1`}>
                     <div className="gc-slips">
                         <span>Noor</span>
                         <span>Karim</span>
                         <span>{t('home.send_santa_slip')}</span>
                     </div>
                 </Thing>
-                <Thing name="list" make={`${base}/lists?new=mine`} share={`${origin}/lists`}>
+                <Thing name="list" href={`${base}/lists?new=mine`}>
                     <div className="gc-paper">
                         <b>{t('home.send_list_paper')}</b>
                         <span>{t('home.send_list_1')}</span>
@@ -53,7 +56,7 @@ export default function SendSomething({ vouchers, origin }: { vouchers: { url: s
                         <i>{t('home.send_list_stamp')}</i>
                     </div>
                 </Thing>
-                <Thing name="group" make={`${base}/lists?new=group`} share={`${origin}/lists?view=group`}>
+                <Thing name="group" href={`${base}/lists?new=group`}>
                     <div className="gc-votes">
                         {[4, 2, 1].map((votes, i) => (
                             <span key={votes}>
@@ -72,31 +75,25 @@ export default function SendSomething({ vouchers, origin }: { vouchers: { url: s
     )
 }
 
-function Thing({ name, make, share, children }: { name: 'voucher' | 'santa' | 'list' | 'group'; make: string; share: string; children: ReactNode }) {
+function Thing({ name, href, children }: { name: 'voucher' | 'santa' | 'list' | 'group'; href: string; children: ReactNode }) {
     const { t } = useTranslations()
 
     return (
-        <li className="grid grid-cols-[132px_minmax(0,1fr)] items-center gap-5 sm:flex sm:flex-col sm:items-start sm:gap-0">
-            {/* Decoration: the title beside it says the same in words. */}
-            <div aria-hidden="true" className="flex h-[215px] items-center justify-center max-sm:h-auto sm:w-full sm:justify-start">
-                {children}
-            </div>
-            <div className="flex min-w-0 flex-col items-start sm:mt-5 sm:flex-1">
-                <h3 className="gc-display text-2xl">{t(`home.send_${name}_title`)}</h3>
-                <p className="mt-1.5 text-[#c9c3b8] sm:flex-1">{t(`home.send_${name}_body`)}</p>
-                <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-                    <Link href={make} className={buttonClasses('primary', 'md')}>
-                        {t(`home.send_${name}_cta`)}
-                    </Link>
-                    <ShareMenu
-                        url={share}
-                        text={t(`home.send_${name}_tip`)}
-                        label={t('home.send_tip')}
-                        align="left"
-                        triggerClassName="inline-flex min-h-11 items-center gap-2 text-sm whitespace-nowrap text-[#c9c3b8] underline decoration-[#6b665c] underline-offset-4 hover:text-white"
-                    />
+        <li>
+            <Link
+                href={href}
+                className="group flex h-full items-center gap-5 rounded-card border border-line bg-card p-5 transition hover:border-ink sm:flex-col sm:items-stretch sm:gap-0 sm:p-6"
+            >
+                {/* Decoration: the title beside it says the same in words. */}
+                <div aria-hidden="true" className="gc-thing flex shrink-0 items-center justify-center max-sm:[zoom:0.66] sm:h-[196px] sm:w-full max-sm:w-[158px]">
+                    {children}
                 </div>
-            </div>
+                <div className="flex min-w-0 flex-1 flex-col sm:mt-6">
+                    <h3 className="gc-display text-2xl">{t(`home.send_${name}_title`)}</h3>
+                    <p className="mt-1.5 flex-1 text-ink-soft">{t(`home.send_${name}_body`)}</p>
+                    <span className="mt-3 font-medium text-accent-dark group-hover:text-ink sm:mt-4">{t(`home.send_${name}_cta`)} →</span>
+                </div>
+            </Link>
         </li>
     )
 }

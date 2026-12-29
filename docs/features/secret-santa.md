@@ -408,4 +408,4 @@ picker fills in today when it is opened and closed, which is the likely way.
 
 ## The start page (2026-12-29)
 
-The capitals line above the title, the wrapped present and the three numbered cards are gone. Beside the form (under it on a phone) stands the home page's dark table with three folded slips (`SantaSlips`). Open one and you see one name while the others stay shut, which is the rule of the game. It is a demo with made-up names; nothing is stored. The three steps stand under it as plain lines, with the link to the help page. After one slip the other two stay shut, as in the real draw.
+The capitals line above the title, the wrapped present and the three numbered cards are gone. Beside the form (under it on a phone) stands a white card (a dark table for an evening; owner: not right) with three folded slips (`SantaSlips`). Open one and you see one name while the others stay shut, which is the rule of the game. It is a demo with made-up names; nothing is stored. The three steps stand under it as plain lines, with the link to the help page. After one slip the other two stay shut, as in the real draw.

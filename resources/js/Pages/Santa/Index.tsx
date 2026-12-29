@@ -293,21 +293,21 @@ export default function SantaIndex({ groups, isSignedIn, myLists }: Props) {
                     </div>
                 </div>
 
-                <aside className="vc-band rounded-card p-6 sm:p-8" aria-label={t('santa.how_it_works')}>
+                <aside className="gc-thing rounded-card border border-line bg-card p-6 sm:p-8" aria-label={t('santa.how_it_works')}>
                     <SantaSlips />
 
                     <h2 className="sr-only">{t('santa.hub.how_title')}</h2>
                     <ol className="mt-8 grid gap-x-8 sm:grid-cols-3 lg:grid-cols-1">
                         {steps.map((step) => (
-                            <li key={step.title} className="border-t border-[#4a463e] py-4">
+                            <li key={step.title} className="border-t border-line py-4">
                                 <h3 className="gc-display text-xl">{step.title}</h3>
-                                <p className="mt-1 text-[#c9c3b8]">{step.body}</p>
+                                <p className="mt-1 text-ink-soft">{step.body}</p>
                             </li>
                         ))}
                     </ol>
                     <Link
                         href={`/${market.key}/lists-help/santa`}
-                        className="inline-flex min-h-11 items-center text-sm text-[#c9c3b8] underline decoration-[#6b665c] underline-offset-4 hover:text-white"
+                        className="inline-flex min-h-11 items-center text-sm text-ink-soft underline underline-offset-4 hover:text-ink"
                     >
                         {t('santa.how_it_works')}
                     </Link>

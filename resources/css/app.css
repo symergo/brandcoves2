@@ -634,41 +634,37 @@ main h1:not(.vc-condensed) {
     content: ''; position: absolute; inset: 0; z-index: -1; background: var(--gc-band);
     box-shadow: 0 0 0 100vmax var(--gc-band); clip-path: inset(0 -100vmax);
 }
-.gc-bleed.vc-band { --gc-band: var(--vc-table); background: none; }
 
-/* The two gifts in the hero, laid down slightly askew; straight once pointed at. */
-.gc-pick { transition: transform .18s ease-out; box-shadow: 0 0 0 2px var(--color-ink); }
-.gc-pick:nth-child(1) { transform: rotate(-1.5deg); }
-.gc-pick:nth-child(2) { transform: rotate(1.2deg) translateY(6px); }
+/* The two gifts in the hero. */
+.gc-pick { transition: transform .18s ease-out; }
 .gc-pick:active { transform: scale(.97); }
-@media (hover: hover) { .gc-pick:hover { transform: rotate(0) translateY(-4px); } }
+@media (hover: hover) { .gc-pick:hover { transform: translateY(-3px); } }
 .gc-deal { animation: gc-deal .28s ease-out; }
 @keyframes gc-deal { from { opacity: 0; transform: translateX(28px); } }
 
-/* Names out of the hat, a wish list and a vote: flat paper on the dark table. */
+/* Names out of the hat, a wish list and a vote: flat paper, straight, with an ink edge (owner, 2026-12-29: no dark band, less mess). */
 .gc-slips { width: 150px; font-family: 'GC Display', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 25px; line-height: 1; color: var(--vc-ink); }
-.gc-slips span { display: block; padding: 13px 14px; background: var(--vc-chalk); }
-.gc-slips span:nth-child(1) { width: 78%; transform: rotate(-5deg); }
-.gc-slips span:nth-child(2) { width: 82%; margin: 5px 0 0 16%; transform: rotate(4deg); }
-.gc-slips span:nth-child(3) { width: 100%; margin-top: 7px; background: var(--color-hero); transform: rotate(-2deg); }
+.gc-slips span { display: block; padding: 11px 14px; border: 1.5px solid var(--vc-ink); background: #fff; }
+.gc-slips span + span { margin-top: 8px; }
+.gc-slips span:nth-child(3) { background: var(--color-hero); }
 
-.gc-paper, .gc-votes { width: 156px; padding: 14px 15px 16px; color: var(--vc-ink); font-size: 14px; font-weight: 500; }
-.gc-paper { position: relative; background: #fff; transform: rotate(1.6deg); }
+.gc-paper, .gc-votes { width: 156px; border: 1.5px solid var(--vc-ink); padding: 14px 15px 16px; color: var(--vc-ink); font-size: 14px; font-weight: 500; }
+.gc-paper { position: relative; background: #fff; }
 .gc-paper b { display: block; margin-bottom: 4px; font-family: 'GC Display', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 20px; line-height: 1.1; }
 .gc-paper span { display: block; padding: 8px 0; border-top: 1.5px solid var(--vc-ink); }
 .gc-paper .is-done { text-decoration: line-through; opacity: .55; }
 .gc-paper i {
     position: absolute; right: -14px; top: 76px; padding: 3px 8px; border: 2.5px solid var(--color-accent); background: #fff; color: var(--color-accent);
-    font-family: 'GC Display', 'Arial Narrow', sans-serif; font-style: normal; font-weight: 800; font-size: 15px; line-height: 1.1; transform: rotate(-9deg);
+    font-family: 'GC Display', 'Arial Narrow', sans-serif; font-style: normal; font-weight: 800; font-size: 15px; line-height: 1.1; transform: rotate(-4deg);
 }
-.gc-votes { background: var(--color-ill-sky); transform: rotate(-1.4deg); }
+.gc-votes { background: #fff; }
 .gc-votes span { display: block; padding: 7px 0; }
 .gc-votes span + span { border-top: 1.5px solid var(--vc-ink); }
 .gc-votes b { display: block; font-weight: 600; }
 .gc-votes em { display: flex; gap: 2px; margin-top: 3px; color: var(--color-accent-dark); }
 
 /* A calendar leaf with the day still open. */
-.gc-leaf { width: 84px; flex: none; border: 2px solid var(--color-ink); background: #fff; text-align: center; transform: rotate(-3deg); }
+.gc-leaf { width: 84px; flex: none; border: 2px solid var(--color-ink); background: #fff; text-align: center; }
 .gc-leaf b { display: block; padding: 4px 0; background: var(--color-accent); color: #fff; font-size: 12px; font-weight: 600; }
 .gc-leaf span { display: block; padding: 6px 0 10px; font-family: 'GC Display', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 44px; line-height: 1; }
 
@@ -681,8 +677,6 @@ main h1:not(.vc-condensed) {
 /* My people: calendar leaves with a name at the foot, and the small one in a row. */
 .gc-dates { display: flex; gap: 12px; }
 .gc-dates .gc-leaf { display: block; color: var(--color-ill-ink); border-color: var(--color-ill-ink); }
-.gc-dates .gc-leaf:nth-child(2) { transform: translateY(10px) rotate(2.4deg); }
-.gc-dates .gc-leaf:nth-child(3) { transform: translateY(-2px) rotate(-1.4deg); }
 .gc-dates em { display: block; padding: 7px 4px 8px; border-top: 1.5px solid var(--color-ill-ink); font-style: normal; font-weight: 600; font-size: 14px; line-height: 1.2; }
 @media (min-width: 640px) {
     .gc-dates { gap: 20px; }
@@ -696,28 +690,30 @@ main h1:not(.vc-condensed) {
 .gc-day.is-soon b { background: var(--color-accent); }
 .gc-day span { display: block; padding: 3px 0 5px; font-family: 'GC Display', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 21px; line-height: 1; }
 
-/* Secret Friend: three folded slips on the dark table. A shut one carries its question under the flap;
+/* Secret Friend: three folded slips. A shut one carries its question under the flap;
    the one you open shows a name, and the other two then stay shut. */
 .gc-draw { display: grid; gap: 12px; max-width: 280px; }
 .gc-draw button {
-    position: relative; display: flex; align-items: flex-end; width: 70%; min-height: 64px; padding: 26px 14px 9px; background: var(--vc-chalk); color: var(--vc-ink); text-align: left; cursor: pointer;
+    position: relative; display: flex; align-items: flex-end; width: 70%; min-height: 64px; padding: 26px 14px 9px; border: 1.5px solid var(--vc-ink); background: #fff; color: var(--vc-ink); text-align: left; cursor: pointer;
     font-family: 'GC Display', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 18px; line-height: 1.05; transform: rotate(var(--tilt)); transition: transform .18s ease-out, width .18s ease-out;
 }
-.gc-draw button:nth-child(1) { --tilt: -3deg; transform: rotate(var(--tilt)); }
-.gc-draw button:nth-child(2) { --tilt: 2.4deg; margin-left: 18%; transform: rotate(var(--tilt)); }
-.gc-draw button:nth-child(3) { --tilt: -1.4deg; margin-left: 5%; transform: rotate(var(--tilt)); }
-.gc-draw button:not(.is-open)::after { content: ''; position: absolute; inset: 0 0 auto; height: 35%; background: #cfc8bb; border-bottom: 1.5px solid var(--vc-ink); clip-path: polygon(0 0, 100% 0, 98.5% 100%, 1% 100%); }
-.gc-draw button.is-open { align-items: center; width: 100%; margin-left: 0; padding: 14px 16px; background: var(--color-hero); font-size: 22px; transform: rotate(-1deg); cursor: default; }
+.gc-draw button:nth-child(1) { --tilt: 0deg; }
+.gc-draw button:nth-child(2) { --tilt: 0deg; }
+.gc-draw button:nth-child(3) { --tilt: 0deg; }
+.gc-draw button:not(.is-open)::after { content: ''; position: absolute; inset: 0 0 auto; height: 35%; background: var(--color-peach); border-bottom: 1.5px solid var(--vc-ink); }
+.gc-draw button.is-open { align-items: center; width: 100%; margin-left: 0; padding: 14px 16px; background: var(--color-hero); font-size: 22px; cursor: default; }
 .gc-draw button[aria-disabled='true'] { cursor: default; }
-.gc-draw button:focus-visible { outline: 2px solid var(--vc-chalk); outline-offset: 3px; }
+.gc-draw button:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
 @media (hover: hover) {
-    .gc-draw button:not(.is-open):hover { transform: rotate(0) translateY(-3px); }
+    .gc-draw button:not(.is-open):hover { transform: translateY(-3px); }
     .gc-draw button[aria-disabled='true']:not(.is-open):hover { transform: rotate(var(--tilt)); }
 }
 @media (prefers-reduced-motion: reduce) { .gc-draw button { transition: none; } }
 
-/* The ink of the paper objects, for a paper lying outside the vouchers' dark table (which defines it). */
-.gc-paper, .gc-votes, .gc-slips { --vc-ink: #14130f; }
+/* The ink of the paper objects, and a voucher ticket's colours, outside the vouchers' dark table (which defines them). */
+.gc-paper, .gc-votes, .gc-slips, .gc-thing { --vc-ink: #14130f; }
+.gc-thing { --vc-table: var(--color-card); --vc-chalk: #f2efe9; --vc-dim: #6d675e; }
+.gc-thing .vc-ticket { transform: none; }
 
 /* The same paper, larger, where it stands alone (the list wizard), and a line still to be written. */
 .gc-paper-wide { width: 224px; padding: 18px 20px 20px; font-size: 16px; }
@@ -736,10 +732,10 @@ main h1:not(.vc-condensed) {
  * White with ink in both colour schemes, square corners, laid down slightly askew.
  */
 .gc-sheet, .gc-score { background: #fff; color: var(--color-ill-ink); }
-.gc-sheet { padding: 22px 24px 26px; transform: rotate(-.6deg); }
+.gc-sheet { padding: 22px 24px 26px; }
 .gc-sheet li { padding: 10px 0; border-top: 1.5px solid var(--color-ill-ink); }
 .gc-sheet li:last-child { padding-bottom: 0; }
-.gc-score { width: min(100%, 340px); padding: 22px 26px 28px; transform: rotate(-2deg); }
+.gc-score { width: min(100%, 340px); padding: 22px 26px 28px; }
 .gc-score-figure {
     display: flex; align-items: baseline; margin: 14px 0 22px; color: var(--color-ill-ink);
     font-family: 'GC Display', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 132px; line-height: .8; letter-spacing: -.02em;
