@@ -76,7 +76,7 @@ Nobody gives a quiz more than about a dozen rounds, so each round has to teach s
   24.9 s: the pool had expired, and the request that found it expired rebuilt it. The random 2,500
   came from `order by random()` over every giftable product of the market, 1,058,388 rows in be-nl,
   2.7 s on a warm database and far more on a cold one. Two changes:
-  - The pool is a `BackgroundCache` value (`bc:taste-deck:pool:v2:{market}`), like the popular
+  - The pool is a `BackgroundCache` value (`bc:taste-deck:pool:v3:{market}`), like the popular
     searches: past its ten minutes it is still served while `RefreshCachedValue` builds the next
     one on the queue. Only a pool that is not cached at all is built in the request, because an
     empty deck is no page.
@@ -88,6 +88,11 @@ Nobody gives a quiz more than about a dozen rounds, so each round has to teach s
     and the test database). The sample takes twice what it keeps because rows in one page tend to
     come from one feed. The tagged half keeps its random sort: the tag indexes narrow it to some
     18,000 rows, 0.3 s.
+- **Nothing erotic, checked on what was drawn (2026-12-29).** The first version put the two word
+  patterns in the query, so they ran over every giftable row of the sample: 6 s against 0.07 s on one
+  percent of the table, and on en, whose sample is large, past the database's 20 s limit. The first
+  visitors to /en/gift/taste after that deploy got an error page. `SuggestionEngine::isAdult()` now
+  checks the few thousand drawn rows in PHP.
 - **The page asks for the next four rounds while two are still left**, sending the choices so far
   and every id on screen or queued, so the next pair is ready and nothing repeats. The rules above
   are relaxed one at a time when the pool is thin (rival, then price, then shared interest), so a

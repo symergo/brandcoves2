@@ -12,6 +12,7 @@ use App\Models\ProductGroup;
 use App\Services\Gift\FrontPagePairs;
 use App\Services\Gift\TasteDeck;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -107,10 +108,20 @@ class FrontPagePairsTest extends TestCase
         $fine = $this->product('Koffiemolen', 'Koffie', 3000, ['gift_tags' => ['interest:coffee']]);
         $adult = $this->product('Vibrator roze', 'Verzorging', 3000, ['gift_tags' => ['interest:coffee']]);
 
+        $byCategory = $this->product('Setje roze', 'Érotique', 3000, ['gift_tags' => ['interest:coffee']]);
+        $byTag = $this->product('Iets', 'Koffie', 3000, ['gift_tags' => ['interest:coffee'], 'auto_tags' => ['interest:adult']]);
+
+        DB::enableQueryLog();
         $pool = json_encode(app(TasteDeck::class)->buildPool(Market::BeNl), JSON_THROW_ON_ERROR);
 
         $this->assertStringContainsString("\"id\":{$fine->id},", $pool);
-        $this->assertStringNotContainsString("\"id\":{$adult->id},", $pool);
+        foreach ([$adult, $byCategory, $byTag] as $kept) {
+            $this->assertStringNotContainsString("\"id\":{$kept->id},", $pool);
+        }
+
+        // Not in the query: over a whole market the patterns took /en past the
+        // database's 20 s limit (2026-12-29).
+        $this->assertStringNotContainsString('!~*', json_encode(DB::getQueryLog(), JSON_THROW_ON_ERROR));
     }
 
     #[Test]

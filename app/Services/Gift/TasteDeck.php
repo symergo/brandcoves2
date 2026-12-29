@@ -556,7 +556,7 @@ final class TasteDeck
          * filter for the same change. A random sort is fine here: the tags
          * narrow be-nl to some 18,000 rows, 0.3 s on production.
          */
-        $tagged = $this->openToAll($market)
+        $tagged = $this->base($market, [])
             ->where(fn (Builder $q) => $q
                 ->whereRaw('product_groups.gift_tags ??| ?::text[]', [$interests])
                 ->orWhereRaw('product_groups.crowd_tags ??| ?::text[]', [$interests]))
@@ -597,7 +597,7 @@ final class TasteDeck
         $percent = self::samplePercent(self::POOL_OTHER * 2, $rows, null, null);
 
         for ($try = 0; $try < 2 && $percent !== null; $try++) {
-            $found = $this->openToAll($market)
+            $found = $this->base($market, [])
                 ->fromRaw('product_groups tablesample system ('.number_format($percent, 4, '.', '').')')
                 ->inRandomOrder()
                 ->limit(self::POOL_OTHER)
@@ -610,7 +610,7 @@ final class TasteDeck
             $percent = self::samplePercent(self::POOL_OTHER * 2, $rows, $percent, $found->count());
         }
 
-        return $this->openToAll($market)
+        return $this->base($market, [])
             ->inRandomOrder()
             ->limit(self::POOL_OTHER)
             ->get(self::POOL_COLUMNS);
@@ -646,7 +646,7 @@ final class TasteDeck
     }
 
     /** The columns a pool row is built from: nothing a card prints. */
-    private const POOL_COLUMNS = ['id', 'title', 'category', 'min_price', 'gift_tags', 'crowd_tags'];
+    private const POOL_COLUMNS = ['id', 'title', 'category', 'min_price', 'gift_tags', 'auto_tags', 'crowd_tags'];
 
     /**
      * Only what can teach something and what somebody would unwrap, as pool
@@ -658,6 +658,11 @@ final class TasteDeck
      * saw was "not adapted": a vacuum nozzle, a blood-pressure meter, an
      * insect killer. Both tests read the product's own words (InterestGuesser).
      *
+     * Never anything erotic either (2026-12-29): nobody asked for it, and the
+     * home page leads straight into this game. An interest somebody named
+     * themselves still reaches its products (drawCarrying). Checked here, on
+     * the few thousand drawn, and not in the query; see SuggestionEngine::isAdult().
+     *
      * @param  iterable<ProductGroup>  $groups
      * @return list<array{id: int, price: int|null, tags: list<string>, crowd: list<string>, guessed: list<string>}>
      */
@@ -667,6 +672,10 @@ final class TasteDeck
         $rows = [];
 
         foreach ($groups as $group) {
+            if (SuggestionEngine::isAdult($group)) {
+                continue;
+            }
+
             if ($guesser->isNotAGift((string) $group->title, $group->category)) {
                 continue;
             }
@@ -748,17 +757,5 @@ final class TasteDeck
         }
 
         return $query;
-    }
-
-    /**
-     * What the random pool may hold: never anything erotic. Nobody asked for
-     * it, and the home page leads straight into this game. An interest
-     * somebody named themselves still reaches its products (drawCarrying).
-     *
-     * @return Builder<ProductGroup>
-     */
-    private function openToAll(Market $market): Builder
-    {
-        return SuggestionEngine::withoutAdult($this->base($market, []));
     }
 }

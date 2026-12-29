@@ -86,7 +86,8 @@ class SuggestionEngine
      * Leave out what is erotic by tag, category or title.
      *
      * Public since 2026-12-29: This or that and the home page's three pairs
-     * draw products without a brief, and need the same rule.
+     * draw products without a brief, and need the same rule. Only for a query
+     * that is already narrow; see isAdult() for the other case.
      *
      * @param  Builder<ProductGroup>  $groups
      * @return Builder<ProductGroup>
@@ -99,6 +100,20 @@ class SuggestionEngine
 
         return $groups->whereRaw("coalesce(product_groups.category, '') !~* ?", [self::ADULT_CATEGORY])
             ->whereRaw('product_groups.title !~* ?', [self::ADULT_TITLE]);
+    }
+
+    /**
+     * The same rule for a product already read, for a caller that draws from a
+     * whole market. In SQL the two patterns ran over every giftable row there:
+     * 6 s against 0.07 s on one percent of the table, and past the 20 s limit
+     * on /en (production, 2026-12-29). Needs the columns title, category and
+     * the three tag columns.
+     */
+    public static function isAdult(ProductGroup $group): bool
+    {
+        return in_array('interest:adult', [...$group->giftTags(), ...$group->autoTags(), ...$group->crowdTags()], true)
+            || preg_match('/'.self::ADULT_CATEGORY.'/iu', (string) $group->category) === 1
+            || preg_match('/'.self::ADULT_TITLE.'/iu', (string) $group->title) === 1;
     }
 
     /** Angle queries per retrieval. Beyond this the tsquery stops being selective. */
