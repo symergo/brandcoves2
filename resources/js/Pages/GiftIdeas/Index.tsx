@@ -113,9 +113,7 @@ function Shelf({ cards }: { cards: Persona[] }) {
                       the words instead of a wide one above them, two lines of
                       blurb, so a screen holds three times the cards.
 
-                      The whole card is the link. The drawing takes the card's
-                      text colour, so it changes with the title on hover; that
-                      is what `currentColor` throughout the scene buys.
+                      The whole card is the link.
                     */}
                     <Link
                         href={persona.url}
@@ -123,7 +121,7 @@ function Shelf({ cards }: { cards: Persona[] }) {
                     >
                         <SceneIllustration
                             name={persona.scene}
-                            className="h-16 w-16 shrink-0 text-ink-soft transition group-hover:text-accent"
+                            className="h-16 w-22 shrink-0"
                         />
                         <span className="min-w-0">
                             <h3 className="font-medium group-hover:text-accent group-hover:underline">{persona.title}</h3>

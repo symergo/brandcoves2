@@ -234,7 +234,7 @@ function Article({
                         <figure className="my-6 flex clear-both justify-center">
                             <SceneIllustration
                                 name={block.figure}
-                                className="h-32 w-auto text-accent sm:h-40"
+                                className="h-40 w-auto sm:h-52"
                             />
                         </figure>
                     ) : (
@@ -325,7 +325,7 @@ export default function GuideShow({ preview = false, guide, items, rail, rails =
                         {guide.kind === 'advice' && (
                             <SceneIllustration
                                 name={guide.scene}
-                                className="mb-4 h-24 w-auto text-accent"
+                                className="mb-4 h-32 w-auto sm:h-40"
                             />
                         )}
 

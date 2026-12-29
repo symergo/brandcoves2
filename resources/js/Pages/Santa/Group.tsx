@@ -258,7 +258,7 @@ export default function SantaGroup({ group, isOrganiser, members, me, myLists, i
                             {/* Says why the button is disabled, rather than a button that simply does nothing. */}
                             {joined < 2 && <p className="mt-2 text-sm text-ink">{t('santa.draw_needs_two')}</p>}
                         </div>
-                        <GiftArt variant="badge" className="hidden w-28 sm:block" />
+                        <GiftArt variant="badge" onOrange className="hidden w-28 sm:block" />
                     </section>
                 )}
 

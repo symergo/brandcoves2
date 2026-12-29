@@ -238,7 +238,7 @@ export default function DiscoverCove({ urls, coves, personas, forWhom, today, da
                                     >
                                         <SceneIllustration
                                             name={persona.scene}
-                                            className="h-14 w-20 shrink-0 text-ink-soft transition group-hover:text-accent"
+                                            className="h-16 w-22 shrink-0"
                                         />
                                         <div className="min-w-0">
                                             <h3 className="font-medium text-ink">{persona.title}</h3>

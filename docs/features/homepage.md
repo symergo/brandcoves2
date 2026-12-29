@@ -127,6 +127,9 @@ still to do, with the owner's wording.
 
 ### The drawing
 
+**2026-12-29:** redrawn in the style of the Cove drawings, with a heart on its tag and no circles
+behind it ([cove-scenes.md](cove-scenes.md)). Before that:
+
 **Since 2026-10-05 the hero shows a wrapped present** (`Components/HeroGift.tsx`): a white box, a
 brick-red lid and a peach bow on blush and peach circles, on the coral band, as in the Koraal
 proposal the owner chose (see design-system.md, Koraal). The owner asked for it in place of the

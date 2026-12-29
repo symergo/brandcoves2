@@ -1,9 +1,31 @@
 ---
 name: Cove scenes
 area: Content / Frontend
-status: Active — 68 scenes, in colour since 2026-11-08; personas, articles, and figures inside articles
+status: Active — 70 scenes, redrawn 2026-12-29; personas, articles, and figures inside articles
 date_added: 2026-09-05
 ---
+
+> **2026-12-29: all 70 redrawn (owner).** The outlined icons of 2026-11-08 were "not nice enough".
+> Three rich styles (cut paper, screen print, painted) were refused as "too classical, detailed,
+> sophisticated"; out of four simple ones the owner chose modern business: "G but make them more
+> clear and meaningful", and "No background". What holds since then, instead of what the older
+> sections say about line, stroke and wash:
+>
+> - **The subject, not an object near it.** A drawing says in one second what the page is about: a
+>   return is a present going back to a shop, a late parcel is on a snail's back. The table under
+>   "What each drawing says" is the test: show it to somebody without the title and ask.
+> - **One large subject, at most two helpers.** A tick or a progress bar only where it helps.
+>   Clear beats clever. Related subjects must differ in their biggest shape.
+> - **Flat shapes, no outlines, nothing behind them.** No tile, circle, shadow or gradient. A drawing
+>   stands on a white card and on the cream page alike, so white is always enclosed by a colour and
+>   peach never carries the outer shape alone.
+> - **Only the `--color-ill-*` tokens** and white. Teal means good, done or safe, or a plant.
+>   People have a face; `seller` has a question mark for one, because that is what the article asks.
+> - `viewBox="0 0 640 464"` (the old proportions, four times finer). A shape cut out of another
+>   needs an id from `useId()`, see `Racing` and `Partner`.
+> - The present on the home page, Find a gift and Secret Friend (`HeroGift`, `GiftArt`) is one of the
+>   set and lost its circles.
+> - No key was added or renamed, so no migration.
 
 > **2026-11-08: colour, and thirty more.** At the owner's request the drawings went from ink lines
 > with a 10% accent wash to flat colour fills (`--color-ill-*` in `app.css`: the site's red, orange,
@@ -115,11 +137,8 @@ half a grid of blanks reads as images that failed to load.
 
 ## The drawings
 
-One `160x116` viewBox, one stroke weight, `currentColor` for every line, the
-accent only as a translucent wash. That is what lets a card change colour on
-hover and take the drawing with it, and why these survive a palette change
-without being redrawn. Decorative: `aria-hidden`, because the title and the
-sentence sit beside every one.
+Flat shapes in the `--color-ill-*` colours, on nothing: the rules are in the note of 2026-12-29 at
+the top. Decorative: `aria-hidden`, because the title and the sentence sit beside every one.
 
 `SceneKey` is a union of string literals, not `string`, so a scene the server
 can send and the component does not draw is a **compile error** rather than a
@@ -130,6 +149,81 @@ illustrated with a generic sheet of paper is the same picture as a page about
 reviews, which is no picture at all — the whole point of a mark is that a
 returning reader recognises it before reading the title. So the parcel carries a
 declaration and a stamp, the stars sit under a lens, and the doorstep is empty.
+
+### What each drawing says
+
+| Scene | A stranger should say |
+|---|---|
+| `coffee` | Gifts for someone who loves coffee: a full cup with a coffee bean on it and a heart rising instead of steam. |
+| `cooking` | Gifts for someone who loves to cook: a happy cook in a chef's hat holding a steaming pot. |
+| `racing` | Gifts for a sim racer: hands on a racing wheel in front of a screen showing the track and the chequered finish. |
+| `has_everything` | What do you give someone who already has everything: an unimpressed king eyeing a present with a question mark. |
+| `dog` | Gifts for a dog or a dog lover: a dog holding a big bone with a bow on it. |
+| `photography` | Gifts for someone who loves taking photos: a camera with a printed portrait it has just made. |
+| `diy` | Gifts for someone who makes things themselves: a cordless drill at work on a home-made birdhouse. |
+| `outdoors` | Gifts for a hiker: someone with a big backpack and a walking stick climbing towards the flag on the summit. |
+| `gardening` | Gifts for someone who grows things in the garden: a watering can watering carrots in the soil. |
+| `plants` | Gifts for someone who loves houseplants: a big leafy plant in a pot with a plant sprayer beside it. |
+| `music` | Gifts for a music lover: someone enjoying music with eyes closed under big headphones. |
+| `reading` | Gifts for a bookworm: someone with glasses absorbed in a large open book. |
+| `gaming` | Gifts for a gamer: two hands playing on a game controller. |
+| `fitness` | Gifts for someone who works out: a smiling person lifting a barbell overhead. |
+| `travel` | Gifts for a traveller: a packed suitcase with a luggage tag and a plane taking off. |
+| `baking` | Gifts for someone who loves baking: a bowl of batter with a whisk, and the finished cupcake next to it. |
+| `someone` | A present for a person, nobody in particular: a smiling person holds a wrapped gift. |
+| `rights` | The law keeps the buyer and the money in balance: your legal rights when you buy something. |
+| `price_history` | A price over time: a chart that climbs and falls, with a price tag. |
+| `seller` | Who is really selling this? A shop counter with a question mark for a seller. |
+| `reviews` | Someone looks closely at star reviews before believing them. |
+| `refurbished` | A broken phone made good again: a cracked one, an arrow, and one with a tick. |
+| `shop_check` | Is this webshop real and safe? Check it before you buy. |
+| `phishing` | A message about your parcel on your phone is bait on a hook: a scam. |
+| `customs` | A customs officer stops a parcel at the border and there is something to pay. |
+| `gift_return` | A gift goes back to the shop. |
+| `missing_parcel` | The parcel should be at the front door, but it is not there. |
+| `money_gift` | Giving money as a present: a banknote in a red envelope tied with a bow. |
+| `handmade` | A home-made present: a jar of jam with a cloth lid, a bow, a handwritten heart label and a wooden spoon. |
+| `money_tree` | Giving money as a little tree with banknotes on its branches. |
+| `folded_note` | Folding a banknote into a little shirt to give as a present. |
+| `coin_jar` | Friends put coins in a jar together for one present. |
+| `treasure_map` | A treasure hunt: follow the route on the map to a hidden present. |
+| `coupon_book` | A booklet of vouchers for treats, with one torn out to use. |
+| `letter` | Sending someone a personal handwritten letter. |
+| `plant_cutting` | Giving a plant cutting that is growing roots in a glass of water, with a gift tag. |
+| `calendar_day` | One day on the calendar kept free for someone you love. |
+| `cat` | Gifts for a cat or a cat lover: a black cat sitting in the opened gift box. |
+| `partner` | Gifts for your partner: a couple inside a big heart, holding a present together. |
+| `mum` | Gifts for mum: a mother with her arm around her child, who holds out a tulip. |
+| `dad` | Gifts for dad: a bearded father carries his cheering child on his shoulders. |
+| `child` | Gifts for a child: a little girl with hair buns hugs her teddy bear. |
+| `baby` | Gifts for a newborn and the new parents: a baby with a dummy sits up in a pram. |
+| `grandparents` | Gifts for grandparents: a white-haired couple on a big red sofa hold a present together. |
+| `siblings` | Gifts for a brother or sister: a girl with her arm around her little brother, in matching striped jumpers. |
+| `friend` | Gifts for a friend: two friends give each other a high five. |
+| `colleague` | A gift for a colleague: at a desk with a laptop, a woman with a work badge gives a coworker a present. |
+| `host` | What to bring your host: a guest arrives with a bottle with a bow while the host waves in the open doorway. |
+| `teacher` | Gifts for a teacher: a teacher in front of the blackboard holds up an apple. |
+| `home_office` | Gifts for someone who works from home: a person at a laptop with a mug, inside a house. |
+| `building_blocks` | Gifts for someone who loves building with bricks: a person behind a brick wall holds up the next brick. |
+| `crafts` | Gifts for someone who makes things: a ball of wool becoming a knitted hat. |
+| `student` | Gifts for a student: a young person with a big backpack carries a stack of books. |
+| `graduation` | A gift for someone who has just graduated: a person in cap and gown holds up a diploma. |
+| `smart_home` | Smart home gifts: a house with a wireless signal, and a phone that switches on the light. |
+| `sinterklaas` | Sinterklaas, with his mitre, white beard and staff. |
+| `gift_card` | A gift card with money on it, given with a ribbon and bow. |
+| `halloween` | Halloween: a carved pumpkin and sweets. |
+| `costume` | Dressing up: a child in a lion costume. |
+| `christmas_market` | A Christmas market stall with a hot drink and gingerbread, next to a Christmas tree. |
+| `wish_list` | A wish list on which one wish is ticked off and has become a present. |
+| `repair` | A broken toaster is being mended instead of replaced. |
+| `private_sale` | One person sells a second-hand lamp directly to another person for money. |
+| `subscription` | A payment that comes back automatically on the calendar: a subscription. |
+| `late_delivery` | Your parcel is travelling at a snail's pace and is late. |
+| `payment` | Paying safely by bank card. |
+| `trust_mark` | This webshop has an official quality seal. |
+| `fast_delivery` | A delivery van races along: very fast delivery. |
+| `black_friday` | Black Friday: a black shopping bag with a big discount tag. |
+| `article` | An article: a folded newspaper page with a picture of a present. |
 
 ### Eight were redrawn before they shipped, and that is the process
 
@@ -210,7 +304,7 @@ Markdown parser), so a picture inside one is a token like everything else the wr
 **On a paragraph of its own.** `ProseCards::blocks()` turns that paragraph into a block with no
 html, no products and `figure: "coin_jar"`, and `Guides/Show.tsx` draws it with the same
 `SceneIllustration` as the cover, wider because it sits in the reading column. Same viewBox, same
-stroke, same accent wash: a figure and the cover are one hand, which is the whole reason this reuses
+colours: a figure and the cover are one hand, which is the whole reason this reuses
 the scene vocabulary instead of introducing image files. There is nothing to host, nothing to
 resize, and a palette change redraws the figures with the rest of the site.
 

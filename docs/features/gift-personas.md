@@ -146,6 +146,9 @@ Or the same three steps through [the editorial API](editorial-api.md), with `kin
 Added 2026-08-30. `cove_plans.scene` and `daily_pick_sets.scene`, nullable, string plus a CHECK,
 cast to `App\Enums\CoveScene` on both models.
 
+> **2026-12-29:** the drawings are flat shapes in their own colours now, no strokes, no `currentColor`;
+> the rules are in [cove-scenes.md](cove-scenes.md).
+
 **The cover is a drawing, not a product photograph** — why, in [cove-scenes.md](cove-scenes.md).
 
 `SceneIllustration` draws it instead, in the same language as `CoveIllustration` and

@@ -52,7 +52,7 @@ export default function GuidesIndex({ guides }: Props) {
                             <Link href={guide.url} className="group text-ink hover:text-accent">
                                 <SceneIllustration
                                     name={guide.scene}
-                                    className="h-28 w-full text-ink-soft transition group-hover:text-accent"
+                                    className="h-32 w-full"
                                 />
                                 <h2 className="mt-3 font-medium group-hover:underline">
                                     {guide.title}

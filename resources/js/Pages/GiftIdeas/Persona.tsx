@@ -129,7 +129,7 @@ export default function Persona({
                         {persona.blurb && <p className="mt-3 max-w-3xl text-lg text-ink-soft">{persona.blurb}</p>}
                     </div>
 
-                    <SceneIllustration name={persona.scene} className="h-20 w-24 shrink-0 text-ink-soft sm:h-40 sm:w-52" />
+                    <SceneIllustration name={persona.scene} className="h-20 w-28 shrink-0 sm:h-40 sm:w-56" />
                 </div>
 
                 <div className="mt-5 flex flex-wrap items-center gap-3">

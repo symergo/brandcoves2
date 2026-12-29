@@ -1,41 +1,29 @@
 /**
- * The homepage hero drawing since 2026-10-05: one wrapped present.
+ * The site's main picture: one wrapped present, a heart on its tag.
  *
- * Taken from the Koraal proposal the owner chose (the palettes page), where it
- * stood on the coral band between a blush and a peach circle, and asked for in
- * place of the line drawing of shops, a cove and two people
- * (`SharedCoveIllustration`, 2026-09-26 to 2026-10-05). That drawing told the
- * strategy in one line; this one is a picture of the thing itself, in colour,
- * which is what the livelier palette wanted from the first thing on the page.
+ * Redrawn 2026-12-29 with the Cove scenes and in the same hand and colours
+ * (docs/features/cove-scenes.md). The viewBox is cropped to the present, so its
+ * size on the page is the size of the class it is given.
  *
- * Filled from the tokens (`accent`, `accent-dark`, `peach`, `ink`), so it
- * follows the palette rather than carrying its own colours. The box was white
- * until the owner asked for a colour fill (2026-10-05): a red box, a darker
- * lid, and a light ribbon and bow.
+ * `onOrange`: the ribbon is white on the orange hero colour, where an orange one
+ * would leave two loose halves of a box.
  *
  * `aria-hidden`, like every drawing on the site: the headline beside it says
  * what the page is.
  */
-export default function HeroGift({ className }: { className?: string }) {
+export default function HeroGift({ className, onOrange = false }: { className?: string; onOrange?: boolean }) {
+    const ribbon = onOrange ? 'fill-white' : 'fill-ill-orange'
+
     return (
-        <svg
-            viewBox="0 0 100 90"
-            fill="none"
-            strokeWidth={3}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-            focusable="false"
-            className={`stroke-ink ${className ?? 'h-auto w-full'}`}
-        >
-            {/* The box. */}
-            <rect x="14" y="38" width="72" height="46" rx="5" className="fill-accent" />
-            {/* The lid. */}
-            <rect x="8" y="26" width="84" height="14" rx="4" className="fill-accent-dark" />
-            {/* The ribbon, down the lid and the box. */}
-            <rect x="45" y="26" width="10" height="58" className="fill-peach" />
-            {/* The bow. */}
-            <path d="M50 26c-6-14-22-18-24-8s14 8 24 8zm0 0c6-14 22-18 24-8s-14 8-24 8z" className="fill-peach" />
+        <svg viewBox="136 16 368 432" aria-hidden="true" focusable="false" className={className ?? 'h-auto w-full'}>
+            <path className="fill-ill-red" d="M176 240h288v184a16 16 0 0 1-16 16H192a16 16 0 0 1-16-16z"/>
+            <path className="fill-ill-red-dark" d="M352 240h112v184a16 16 0 0 1-16 16h-96z"/>
+            <rect className="fill-ill-red" x="144" y="168" width="352" height="80" rx="8"/>
+            <path className={ribbon} d="M288 168h64v272h-64z"/>
+            <path className={ribbon} fillRule="evenodd" d="M320 176h-80a76 76 0 1 1 80-76zM280 136v-36a40 40 0 1 0-40 36zM320 176h80a76 76 0 1 0-80-76zM360 136v-36a40 40 0 1 1 40 36z"/>
+            <path className="fill-none stroke-ill-ink" d="M352 208L400 264" strokeWidth="10" strokeLinecap="round"/>
+            <path className="fill-ill-peach" d="M384 272l32-24 32 24v112a8 8 0 0 1-8 8h-48a8 8 0 0 1-8-8z"/>
+            <path className="fill-ill-red" d="M416 360l-22-24a14 14 0 0 1 22-18a14 14 0 0 1 22 18z"/>
         </svg>
     )
 }

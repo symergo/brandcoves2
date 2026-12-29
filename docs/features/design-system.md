@@ -216,6 +216,8 @@ coloured present on gold and cream circles.
 - **The last call to action is a red card** ("Begin je eerste Cove."): white type, a larger
   heading, the `light` button with an arrow and the present on a cream circle (owner: "more
   captivating"). It was a faint accent wash, which came out pink and quiet.
+- **2026-12-29:** the present was redrawn with all Cove drawings and stands on nothing; rules in
+  [cove-scenes.md](cove-scenes.md). Before that:
 - **The present** (`HeroGift`) is filled: a red box, a darker red lid, a cream ribbon and bow, on a
   gold and a cream circle (owner: "a colour fill", "gold or a light colour" for the circles).
 - **The logo tile** in `public/icons/giftcoves.svg` is `#7a1414`, a dark red (first nearly black, `#1c1412`; the owner asked for dark red), with the white cove
@@ -668,6 +670,7 @@ Owner: "Are there other ways to streamline design, reuse code, simplify ux?" the
 
 - **Buttons and fields**: 33 hand-written red buttons and 50 hand-written fields moved onto `buttonClasses` and `fieldClasses` by a script (plain `className` strings only; template literals were left). A field is cream everywhere now.
 - **`chipClasses`** lives in `Button.tsx` beside them: the recipe for anything tapped from a set. The fifty-odd older pills were not migrated; each was tuned with the owner.
+- **2026-12-29:** `GiftArt` has no circles any more (owner: "No background"). Before that:
 - **`GiftArt`**: the wrapped present on its circles, one component instead of five copies (`scene` and `badge`).
 - **`GoogleSignIn`**: the Google button and its "of", shared by the login page and the popup.
 - **The sign-in popup is `Modal`** like every other popup, rendered only while open, and it closes itself once the visitor is signed in.

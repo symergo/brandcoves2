@@ -124,7 +124,7 @@ export default function Home({ today, amazonEvent = null, mine = null, latest = 
                 {pairs.length > 0 ? (
                     <HeroPairs pairs={pairs} origin={origin} />
                 ) : (
-                    <GiftArt className="max-w-[18rem] justify-self-center lg:max-w-sm" />
+                    <GiftArt onOrange className="max-w-[18rem] justify-self-center lg:max-w-sm" />
                 )}
             </section>
 
@@ -457,7 +457,7 @@ function LatestCoveRow({ cove }: { cove: LatestCove }) {
                     {cove.image ? (
                         <img src={cove.image} alt="" loading="lazy" className="h-full w-full object-contain p-1" />
                     ) : (
-                        <SceneIllustration name={cove.scene} className="h-11 w-auto text-accent" />
+                        <SceneIllustration name={cove.scene} className="h-11 w-auto" />
                     )}
                 </div>
                 <div className="min-w-0">
