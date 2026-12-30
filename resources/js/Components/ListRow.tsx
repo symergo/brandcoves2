@@ -179,7 +179,7 @@ function ListPicture({ covers, kind }: { covers: string[]; kind: ListKind | stri
 
     return (
         <span aria-hidden className={`flex ${pictureSize} shrink-0 items-center justify-center rounded-lg text-accent`}>
-            <ToolIcon name={kindIcons[(kind as ListKind) ?? 'mine'] ?? 'list'} className="h-7 w-7" duo />
+            <ToolIcon name={kindIcons[(kind as ListKind) ?? 'mine'] ?? 'list'} className="h-9 w-9" flat />
         </span>
     )
 }

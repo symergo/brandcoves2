@@ -430,7 +430,7 @@ function OpenWay({ icon, text, href }: { icon: ToolKey; text: string; href: stri
     return (
         <li>
             <Link href={href} className="group flex items-start gap-3 hover:text-ink">
-                <ToolIcon name={icon} className="mt-0.5 h-7 w-7 shrink-0 text-accent" duo />
+                <ToolIcon name={icon} className="mt-0.5 h-9 w-9 shrink-0 text-accent" flat />
                 <span className="underline decoration-line underline-offset-4 group-hover:decoration-ink">{text}</span>
             </Link>
         </li>

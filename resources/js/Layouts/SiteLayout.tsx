@@ -250,13 +250,13 @@ function Chrome({ children }: PropsWithChildren) {
     const gift = {
         href: `${base}/gift`,
         label: t('nav.gift'),
-        icon: <ToolIcon name="whisperer" className="h-5 w-5" />,
+        icon: <ToolIcon name="whisperer" className="h-6 w-6" flat />,
     }
 
     const discover = {
         href: `${base}/discover-cove`,
         label: t('nav.discover'),
-        icon: <CoveIcon name="compass" className="h-5 w-5" />,
+        icon: <CoveIcon name="compass" className="h-6 w-6" flat />,
         /*
          * One list without headings since 2026-10-03 (owner: remove the
          * sections "Elke dag" and "Coves"). The entries and their order stayed.
@@ -269,30 +269,30 @@ function Chrome({ children }: PropsWithChildren) {
                         // and from every "all" link (owner, 2026-10-02).
                         href: `${base}/${market.coveSegment}`,
                         label: t('nav.daily'),
-                        icon: <CoveIcon name="daily" className="h-5 w-5" />,
+                        icon: <CoveIcon name="daily" className="h-6 w-6" flat />,
                     },
                     discoverMenu.surprise && {
                         href: `${base}/surprise`,
                         label: t('nav.surprise'),
-                        icon: <CoveIcon name="surprise" className="h-5 w-5" />,
+                        icon: <CoveIcon name="surprise" className="h-6 w-6" flat />,
                     },
                     // Named as the page is named ("Gift ideas, by person").
                     discoverMenu.giftIdeas && {
                         href: `${base}/gift-ideas`,
                         label: t('nav.gift_ideas'),
-                        icon: <CoveIcon name="persona" className="h-5 w-5" />,
+                        icon: <CoveIcon name="persona" className="h-6 w-6" flat />,
                     },
                     discoverMenu.guides && {
                         href: `${base}/guides`,
                         label: t('nav.smart'),
-                        icon: <CoveIcon name="idea" className="h-5 w-5" />,
+                        icon: <CoveIcon name="idea" className="h-6 w-6" flat />,
                     },
                     // The same mark All Coves gives this band: what you read
                     // there comes from people, like Ask others.
                     discoverMenu.community && {
                         href: `${base}/coves/community`,
                         label: t('community.index_heading'),
-                        icon: <CoveIcon name="ask" className="h-5 w-5" />,
+                        icon: <CoveIcon name="ask" className="h-6 w-6" flat />,
                     },
                     /*
                      * The brands index. There is no page listing brands and
@@ -302,7 +302,7 @@ function Chrome({ children }: PropsWithChildren) {
                     discoverMenu.brands && {
                         href: `${base}/brands`,
                         label: t('nav.brands_shops'),
-                        icon: <CoveIcon name="brand" className="h-5 w-5" />,
+                        icon: <CoveIcon name="brand" className="h-6 w-6" flat />,
                     },
                     /*
                      * Only the entries with something behind them in this market
@@ -318,13 +318,13 @@ function Chrome({ children }: PropsWithChildren) {
     const myCoves = {
         href: `${base}/lists`,
         label: t('nav.lists'),
-        icon: <ToolIcon name="wishlist" className="h-5 w-5" />,
+        icon: <ToolIcon name="wishlist" className="h-6 w-6" flat />,
     }
 
     const help = {
         href: `${base}/help`,
         label: t('nav.help'),
-        icon: <ToolIcon name="help" className="h-5 w-5" />,
+        icon: <ToolIcon name="help" className="h-6 w-6" flat />,
     }
 
     const discoverHrefs = [

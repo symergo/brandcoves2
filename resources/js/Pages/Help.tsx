@@ -192,7 +192,7 @@ function Topic({ id, title, items }: { id: string; title: string; items: { icon:
                 {items.map((item) => (
                     <li key={item.text} className="flex gap-3">
                         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-accent">
-                            <ToolIcon name={item.icon} className="h-7 w-7" duo />
+                            <ToolIcon name={item.icon} className="h-9 w-9" flat />
                         </span>
                         <span className="text-ink-soft">{item.text}</span>
                     </li>

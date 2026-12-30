@@ -226,15 +226,21 @@ coloured present on gold and cream circles.
   vandaag" pill, the icon tiles on the help page, some cards) are now pink-ish, because they are
   this red at 5 to 10%. Moving them to an orange or neutral wash is a sweep over many components.
 
-**Icons are duotone where they stand alone** (owner, 2026-10-05, chosen from five styles on a
-proposal page: one colour, filled with a line, duotone, coloured tiles, two line colours). `ToolIcon`
-and `CoveIcon` take `duo`: a soft copy of the drawing sits just behind the line, offset 1.4 units
-down and right, in gold (`tint`) or apricot (`apricot`), picked from the icon's name so the same icon
-is the same colour everywhere. Used on the large icons only: the homepage cards, the help and how-it-
-works lists, the empty states, the Gift Cove and search-landing tool cards, the Find a gift ways, the
-list rows. Those used to sit on a `bg-accent/10` tile, which with a pure red was a pink square; the
-tile is gone and the icon is drawn larger in its place, so nothing moves. The small icons (menu,
-buttons, beside a list's name) stay one colour: at 16 to 20px the second colour is a smudge.
+**Flat icons where they stand alone** (owner, 2026-12-30: "check other icons on giftcoves to make them
+in the same style" as the new Cove drawings). `ToolIcon` and `CoveIcon` take `flat`: a drawing in flat
+shapes and the `ill-*` colours, from `Components/flatIcons.tsx`. It replaced the duotone of 2026-10-05 (a
+gold or apricot copy behind the line), which looked like another site beside the drawings.
+
+- **Where:** 24 px and up, beside words, where the icon names a thing: the header's three entries, the
+  Discover and account menus, the help and how-it-works lists, the home page's four ways, Find a gift's
+  ways, the Gift Cove and search-landing cards, My Coves' headings and rows, the empty states, the games.
+- **Where not:** inside a button or a chip, in a line of small text, and every control (close, chevron,
+  plus, edit, the bell with a count, the saved heart). Those stay the one-colour line drawing: they take
+  their button's colour and state, and at 16 to 20 px a second colour is a smudge.
+- **How they are drawn:** 48 unit grid, three to eight shapes, one object with at most one helper,
+  readable at 28 px, nothing behind it, white and peach enclosed. Icons of neighbouring tools differ in
+  outline: `help` is a life ring because a question mark in a bubble is already `quiz` and `ask`.
+- A new tool gets both: the line in `paths`, and the flat one. Without a flat one the line shows.
 
 *(Koraal, below, is what this replaced.)*
 

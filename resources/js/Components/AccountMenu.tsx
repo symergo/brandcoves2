@@ -14,7 +14,7 @@ function Row({ icon, children }: { icon: ToolKey; children: ReactNode }) {
     return (
         <>
             <span className="shrink-0 text-accent">
-                <ToolIcon name={icon} className="h-5 w-5" />
+                <ToolIcon name={icon} className="h-6 w-6" flat />
             </span>
             <span className="min-w-0 flex-1">{children}</span>
         </>

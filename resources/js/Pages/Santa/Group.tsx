@@ -120,7 +120,7 @@ export default function SantaGroup({ group, isOrganiser, members, me, myLists, i
                             href={`${base}/me/${me.joinToken}`}
                             className="mt-6 flex items-center gap-4 rounded-card border border-line bg-card p-4 transition hover:border-ink"
                         >
-                            <ToolIcon name="santa" className="h-9 w-9 shrink-0 text-accent" duo />
+                            <ToolIcon name="santa" className="h-9 w-9 shrink-0 text-accent" flat />
                             <span className="min-w-0 flex-1">
                                 <span className="block font-medium">
                                     {me.revealed ? t('santa.you_have', { name: me.giftee.name }) : t('santa.reveal_title')}

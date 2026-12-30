@@ -232,7 +232,7 @@ function SearchToListCard({
 
     return (
         <div className={`${wayCard} mt-4 hover:border-line`}>
-            <WayHead icon={<ToolIcon name="search" className="h-7 w-7" duo />} title={t('gift.way_search')} />
+            <WayHead icon={<ToolIcon name="search" className="h-9 w-9" flat />} title={t('gift.way_search')} />
             {recipient !== null ? (
                 <>
                     <span className="mt-1 text-sm text-ink-soft">{t('gift.way_search_hint', { name: recipient.name })}</span>
@@ -792,7 +792,7 @@ export default function GiftWizard(props: Props) {
             {forMe ? (
                 <span className={`flex items-center gap-3 rounded-card border px-5 py-3 text-base font-medium ${choiceState(true)}`}>
                     <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-accent">
-                        <ToolIcon name="wishlist" className="h-6 w-6" duo />
+                        <ToolIcon name="wishlist" className="h-8 w-8" flat />
                     </span>
                     {t('gift.who_me')}
                     <ChoiceCheck on />
@@ -1003,7 +1003,7 @@ export default function GiftWizard(props: Props) {
                                 onClick={useMe}
                                 className={`col-span-2 flex items-center gap-3 rounded-card border px-5 py-4 text-left text-lg font-semibold transition ${choiceState(forMe)}`}
                             >
-                                <ToolIcon name="wishlist" className="h-7 w-7 shrink-0 text-accent" duo />
+                                <ToolIcon name="wishlist" className="h-9 w-9 shrink-0 text-accent" flat />
                                 <span className="flex-1">{t('gift.who_me')}</span>
                                 <ChoiceCheck on={forMe} />
                             </button>
@@ -1053,7 +1053,7 @@ export default function GiftWizard(props: Props) {
                       straight on the list.
                     */}
                     <Link href={swipeHref} className={`${wayCard} mt-4`}>
-                        <WayHead icon={<ToolIcon name="swipe" className="h-7 w-7" duo />} title={t('gift.way_swipe')} />
+                        <WayHead icon={<ToolIcon name="swipe" className="h-9 w-9" flat />} title={t('gift.way_swipe')} />
                         <span className="mt-1 text-sm text-ink-soft">{t(own('gift.way_swipe_hint'))}</span>
                         <span className="mt-auto pt-4 text-sm font-medium text-accent-dark">{t('gift.way_swipe_cta')} →</span>
                     </Link>
@@ -1077,20 +1077,20 @@ export default function GiftWizard(props: Props) {
                             }}
                             className={wayCard}
                         >
-                            <WayHead icon={<ToolIcon name="suggestions" className="h-7 w-7" duo />} title={t('gift.way_questions')} />
+                            <WayHead icon={<ToolIcon name="suggestions" className="h-9 w-9" flat />} title={t('gift.way_questions')} />
                             <span className="mt-1 text-sm text-ink-soft">{t(own('gift.way_questions_hint'))}</span>
                             <span className="mt-auto pt-4 text-sm font-medium text-accent-dark">{t('gift.way_questions_cta')} →</span>
                         </button>
 
                         <Link href={tasteHref} className={wayCard}>
-                            <WayHead icon={<ToolIcon name="taste" className="h-7 w-7" duo />} title={t('gift.way_taste')} />
+                            <WayHead icon={<ToolIcon name="taste" className="h-9 w-9" flat />} title={t('gift.way_taste')} />
                             <span className="mt-1 text-sm text-ink-soft">{t(own('gift.way_taste_hint'))}</span>
                             <span className="mt-auto pt-4 text-sm font-medium text-accent-dark">{t('gift.way_taste_cta')} →</span>
                         </Link>
 
                         {types.length > 0 && (
                             <div className={`${wayCard} sm:col-span-2 lg:col-span-1`}>
-                                <WayHead icon={<ToolIcon name="people" className="h-7 w-7" duo />} title={t('gift.way_types')} />
+                                <WayHead icon={<ToolIcon name="people" className="h-9 w-9" flat />} title={t('gift.way_types')} />
                                 <span className="mt-1 text-sm text-ink-soft">{t('gift.personas_hint')}</span>
                                 {/* A list to pick from: the persona Coves for this kind of person first. */}
                                 <label className="mt-auto block pt-4">
@@ -1133,7 +1133,7 @@ export default function GiftWizard(props: Props) {
                           for a saved person, because it may make that list.
                         */}
                         <div className={wayCard}>
-                            <WayHead icon={<CoveIcon name="ask" className="h-7 w-7" duo />} title={t('gift.way_ask')} />
+                            <WayHead icon={<CoveIcon name="ask" className="h-9 w-9" flat />} title={t('gift.way_ask')} />
                             <span className="mt-1 text-sm text-ink-soft">{t('gift.way_ask_hint')}</span>
                             <span className="mt-auto flex flex-col items-start gap-2 pt-4 text-sm font-medium text-accent-dark">
                                 <Link href={askHref} onClick={stashForAsk} className="hover:text-ink">

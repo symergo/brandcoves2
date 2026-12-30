@@ -278,9 +278,9 @@ export default function GiftCove({
                                             <div className="flex items-start justify-between gap-3">
                                                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-accent transition group-hover:text-accent-dark">
                                                     {'tool' in card.icon ? (
-                                                        <ToolIcon name={card.icon.tool} className="h-7 w-7" duo />
+                                                        <ToolIcon name={card.icon.tool} className="h-9 w-9" flat />
                                                     ) : (
-                                                        <CoveIcon name={card.icon.cove} className="h-7 w-7" duo />
+                                                        <CoveIcon name={card.icon.cove} className="h-9 w-9" flat />
                                                     )}
                                                 </span>
                                                 {/*

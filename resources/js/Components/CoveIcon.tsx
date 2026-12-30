@@ -1,5 +1,5 @@
-import { DuoLayer } from './ToolIcon'
 import type { ReactNode } from 'react'
+import { flatCoves } from './flatIcons'
 
 export type CoveKey = 'daily' | 'surprise' | 'idea' | 'persona' | 'occasion' | 'brand' | 'shop' | 'all' | 'ask' | 'dial' | 'compass'
 
@@ -155,8 +155,16 @@ const paths: Record<CoveKey, ReactNode> = {
     ),
 }
 
-/** `duo`: the duotone layer behind the line, as on `ToolIcon` (2026-10-05). */
-export default function CoveIcon({ name, className, duo = false }: { name: CoveKey; className?: string; duo?: boolean }) {
+/** `flat`: the drawing in the flat shapes of the Cove drawings, as on `ToolIcon` (2026-12-30). */
+export default function CoveIcon({ name, className, flat = false }: { name: CoveKey; className?: string; flat?: boolean }) {
+    if (flat && flatCoves[name]) {
+        return (
+            <svg viewBox="0 0 48 48" className={className ?? 'h-8 w-8'} aria-hidden="true" focusable="false">
+                {flatCoves[name]}
+            </svg>
+        )
+    }
+
     return (
         <svg
             viewBox="0 0 24 24"
@@ -169,7 +177,6 @@ export default function CoveIcon({ name, className, duo = false }: { name: CoveK
             focusable="false"
             className={className ?? 'h-6 w-6'}
         >
-            {duo && <DuoLayer name={name}>{paths[name]}</DuoLayer>}
             {paths[name]}
         </svg>
     )

@@ -65,7 +65,7 @@ export default function HowItWorks({ backUrl }: { backUrl: string }) {
                               are reading belongs to the card they pressed.
                             */}
                             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-accent">
-                                <ToolIcon name={tool} className="h-7 w-7" duo />
+                                <ToolIcon name={tool} className="h-9 w-9" flat />
                             </span>
                             <h2 className="font-medium">{t(`gift_cove.${tool}_title`)}</h2>
                         </div>

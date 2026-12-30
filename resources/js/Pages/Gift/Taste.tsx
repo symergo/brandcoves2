@@ -130,7 +130,7 @@ export default function Taste(props: Props) {
                 className="max-w-2xl"
                 icon={
                     <span className="mr-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-accent">
-                        <ToolIcon name="taste" className="h-8 w-8" duo />
+                        <ToolIcon name="taste" className="h-10 w-10" flat />
                     </span>
                 }
                 title={t('gift.taste.title')}

@@ -295,6 +295,6 @@ function Picture({ cove, icon, className, small = false }: { cove: Cove; icon: C
     return cove.scene ? (
         <SceneIllustration name={cove.scene as SceneKey} className={`w-auto ${small ? 'h-10' : 'h-24'}`} />
     ) : (
-        <CoveIcon name={icon} className={`text-accent ${small ? 'h-7 w-7' : 'h-16 w-16'}`} />
+        <CoveIcon name={icon} className={small ? 'h-9 w-9' : 'h-20 w-20'} flat />
     )
 }

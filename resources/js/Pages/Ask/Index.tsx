@@ -327,7 +327,7 @@ export default function AskIndex({
                 */}
                 <div className="flex items-center gap-3">
                     <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-accent">
-                        <CoveIcon name="ask" className="h-9 w-9" duo />
+                        <CoveIcon name="ask" className="h-9 w-9" flat />
                     </span>
                     <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight">{t('ask.title')}</h1>
                 </div>

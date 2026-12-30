@@ -307,7 +307,7 @@ function SectionHeading({ id, label, count, hint, icon }: { id: string; label: s
            than beside it: see InfoTip. */
         <div className="flex flex-wrap items-center gap-1">
             <h2 id={id} className="gc-display flex items-center gap-2 text-2xl">
-                {icon && <ToolIcon name={icon} className="h-5 w-5 text-accent" />}
+                {icon && <ToolIcon name={icon} className="h-8 w-8" flat />}
                 {label} <span className="text-ink-soft">{n(count)}</span>
             </h2>
             <InfoTip>{hint}</InfoTip>
@@ -356,7 +356,7 @@ function SavedCoveListRow({ cove }: { cove: SavedCoveRow }) {
                         <img src={cove.image} alt="" loading="lazy" className={pictureBox} />
                     ) : (
                         <span aria-hidden className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg text-accent">
-                            <ToolIcon name="gift" className="h-7 w-7" duo />
+                            <ToolIcon name="gift" className="h-9 w-9" flat />
                         </span>
                     )
                 }

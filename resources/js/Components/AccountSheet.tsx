@@ -65,7 +65,7 @@ export default function AccountSheet({
                 className={`flex min-h-11 items-center gap-2.5 py-2 ${isHere(href) ? 'font-medium text-accent' : ''}`}
             >
                 <span className="shrink-0 text-accent">
-                    <ToolIcon name={icon} className="h-5 w-5" />
+                    <ToolIcon name={icon} className="h-6 w-6" flat />
                 </span>
                 <span>{text}</span>
             </Link>
@@ -123,7 +123,7 @@ export default function AccountSheet({
                         <li>
                             <a href="/admin" className="flex min-h-11 items-center gap-2.5 py-2">
                                 <span className="shrink-0 text-accent">
-                                    <ToolIcon name="admin" className="h-5 w-5" />
+                                    <ToolIcon name="admin" className="h-6 w-6" flat />
                                 </span>
                                 <span>{t('nav.admin')}</span>
                             </a>
@@ -142,7 +142,7 @@ export default function AccountSheet({
                                 className="flex min-h-11 w-full items-center gap-2.5 py-2 text-left"
                             >
                                 <span className="shrink-0 text-accent">
-                                    <ToolIcon name="signout" className="h-5 w-5" />
+                                    <ToolIcon name="signout" className="h-6 w-6" flat />
                                 </span>
                                 <span>{t('nav.sign_out')}</span>
                             </button>
@@ -151,7 +151,7 @@ export default function AccountSheet({
                         <li>
                             <SignInLink onNavigate={onClose} className="flex min-h-11 items-center gap-2.5 py-2">
                                 <span className="shrink-0 text-accent">
-                                    <ToolIcon name="signin" className="h-5 w-5" />
+                                    <ToolIcon name="signin" className="h-6 w-6" flat />
                                 </span>
                                 <span>{t('nav.sign_in')}</span>
                             </SignInLink>

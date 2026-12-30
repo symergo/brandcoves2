@@ -139,7 +139,7 @@ export default function ListItemCard({
                         // the list rows (design-system.md, owner 2026-11-08).
                         className="flex h-16 w-16 shrink-0 items-center justify-center text-accent lg:h-20 lg:w-20"
                     >
-                        <ToolIcon name="search" className="h-9 w-9 lg:h-10 lg:w-10" duo />
+                        <ToolIcon name="search" className="h-9 w-9 lg:h-10 lg:w-10" flat />
                     </a>
                 )}
 
