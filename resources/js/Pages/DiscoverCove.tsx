@@ -13,6 +13,8 @@ interface Cove {
     title: string
     intro: string | null
     url: string
+    /** Never null: the server sends the kind's default. */
+    scene: SceneKey
     searches: number
 }
 
@@ -285,15 +287,19 @@ export default function DiscoverCove({ urls, coves, personas, forWhom, today, da
                             <li key={cove.url}>
                                 <Link
                                     href={cove.url}
-                                    className="flex h-full flex-col rounded-card border border-line bg-card p-4 transition hover:border-ink"
+                                    className="flex h-full items-center gap-4 rounded-card border border-line bg-card p-4 transition hover:border-ink"
                                 >
-                                    <h3 className="font-medium text-ink">{cove.title}</h3>
-                                    {cove.intro && <p className="mt-2 line-clamp-2 text-sm text-ink-soft">{cove.intro}</p>}
-                                    {cove.searches > 0 && (
-                                        <span className="mt-auto pt-3 text-xs text-ink-soft">
-                                            {t('home.coves_volume', { count: n(cove.searches) })}
-                                        </span>
-                                    )}
+                                    {/* The article's drawing, as on /guides (owner, 2026-12-30). */}
+                                    <SceneIllustration name={cove.scene} className="h-16 w-22 shrink-0" />
+                                    <div className="min-w-0">
+                                        <h3 className="font-medium text-ink">{cove.title}</h3>
+                                        {cove.intro && <p className="mt-1 line-clamp-2 text-sm text-ink-soft">{cove.intro}</p>}
+                                        {cove.searches > 0 && (
+                                            <span className="mt-2 block text-xs text-ink-soft">
+                                                {t('home.coves_volume', { count: n(cove.searches) })}
+                                            </span>
+                                        )}
+                                    </div>
                                 </Link>
                             </li>
                         ))}

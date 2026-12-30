@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Enums\CoveScene;
 use App\Models\CommunityQuestion;
 use App\Models\DailyPick;
 use App\Models\DailyPickSet;
@@ -325,7 +326,7 @@ class DiscoverCoveController extends Controller
             ->published()
             ->orderByDesc('published_at')
             ->limit(self::COVES)
-            ->get(['id', 'kind', 'slug', 'theme_title', 'theme_blurb', 'source_volume'])
+            ->get(['id', 'kind', 'slug', 'theme_title', 'theme_blurb', 'scene', 'source_volume'])
             ->map(fn (DailyPickSet $guide): array => [
                 'title' => $guide->theme_title,
                 // A card blurb, not an article: tokens flattened to their
@@ -334,6 +335,8 @@ class DiscoverCoveController extends Controller
                 // target fighting its parent.
                 'intro' => app(CoveMarkup::class)->plain($guide->theme_blurb),
                 'url' => $current->url($guide->kind->path((string) $guide->slug, $current->get())),
+                // The article's own drawing, as on /guides, and never null.
+                'scene' => ($guide->scene ?? CoveScene::defaultFor($guide->kind))->value,
                 // Why the Cove exists, and a fact no competitor has.
                 'searches' => $guide->source_volume,
             ])

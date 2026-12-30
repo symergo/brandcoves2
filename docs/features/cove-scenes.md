@@ -299,6 +299,7 @@ drawings meaning different things must not be the same drawing.
 | `/gift-ideas` | Each persona card |
 | `/gift-ideas/{slug}` | The persona itself |
 | `/` and `/discover` | The persona band |
+| `/discover-cove` | The Slim kopen band too (owner, 2026-12-30): the cards were text only under a band of drawn ones |
 | `/guides` | Each article card |
 | `/guides/{slug}` | The article — **advice only** |
 

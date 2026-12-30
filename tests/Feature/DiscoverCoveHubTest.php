@@ -123,6 +123,8 @@ class DiscoverCoveHubTest extends TestCase
                 ->where('coves.0.title', 'De nieuwste')
                 ->where('coves.1.title', 'De oudste')
                 ->where('coves.0.url', '/be-nl/guides/nieuwste')
+                // Its drawing, or the kind's default: never a card without one.
+                ->whereNot('coves.0.scene', null)
             );
     }
 

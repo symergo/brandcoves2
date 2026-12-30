@@ -44,7 +44,8 @@ final class CoveCaches
     /** The Discover page's Cove bands (today, the days before, personas, guides). */
     public static function discoverKey(Market $market): string
     {
-        return 'bc:discover:'.$market->value;
+        // v2 (2026-12-30): the guides carry their drawing.
+        return 'bc:discover:v2:'.$market->value;
     }
 
     /** The newest Coves of one rail band. */

@@ -489,7 +489,7 @@ per visitor is in any of them (saved state and sign-in come from the shared prop
 | `CoveRail`: newest Coves of a band | `bc:cove-rail:coves:{market}:{band}` | 30 min | one more than shown, the Cove being read dropped in PHP |
 | `CoveRail`: a season's parts | `bc:cove-rail:series:{cove id}` | 30 min | a new part is published a few times a year; wrapped in an array because `remember()` treats a cached null as a miss, and null is the answer for most Coves |
 | `/coves`, every section | `bc:coves:{market}` | 10 min | the community band changes without a build; ten minutes is a short wait on an overview |
-| Discover: today, earlier days, personas, guides | `bc:discover:{market}` | 10 min | today's finds are filtered on stock inside it; a sold-out find can stay ten minutes on a hub card |
+| Discover: today, earlier days, personas, guides | `bc:discover:v2:{market}` | 10 min | today's finds are filtered on stock inside it; a sold-out find can stay ten minutes on a hub card |
 | Discover: the surprise pool (ids) | `bc:discover:{market}:surprise-pool` | 10 min | the draw from it stays per request, so the band still differs per visit |
 | Brand page: Coves mentioning the brand | `bc:brand:coves:{market}:{slug}` | 1 h | a regex over every published article per view; changes when an article is published |
 | Brand page: related brands; `/brands` | `bc:brand:related:{market}:{slug}`, `bc:brands:{market}` | 30 min | `brand_stats` is rebuilt nightly |
