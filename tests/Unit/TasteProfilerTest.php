@@ -180,6 +180,27 @@ class TasteProfilerTest extends TestCase
     }
 
     #[Test]
+    public function none_of_both_turns_both_cards_down(): void
+    {
+        $coffee = $this->card(['interest:coffee']);
+
+        $profile = $this->profiler()->profile([
+            TasteChoice::pair($coffee, $this->card(['interest:music']), $coffee->id),
+            TasteChoice::neither($this->card(['interest:gaming', 'interest:tech']), $this->card(['interest:gaming', 'interest:coffee'])),
+            TasteChoice::neither($this->card(['interest:gaming']), $this->card(['interest:reading'])),
+        ]);
+
+        // Shared by both cards of a round, counted once: two rounds, not three.
+        $this->assertSame(-2.0, $profile->scores['gaming']);
+        $this->assertSame(-1.0, $profile->scores['tech']);
+        $this->assertSame(0.0, $profile->scores['coffee']);
+        // Turned down twice is avoided, once is not.
+        $this->assertSame(['gaming'], $profile->avoid);
+        $this->assertSame(3, $profile->answered);
+        $this->assertNull($profile->budgetMin);
+    }
+
+    #[Test]
     public function the_price_band_is_the_middle_of_what_was_picked_widened_and_rounded(): void
     {
         $choices = [];

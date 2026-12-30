@@ -663,9 +663,49 @@ main h1:not(.vc-condensed) {
 .gc-leaf b { display: block; padding: 4px 0; background: var(--color-accent); color: #fff; font-size: 12px; font-weight: 600; }
 .gc-leaf span { display: block; padding: 6px 0 10px; font-family: 'GC Display', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 44px; line-height: 1; }
 
+/* The buttons of This or that (PlayButtons.tsx, owner 2026-12-30): keys that go down when pressed. */
+.gc-key {
+    --edge: var(--color-line);
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 54px; padding: 6px 12px 6px 9px; margin-bottom: 5px;
+    border-radius: 16px; background: #fff; color: var(--color-ill-ink); box-shadow: 0 5px 0 var(--edge); overflow: hidden; cursor: pointer; text-align: left;
+    font-family: 'GC Display', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 17px; line-height: 1; transition: transform .1s ease-out, box-shadow .1s ease-out;
+}
+@media (min-width: 640px) { .gc-key { gap: 9px; padding: 6px 18px 6px 12px; font-size: 20px; } }
+.gc-key:not(:disabled):active { transform: translateY(5px); box-shadow: 0 0 0 var(--edge); }
+.gc-key:disabled { cursor: default; }
+.gc-key g { transform-box: fill-box; transform-origin: 50% 100%; transition: transform .2s ease-out; }
+.gc-key-neither { --edge: #e2c9ae; }
+.gc-key-neither:active .gc-key-left { transform: translate(-3px, 5px) rotate(-16deg); }
+.gc-key-neither:active .gc-key-right { transform: translate(3px, 5px) rotate(16deg); }
+.gc-key-result { --edge: #e8b577; background: var(--color-ill-peach); }
+.gc-key-result.is-open { --edge: #861b1b; background: var(--color-accent); color: #fff; animation: gc-key-open .45s ease-out; }
+.gc-key-result.is-open .gc-key-lid { transform: translateY(-5px) rotate(-9deg); }
+.gc-key-fill { position: absolute; inset: 0 auto 0 0; background: var(--color-ill-orange); transition: width .3s ease-out; }
+@keyframes gc-key-open { 40% { transform: translateY(-7px) rotate(-1.5deg); } 70% { transform: translateY(1px) rotate(1deg); } }
+@media (hover: hover) {
+    .gc-key:not(:disabled):hover { transform: translateY(-2px); box-shadow: 0 7px 0 var(--edge); }
+    .gc-key:not(:disabled):hover:active { transform: translateY(5px); box-shadow: 0 0 0 var(--edge); }
+    .gc-key-neither:hover .gc-key-left { transform: rotate(-9deg); }
+    .gc-key-neither:hover .gc-key-right { transform: rotate(9deg); }
+    .gc-key-result.is-open:hover .gc-key-lid { transform: translateY(-8px) rotate(-16deg); }
+}
+.gc-noidea { display: inline-flex; flex: none; align-items: center; gap: 7px; min-height: 44px; color: var(--color-ink-soft); font-size: 14px; font-weight: 500; cursor: pointer; }
+.gc-noidea span {
+    display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50% 50% 50% 4px; background: var(--color-ill-peach); color: var(--color-ill-ink);
+    font-family: 'GC Display', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 17px; line-height: 1; transition: transform .18s ease-out;
+}
+@media (hover: hover) { .gc-noidea:hover { color: var(--color-ink); } .gc-noidea:hover span { transform: rotate(-14deg) scale(1.1); } }
+
+/* What happens to the pair: the chosen one steps forward, a refused one drops off the table. */
+.gc-chosen, .gc-dropped { transition: transform .26s ease-in, opacity .26s ease-in; }
+.gc-chosen { transform: scale(1.03); box-shadow: 0 0 0 4px var(--color-accent); }
+.gc-dropped { transform: translateY(46px) rotate(5deg); opacity: 0; }
+.gc-dropped:first-child { transform: translateY(46px) rotate(-5deg); }
+
 @media (prefers-reduced-motion: reduce) {
     .gc-deal { animation: none; }
     .gc-pick { transition: none; }
+    .gc-key, .gc-key *, .gc-noidea span, .gc-chosen, .gc-dropped { transition: none; animation: none; }
 }
 
 /* Inner pages (2026-12-29, docs/features/design-system.md) */

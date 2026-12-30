@@ -9,6 +9,7 @@ import SignInLink from '../../Components/SignInLink'
 import ToolIcon from '../../Components/ToolIcon'
 import PageHeader from '../../Components/PageHeader'
 import PersonPicker, { type PickablePerson } from '../../Components/PersonPicker'
+import { NeitherButton, NoIdeaButton, ResultButton } from '../../Components/PlayButtons'
 import PlayDialog from '../../Components/PlayDialog'
 import { send } from '../../http'
 import { pictureAttributes, type ShopSizes } from '../../imageUrl'
@@ -95,8 +96,11 @@ interface Props {
     carried?: { person: { id: string; name: string } | null; relationship: string | null; forMe?: boolean; gender?: string | null }
 }
 
-/** Rounds answered (not skipped) before "Show the result" is offered. */
+/** Rounds answered ("none of both" included, a skip not) before "Show the result" is offered. */
 const MIN_ANSWERED = 3
+
+/** How long an answered pair is seen leaving, in ms. Matches `.gc-dropped`. */
+const LEAVE = 260
 
 /**
  * This or that: taste discovery by choosing.
@@ -108,7 +112,8 @@ const MIN_ANSWERED = 3
  * needed. See docs/features/taste-discovery.md.
  *
  * Every round is a pair, chosen by tapping or clicking a card, or with the
- * arrow keys. Until 2026-09-28 every fourth round was one card to like,
+ * arrow keys. "None of both" is an answer and counts against the two; "Skip"
+ * is for not knowing, and teaches nothing. Until 2026-09-28 every fourth round was one card to like,
  * dislike or swipe; swiping is now a way of its own in Find a gift
  * (SwipeCard), and the owner asked for it out of here.
  */
@@ -207,6 +212,8 @@ function Play({ mode, urls, total, rounds, carried }: Props) {
     const [fetching, setFetching] = useState(false)
     const [exhausted, setExhausted] = useState(rounds.length === 0)
     const [finishing, setFinishing] = useState(false)
+    // The answer just given, while its pair leaves the table.
+    const [leaving, setLeaving] = useState<Choice | null>(null)
 
     // The pairs already chosen in the home page's hero come first, answered.
     useEffect(() => {
@@ -297,21 +304,41 @@ function Play({ mode, urls, total, rounds, carried }: Props) {
         [choices, total, finish],
     )
 
+    useEffect(() => {
+        if (leaving === null) {
+            return
+        }
+
+        const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        const timer = window.setTimeout(() => {
+            setLeaving(null)
+            answer(leaving)
+        }, still ? 0 : LEAVE)
+
+        return () => window.clearTimeout(timer)
+    }, [leaving, answer])
+
     const shownIds = () => (current ?? []).map((c) => c.id)
 
     const pick = (card: Card) => {
-        if (current) {
-            answer({ shown: shownIds(), picked: card.id })
+        if (current && !leaving) {
+            setLeaving({ shown: shownIds(), picked: card.id })
+        }
+    }
+
+    const neither = () => {
+        if (current && !leaving) {
+            setLeaving({ shown: shownIds(), verdict: 'dislike' })
         }
     }
 
     const skip = () => {
-        if (current) {
+        if (current && !leaving) {
             answer({ shown: shownIds() })
         }
     }
 
-    // Arrow keys: left and right choose, down skips.
+    // Arrow keys: left and right choose, down is "none of both".
     useEffect(() => {
         if (forWhom === null || !current || finishing) {
             return
@@ -332,7 +359,7 @@ function Play({ mode, urls, total, rounds, carried }: Props) {
                 pick(current[1])
             } else if (event.key === 'ArrowDown') {
                 event.preventDefault()
-                skip()
+                neither()
             }
         }
 
@@ -409,14 +436,17 @@ function Play({ mode, urls, total, rounds, carried }: Props) {
                 </p>
             ) : (
                 <>
-                    <h2 className="shrink-0 px-4 pt-3 text-base font-medium" aria-live="polite">
-                        {t(`gift.taste.ask_pair_${forWhom}`)}
-                    </h2>
+                    <div className="flex shrink-0 items-center justify-between gap-3 px-4 pt-2">
+                        <h2 className="text-base font-medium" aria-live="polite">
+                            {t(`gift.taste.ask_pair_${forWhom}`)}
+                        </h2>
+                        <NoIdeaButton onClick={skip} />
+                    </div>
 
                     {/* Every pixel between the question and the buttons, split between the two. */}
                     <div
                         key={current.map((c) => c.id).join('-')}
-                        className="grid min-h-0 flex-1 grid-rows-2 gap-3 px-3 pt-3 sm:grid-cols-2 sm:grid-rows-1 sm:gap-4 sm:px-4"
+                        className="grid min-h-0 flex-1 grid-rows-2 gap-3 px-3 pt-2 sm:grid-cols-2 sm:grid-rows-1 sm:gap-4 sm:px-4"
                     >
                         {current.map((card) => (
                             <button
@@ -424,20 +454,18 @@ function Play({ mode, urls, total, rounds, carried }: Props) {
                                 type="button"
                                 onClick={() => pick(card)}
                                 aria-label={t('gift.taste.pick_label', { title: card.title })}
-                                className="flex min-h-0 flex-col rounded-card border border-line bg-card p-3 text-left transition hover:border-accent focus-visible:border-accent"
+                                className={`flex min-h-0 flex-col rounded-card border border-line bg-card p-3 text-left transition hover:border-accent focus-visible:border-accent ${
+                                    leaving ? (leaving.picked === card.id ? 'gc-chosen' : 'gc-dropped') : ''
+                                }`}
                             >
                                 <CardFace card={card} market={market} />
                             </button>
                         ))}
                     </div>
 
-                    <div className="flex shrink-0 items-center justify-center gap-3 px-4 pt-3 pb-4">
-                        <Button variant="secondary" onClick={skip}>
-                            {t('gift.taste.skip')}
-                        </Button>
-                        <Button disabled={answered < MIN_ANSWERED || finishing} onClick={() => finish(choices)}>
-                            {t('gift.taste.done')}
-                        </Button>
+                    <div className="flex shrink-0 items-stretch justify-center gap-2 px-3 pt-3 pb-4 sm:gap-4">
+                        <NeitherButton onClick={neither} />
+                        <ResultButton answered={answered} needed={MIN_ANSWERED} disabled={leaving !== null} onClick={() => finish(choices)} />
                     </div>
                     <p className="hidden shrink-0 pb-3 text-center text-xs text-ink-soft sm:block">{t('gift.taste.keys_hint')}</p>
                 </>

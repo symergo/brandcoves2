@@ -7,10 +7,11 @@ namespace App\Services\Gift;
 /**
  * One round of taste discovery, answered.
  *
- * Two shapes. A pair ("this or that") has a `picked` card, or none when it
- * was skipped. A single card has a verdict, like or dislike, or none when it
- * was skipped. A skip teaches nothing and is kept only so the cards in it are
- * not shown again.
+ * Two shapes. A pair ("this or that") has a `picked` card, or the verdict
+ * `dislike` when neither would do (2026-12-30), or nothing when it was
+ * skipped. A single card has a verdict, like or dislike, or none when it was
+ * skipped. A skip teaches nothing and is kept only so the cards in it are not
+ * shown again.
  */
 final readonly class TasteChoice
 {
@@ -32,6 +33,12 @@ final readonly class TasteChoice
         return new self([$left, $right], picked: $picked);
     }
 
+    /** "None of both": an answer about the two cards, where a skip is no answer. */
+    public static function neither(TasteCard $left, TasteCard $right): self
+    {
+        return new self([$left, $right], verdict: self::DISLIKE);
+    }
+
     public static function single(TasteCard $card, ?string $verdict): self
     {
         return new self([$card], verdict: $verdict);
@@ -44,7 +51,13 @@ final readonly class TasteChoice
 
     public function isSkipped(): bool
     {
-        return $this->isPair() ? $this->chosen() === null : ! in_array($this->verdict, [self::LIKE, self::DISLIKE], true);
+        return $this->isPair() ? $this->chosen() === null && ! $this->isNeither() : ! in_array($this->verdict, [self::LIKE, self::DISLIKE], true);
+    }
+
+    /** A pair of which neither card would do. */
+    public function isNeither(): bool
+    {
+        return $this->isPair() && $this->verdict === self::DISLIKE && $this->chosen() === null;
     }
 
     /** The card that won a pair, or a single card that was liked. */
@@ -75,10 +88,14 @@ final readonly class TasteChoice
         return $this->cards[0]->id === $chosen->id ? $this->cards[1] : $this->cards[0];
     }
 
-    /** A single card that was disliked. */
-    public function disliked(): ?TasteCard
+    /**
+     * The cards that were turned down: a single card, or both of a pair.
+     *
+     * @return list<TasteCard>
+     */
+    public function disliked(): array
     {
-        return ! $this->isPair() && $this->verdict === self::DISLIKE ? $this->cards[0] : null;
+        return $this->isNeither() || (! $this->isPair() && $this->verdict === self::DISLIKE) ? $this->cards : [];
     }
 
     /** @return list<int> */

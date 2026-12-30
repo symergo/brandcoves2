@@ -42,7 +42,8 @@ the vouchers' own pages.
 other. The same for everybody that day, new ones tomorrow. Five are sent and three played: a shop
 can take a picture down before its feed says so, and a pair with a dead picture is skipped. No
 pairs (a market with few Coves) means the old drawing. No prices on them: with prices the question
-becomes which one is worth more.
+becomes which one is worth more. "None of both" under a pair (2026-12-30) is an answer too, and
+travels on to the game; somebody who liked none of the three gets no "Your choices" and nothing to share.
 
 **Not done on purpose:** the daily price game stays gone (owner, August 2026); no streaks or points.
 Everything below is the log of earlier pages.

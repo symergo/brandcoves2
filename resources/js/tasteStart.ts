@@ -13,7 +13,7 @@ const MAX_AGE = 10 * 60 * 1000
 export interface TasteStart<Card> {
     market: string
     rounds: Card[][]
-    choices: { shown: number[]; picked: number }[]
+    choices: { shown: number[]; picked?: number; verdict?: 'dislike' }[]
 }
 
 export function leaveTasteStart<Card>(start: TasteStart<Card>): void {

@@ -14,7 +14,8 @@ use App\Models\ProductGroup;
  * here, from the catalogue, within the market (invariant 2), so a request can
  * say "I picked 41" and never "41 is a cooking present". An id that is not a
  * product in this market is dropped with its round; a pick that is not one of
- * the cards shown counts as a skip.
+ * the cards shown counts as a skip. A pair with the verdict `dislike` and no
+ * pick is "none of both".
  */
 final class TasteChoiceReader
 {
@@ -57,9 +58,11 @@ final class TasteChoiceReader
             $picked = isset($round['picked']) ? (int) $round['picked'] : null;
             $verdict = isset($round['verdict']) ? (string) $round['verdict'] : null;
 
-            $choices[] = count($found) === 2
-                ? TasteChoice::pair($found[0], $found[1], in_array($picked, $shown, true) ? $picked : null)
-                : TasteChoice::single($found[0], $verdict);
+            $choices[] = match (true) {
+                count($found) === 1 => TasteChoice::single($found[0], $verdict),
+                $picked === null && $verdict === TasteChoice::DISLIKE => TasteChoice::neither($found[0], $found[1]),
+                default => TasteChoice::pair($found[0], $found[1], in_array($picked, $shown, true) ? $picked : null),
+            };
         }
 
         return $choices;

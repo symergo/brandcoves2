@@ -108,6 +108,7 @@ Pure arithmetic over the tags of the cards, from the catalogue:
 | liked on its own | +1 |
 | passed over in a pair | -0.5 |
 | disliked on its own | -1 |
+| "none of both" on its pair | -1, both cards |
 
 times 1 for an editor's tag and 0.75 for a crowd tag (the weight the suggestion engine gives crowd
 tags, `giftcoves.list_signals.weight`, so both tools weigh the same evidence the same way).
@@ -115,7 +116,12 @@ tags, `giftcoves.list_signals.weight`, so both tools weigh the same evidence the
 - **Passing over is half a dislike.** Picking the grinder over the yoga mat says "rather this", not
   "never that". Somebody who loves both has to pick one, and scoring the loser at -1 would put half
   their real interests on the avoid list.
-- **A tag both cards share is ignored.** It cannot be what the choice was about.
+- **"None of both" is a dislike of each card** (owner, 2026-12-30: "Allow a none of both option").
+  Half is for somebody who loves both and had to pick one; nobody had to here. It travels as
+  `verdict: dislike` on a pair without a pick, which every route and the stored runs of
+  [taste-together.md](taste-together.md) already accept, so there was nothing to migrate. A tag on
+  both cards counts once, because it was one round.
+- **When one is picked, a tag both cards share is ignored.** It cannot be what the choice was about.
 - **An interest needs two good rounds** (net 1.5), because one pick is often just the nicer photo. At
   most four interests, strongest first. After a short session where nothing reaches that, the best
   one or two with a clean pick are named, and the page says it is a thin reading (under four rounds
@@ -128,7 +134,8 @@ tags, `giftcoves.list_signals.weight`, so both tools weigh the same evidence the
   three prices up: two prices are an anecdote.
 - **Vibe** only when one clearly leads; **taste poles** at most three, never both ends of one axis;
   **values** likewise, all at the same 1.5 bar.
-- Skips teach nothing. They are sent only so the same cards are not shown again.
+- Skips teach nothing. "Skip" stayed beside "None of both" because a giver often does not know, and
+  not knowing must not become a dislike. They are sent only so the same cards are not shown again.
 
 ## An avoided interest travels as `interest:gaming`
 
@@ -231,10 +238,15 @@ gifts, `Components/PlayDialog.tsx`): the full screen on a phone, a wide panel ov
 from `sm` up, with no scrolling. The round and who it is for sit in the top bar, the close button
 goes back to where it was opened from. On a phone the pair sits one above the other, since side by
 side each picture was a third of the screen's width; from `sm` up they are side by side. Each
-picture takes what the title and price leave, from the image proxy (`imageToken`). "Skip" and "Show
-the result" are two buttons under the pair. The result is an ordinary page again.
+picture takes what the title and price leave, from the image proxy (`imageToken`). "None of both"
+and "Show the result" are two buttons under the pair; "Skip" ("Geen idee") is quiet, beside the question.
+The buttons are the game's own since 2026-12-30 (owner: "Make the buttons more creative"),
+`Components/PlayButtons.tsx`: keys that go down, with what they do drawn on them. The result is a present
+that fills with each choice ("Nog 2 keuzes") and opens at three, instead of a greyed-out button that did
+not say why. A chosen card steps forward and a refused one drops for a quarter second, off with reduced
+motion. `Button` stays the button everywhere else. The result is an ordinary page again.
 
-Tap or click a card, or use the arrow keys (left and right choose, down skips). The progress bar
+Tap or click a card, or use the arrow keys (left and right choose, down is "none of both"). The progress bar
 transition is off for reduced motion. "Show the result" is offered after three answered rounds.
 
 ## No AI

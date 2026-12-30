@@ -20,6 +20,7 @@ use App\Enums\Preference;
  * | liked on its own | +1 |
  * | passed over in a pair | -0.5 |
  * | disliked on its own | -1 |
+ * | "none of both" on its pair | -1, both cards |
  *
  * multiplied by how much the tag is trusted (1 for an editor's, 0.75 for the
  * crowd's; see TasteCard::values()).
@@ -29,7 +30,11 @@ use App\Enums\Preference;
  * still has to pick one, and scoring the loser at -1 would put half of their
  * real interests on the avoid list after a dozen rounds.
  *
- * **A tag both cards share is not counted either way.** It cannot be what the
+ * **"None of both" is a dislike of each.** Nobody had to choose between two
+ * things they love there, so the reason to halve it is gone. A tag both cards
+ * share does count then, once: it was one round.
+ *
+ * **A tag both cards share is not counted either way when one is picked.** It cannot be what the
  * choice was about. The deck avoids such pairs for interests, but vibe and
  * taste poles are not controlled, and a "beautiful" on both sides says
  * nothing.
@@ -196,7 +201,15 @@ final class TasteProfiler
                 $add($value, self::PASSED_OVER * $weight);
             }
 
-            foreach ($disliked?->values($vocabulary, $this->crowdWeight) ?? [] as $value => $weight) {
+            $turnedDown = [];
+
+            foreach ($disliked as $card) {
+                foreach ($card->values($vocabulary, $this->crowdWeight) as $value => $weight) {
+                    $turnedDown[$value] = max($weight, $turnedDown[$value] ?? 0.0);
+                }
+            }
+
+            foreach ($turnedDown as $value => $weight) {
                 $add($value, self::DISLIKED * $weight);
             }
         }

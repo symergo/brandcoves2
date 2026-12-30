@@ -175,6 +175,27 @@ class TasteDiscoveryTest extends TestCase
     }
 
     #[Test]
+    public function none_of_both_is_an_answer_and_a_skip_is_not(): void
+    {
+        $neither = fn (int $i): array => [
+            'shown' => [$this->byInterest['fitness'][$i]->id, $this->byInterest['travel'][$i]->id],
+            'verdict' => 'dislike',
+        ];
+
+        $this->post('/be-nl/gift/taste', ['choices' => [
+            ...$this->cookingChoices(),
+            $neither(0),
+            $neither(1),
+            ['shown' => [$this->byInterest['coffee'][0]->id, $this->byInterest['gardening'][0]->id]],
+        ]])
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->where('result.profile.interests', ['cooking'])
+                ->where('result.profile.avoid', ['fitness', 'travel'])
+                ->where('result.profile.answered', 5));
+    }
+
+    #[Test]
     public function choices_mean_what_the_catalogue_says_not_what_the_request_says(): void
     {
         $foreign = $this->group(['interest:cooking'], 3000, Market::NlNl);
