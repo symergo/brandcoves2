@@ -20,7 +20,7 @@ export default function SantaBadge({ className = '' }: { className?: string }) {
         <span
             className={`inline-flex items-center gap-1 rounded-full border border-accent/40 bg-peach px-2 py-0.5 text-2xs font-medium text-ink ${className}`}
         >
-            <ToolIcon name="santa" className="h-3.5 w-3.5 text-accent" />
+            <ToolIcon name="santa" className="h-4 w-4" flat />
             {t('santa.title')}
         </span>
     )

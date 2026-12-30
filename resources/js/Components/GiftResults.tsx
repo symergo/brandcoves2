@@ -286,7 +286,7 @@ export default function GiftResults({
                                                             : 'border-transparent text-ink-soft hover:border-line hover:text-ink'
                                                     }`}
                                                 >
-                                                    <ToolIcon name="thumbsUp" className="h-4 w-4" />
+                                                    <ToolIcon name="thumbsUp" className="h-5 w-5" flat />
                                                 </button>
                                                 <button
                                                     type="button"
@@ -295,7 +295,7 @@ export default function GiftResults({
                                                     onClick={() => thumbDown(pick)}
                                                     className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-transparent text-ink-soft transition hover:border-line hover:text-ink"
                                                 >
-                                                    <ToolIcon name="thumbsDown" className="h-4 w-4" />
+                                                    <ToolIcon name="thumbsDown" className="h-5 w-5" flat />
                                                 </button>
                                             </span>
                                         )}

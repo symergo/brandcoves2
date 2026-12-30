@@ -158,7 +158,7 @@ export default function Edition({ preview = false, edition, finds, amazon = null
                 onClick={() => react(find.id, kind)}
             >
                 {/* The thumbs Find a gift uses, not the emoji (2026-09-27): see ToolIcon's header. */}
-                <ToolIcon name={kind === 'mindblown' ? 'thumbsUp' : 'thumbsDown'} className="h-4 w-4" />
+                <ToolIcon name={kind === 'mindblown' ? 'thumbsUp' : 'thumbsDown'} className="h-5 w-5" flat />
                 {n(counts[find.id]?.[kind] ?? 0)}
             </button>
         ))

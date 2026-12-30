@@ -89,7 +89,7 @@ export default function ContributeBar() {
                     className="group flex min-h-9 min-w-0 flex-1 items-center gap-2 text-ink-soft hover:text-ink"
                 >
                     <span className="shrink-0 text-accent-dark">
-                        <ToolIcon name="suggestions" className="h-4 w-4" />
+                        <ToolIcon name="suggestions" className="h-5 w-5" flat />
                     </span>
                     {/* Not `flex-1`: "Denk mee" follows the sentence (owner,
                         2026-09-27) instead of being pushed against the close

@@ -100,7 +100,7 @@ export default function EmailSignIn({
     return (
         <form onSubmit={submit} className="relative space-y-3">
             <p className="flex items-center gap-2 text-sm font-medium text-ink">
-                <ToolIcon name="mailAccount" className="h-6 w-6 shrink-0 text-accent" />
+                <ToolIcon name="mailAccount" className="h-8 w-8 shrink-0" flat />
                 <span>{t('auth.email_easy')}</span>
             </p>
             <Honeypot value={form.data.website} onChange={(v) => form.setData('website', v)} />
@@ -150,7 +150,7 @@ export default function EmailSignIn({
                     role="status"
                     aria-live="polite"
                 >
-                    <ToolIcon name="mailAccount" className="h-7 w-7 shrink-0" />
+                    <ToolIcon name="mailAccount" className="h-8 w-8 shrink-0" flat />
                     <span>{sent}</span>
                 </p>
             )}

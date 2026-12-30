@@ -166,7 +166,7 @@ export default function ListsIndex({ lists, view, recipients, friends, occasions
                             aria-label={t('people.title')}
                             title={t('people.title')}
                         >
-                            <ToolIcon name="people" className="h-4 w-4" />
+                            <ToolIcon name="people" className="h-5 w-5" flat />
                             <span className="hidden sm:inline">{t('people.title')}</span>
                         </Link>
                         {!starting && (
@@ -369,7 +369,7 @@ function SavedCoveListRow({ cove }: { cove: SavedCoveRow }) {
                             title={t('saved_coves.copy')}
                             className={rowAction}
                         >
-                            <ToolIcon name="copy" className="h-4 w-4 shrink-0" />
+                            <ToolIcon name="copy" className="h-5 w-5 shrink-0" flat />
                             <span className="hidden sm:inline">{t('saved_coves.copy')}</span>
                         </button>
                         {/*
@@ -388,7 +388,7 @@ function SavedCoveListRow({ cove }: { cove: SavedCoveRow }) {
                             title={t('saved_coves.unsave')}
                             className={rowAction}
                         >
-                            <ToolIcon name="trash" className="h-4 w-4 shrink-0" />
+                            <ToolIcon name="trash" className="h-5 w-5 shrink-0" flat />
                             <span className="hidden sm:inline">{t('saved_coves.unsave')}</span>
                         </button>
                     </>

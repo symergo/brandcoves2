@@ -90,7 +90,7 @@ export default function CovesIndex({ sections }: Props) {
                             href={`#${section.key}`}
                             className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg border border-line bg-card px-3 text-sm font-medium whitespace-nowrap transition hover:border-ink sm:min-h-10"
                         >
-                            <CoveIcon name={icons[section.key]} className="h-4 w-4 text-accent" />
+                            <CoveIcon name={icons[section.key]} className="h-5 w-5" flat />
                             {t(`coves.${section.key}_heading`)}
                         </a>
                     ))}

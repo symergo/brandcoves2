@@ -128,7 +128,7 @@ export default function ListKindBadge({
               `aria-hidden` throughout, so a screen reader hears the label alone
               — which is the whole of the information.
             */}
-            <ToolIcon name={kindIcons[kind]} className={`h-3.5 w-3.5 ${colours.icon}`} />
+            <ToolIcon name={kindIcons[kind]} className="h-4 w-4" flat />
             {label(kind)}
         </span>
     )

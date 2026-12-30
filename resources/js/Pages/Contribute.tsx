@@ -98,7 +98,7 @@ export default function Contribute({ ideas, waiting, isSignedIn }: Props) {
                             <ul className="mt-2 space-y-1 text-sm text-ink-soft">
                                 {waiting.map((item) => (
                                     <li key={item.id} className="flex items-start gap-2">
-                                        <ToolIcon name="suggestions" className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+                                        <ToolIcon name="suggestions" className="mt-0.5 h-5 w-5 shrink-0" flat />
                                         <span>{item.title}</span>
                                     </li>
                                 ))}
@@ -208,13 +208,13 @@ function IdeaCard({ idea, base, isSignedIn }: { idea: Idea; base: string; isSign
                             idea.votedByMe ? 'border-accent bg-peach text-accent-dark hover:border-accent-dark' : '',
                         )}
                     >
-                        <ToolIcon name="vote" className="h-4 w-4" />
+                        <ToolIcon name="vote" className="h-5 w-5" flat />
                         <span>{idea.votedByMe ? t('contribute.voted') : t('contribute.vote')}</span>
                         <span className="tabular-nums">{n(idea.votes)}</span>
                     </button>
                 ) : (
                     <span className="inline-flex items-center gap-1.5 text-sm text-ink-soft">
-                        <ToolIcon name="vote" className="h-4 w-4" />
+                        <ToolIcon name="vote" className="h-5 w-5" flat />
                         {count}
                     </span>
                 )}

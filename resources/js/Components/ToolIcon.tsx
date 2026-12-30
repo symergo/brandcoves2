@@ -573,8 +573,8 @@ const paths: Record<ToolKey, ReactNode> = {
 
 /**
  * `flat`: the drawing of the same thing in the flat shapes of the Cove
- * drawings (2026-12-30, flatIcons.tsx), for an icon that stands on its own at
- * 24 px or more. It keeps its own colours. An icon without one stays a line.
+ * drawings (2026-12-30, flatIcons.tsx), for every icon that names a thing. It
+ * keeps its own colours, so not for a control or on a red button. An icon without one stays a line.
  */
 export default function ToolIcon({ name, className = 'h-5 w-5', flat = false }: { name: ToolKey; className?: string; flat?: boolean }) {
     if (flat && flatTools[name]) {

@@ -104,7 +104,7 @@ export default function PersonPicker({
                     const dateLine = person.next ? (
                         <span className="mt-0.5 flex flex-wrap items-center text-sm text-ink-soft">
                             {person.next.kind === 'birthday' ? (
-                                <ToolIcon name="cake" className="mr-1 h-4 w-4 shrink-0" />
+                                <ToolIcon name="cake" className="mr-1 h-5 w-5 shrink-0" flat />
                             ) : (
                                 person.next.title && <span className="mr-1">{person.next.title} ·</span>
                             )}

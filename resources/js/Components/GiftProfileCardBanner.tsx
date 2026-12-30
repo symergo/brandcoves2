@@ -49,7 +49,7 @@ export default function GiftProfileCardBanner({ card, onSeeIdeas }: { card: Gift
         <section className="mt-6 max-w-2xl rounded-card border border-accent/40 bg-peach p-5 sm:p-6">
             <div className="flex items-start gap-3">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-card text-accent">
-                    <ToolIcon name="taste" className="h-5 w-5" />
+                    <ToolIcon name="taste" className="h-8 w-8" flat />
                 </span>
                 <div className="min-w-0">
                     <h2 className="font-medium">{card.title}</h2>

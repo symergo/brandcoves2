@@ -261,7 +261,7 @@ export default function SelfDescribe({
                         href={`${base}/taste`}
                         className="inline-flex items-center gap-2 rounded-lg border border-line bg-card px-4 py-2 text-sm hover:border-ink"
                     >
-                        <ToolIcon name="taste" className="h-4 w-4 text-accent" />
+                        <ToolIcon name="taste" className="h-5 w-5" flat />
                         {t('recipients.taste_link')}
                     </Link>
                     <p className="mt-1 text-xs text-ink-soft">{t('recipients.taste_link_hint')}</p>
@@ -408,7 +408,7 @@ export default function SelfDescribe({
                     onClick={() => router.get(`${base}/suggest`, {}, { preserveState: true, preserveScroll: true })}
                     className="mt-3 inline-flex items-center gap-2 rounded-lg border border-line px-4 py-2 text-sm hover:border-ink"
                 >
-                    <ToolIcon name="suggestions" className="h-4 w-4 text-accent" />
+                    <ToolIcon name="suggestions" className="h-5 w-5" flat />
                     {t('recipients.suggest')}
                 </button>
 

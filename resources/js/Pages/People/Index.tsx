@@ -152,7 +152,7 @@ export default function PeopleIndex({ isSignedIn, people, settings, relationship
                             aria-label={t('lists.title')}
                             title={t('lists.title')}
                         >
-                            <ToolIcon name="wishlist" className="h-4 w-4" />
+                            <ToolIcon name="wishlist" className="h-5 w-5" flat />
                             <span className="hidden sm:inline">{t('lists.title')}</span>
                         </Link>
                         {/*
@@ -452,7 +452,7 @@ function PersonRow({ person, base }: { person: Person; base: string }) {
                             className="inline-flex max-w-full items-center gap-1 rounded-full border border-line px-2 py-0.5 text-xs text-ink-soft"
                             title={t('people.santa_mark_tip', { title: friend.santa.title })}
                         >
-                            <ToolIcon name="santa" className="h-3.5 w-3.5 shrink-0 text-accent" />
+                            <ToolIcon name="santa" className="h-4 w-4 shrink-0" flat />
                             <span className="truncate">{friend.santa.title}</span>
                             {friend.santa.date && <span className="shrink-0">· {dateLabel(friend.santa.date)}</span>}
                         </span>
@@ -462,7 +462,7 @@ function PersonRow({ person, base }: { person: Person; base: string }) {
                     <span className="mt-0.5 block text-sm text-ink-soft">
                         {person.next.kind === 'birthday' ? (
                             <span className="whitespace-nowrap">
-                                <ToolIcon name="cake" className="mr-1 inline h-4 w-4 align-[-3px]" />
+                                <ToolIcon name="cake" className="mr-1 inline h-5 w-5 align-[-3px]" flat />
                                 {t('people.birthday')}
                             </span>
                         ) : (
@@ -502,7 +502,7 @@ function PersonRow({ person, base }: { person: Person; base: string }) {
                             title={t('people.find_gift')}
                             className={rowAction}
                         >
-                            <ToolIcon name="whisperer" className="h-4 w-4 shrink-0" />
+                            <ToolIcon name="whisperer" className="h-5 w-5 shrink-0" flat />
                             <span className="hidden sm:inline">{t('people.find_gift')}</span>
                         </Link>
                     )}
@@ -515,17 +515,17 @@ function PersonRow({ person, base }: { person: Person; base: string }) {
                             {(close) => (
                                 <>
                                     {person.urls.taste !== null && (
-                                        <MenuItem href={person.urls.taste} icon={<ToolIcon name="taste" className="h-4 w-4" />}>
+                                        <MenuItem href={person.urls.taste} icon={<ToolIcon name="taste" className="h-5 w-5" flat />}>
                                             {t('people.taste')}
                                         </MenuItem>
                                     )}
                                     {person.urls.ask !== null && (
-                                        <MenuItem href={person.urls.ask} icon={<ToolIcon name="board" className="h-4 w-4" />}>
+                                        <MenuItem href={person.urls.ask} icon={<ToolIcon name="board" className="h-5 w-5" flat />}>
                                             {t('people.ask')}
                                         </MenuItem>
                                     )}
                                     {person.urls.together !== null && (
-                                        <MenuItem href={person.urls.together} icon={<ToolIcon name="collab" className="h-4 w-4" />}>
+                                        <MenuItem href={person.urls.together} icon={<ToolIcon name="collab" className="h-5 w-5" flat />}>
                                             {t('people.together')}
                                         </MenuItem>
                                     )}
@@ -540,7 +540,7 @@ function PersonRow({ person, base }: { person: Person; base: string }) {
                                                 close()
                                                 setInviting(true)
                                             }}
-                                            icon={<ToolIcon name="friends" className="h-4 w-4" />}
+                                            icon={<ToolIcon name="friends" className="h-5 w-5" flat />}
                                         >
                                             {t('people.invite')}
                                         </MenuItem>
@@ -552,7 +552,7 @@ function PersonRow({ person, base }: { person: Person; base: string }) {
                                                     close()
                                                     setOpen('birthday')
                                                 }}
-                                                icon={<ToolIcon name="cake" className="h-4 w-4" />}
+                                                icon={<ToolIcon name="cake" className="h-5 w-5" flat />}
                                             >
                                                 {friend.birthday === null ? t('friends.add_birthday') : t('friends.edit_birthday')}
                                             </MenuItem>
@@ -562,7 +562,7 @@ function PersonRow({ person, base }: { person: Person; base: string }) {
                                                         close()
                                                         setOpen('theySee')
                                                     }}
-                                                    icon={<ToolIcon name="wishlist" className="h-4 w-4" />}
+                                                    icon={<ToolIcon name="wishlist" className="h-5 w-5" flat />}
                                                 >
                                                     {t('friends.they_see', { name: person.name })} ({friend.theySee.length})
                                                 </MenuItem>
@@ -589,7 +589,7 @@ function PersonRow({ person, base }: { person: Person; base: string }) {
                                                         router.delete(`${base}/friends/${friend.id}`, { preserveScroll: true })
                                                     }
                                                 }}
-                                                icon={<ToolIcon name="unfriend" className="h-4 w-4" />}
+                                                icon={<ToolIcon name="unfriend" className="h-5 w-5" flat />}
                                             >
                                                 {t('friends.unfriend')}
                                             </MenuItem>

@@ -208,9 +208,9 @@ export default function StoreLanes({
                                         <span className="mt-1.5 flex items-center">
                                             <span
                                                 aria-hidden
-                                                className="mr-2 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-line bg-white text-ink transition group-hover:border-accent group-hover:bg-accent group-hover:text-white"
+                                                className="mr-2 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-line bg-white text-ink transition group-hover:border-accent"
                                             >
-                                                <ToolIcon name="shop" className="h-4 w-4" />
+                                                <ToolIcon name="shop" className="h-5 w-5" flat />
                                             </span>
                                             <span className="text-sm font-semibold text-ink">{t('product.check_on_amazon')}</span>
                                         </span>
@@ -416,9 +416,9 @@ export default function StoreLanes({
                                             */}
                                             <span
                                                 aria-hidden
-                                                className="mr-2 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-line bg-white text-ink transition group-hover:border-accent group-hover:bg-accent group-hover:text-white"
+                                                className="mr-2 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-line bg-white text-ink transition group-hover:border-accent"
                                             >
-                                                <ToolIcon name="shop" className="h-4 w-4" />
+                                                <ToolIcon name="shop" className="h-5 w-5" flat />
                                             </span>
                                             <span className="text-base font-semibold text-ink">
                                                 {g.shop.price === null

@@ -162,7 +162,7 @@ export default function ListSummaryRow({
                                         title={t('lists.share')}
                                         className={rowAction}
                                     >
-                                        <ToolIcon name="shared" className="h-4 w-4 shrink-0" />
+                                        <ToolIcon name="shared" className="h-5 w-5 shrink-0" flat />
                                         <span className="hidden sm:inline">{t('lists.share')}</span>
                                     </button>
                                     <Menu
@@ -173,7 +173,7 @@ export default function ListSummaryRow({
                                         {(close) => (
                                             <>
                                                 <MenuItem
-                                                    icon={<ToolIcon name="plus" className="h-4 w-4" />}
+                                                    icon={<ToolIcon name="plus" className="h-5 w-5" flat />}
                                                     onSelect={() => {
                                                         close()
                                                         setAdding(true)
@@ -301,7 +301,7 @@ function ShareListDialog({ list, friends, onClose }: { list: ListSummary; friend
                 />
             </div>
             <Link href={`${list.url}?panel=share`} className="mt-5 inline-flex items-center gap-1.5 text-sm text-accent-dark underline underline-offset-2 hover:text-ink">
-                <ToolIcon name="shared" className="h-4 w-4 shrink-0" />
+                <ToolIcon name="shared" className="h-5 w-5 shrink-0" flat />
                 {t('lists.share_more')}
             </Link>
         </Modal>

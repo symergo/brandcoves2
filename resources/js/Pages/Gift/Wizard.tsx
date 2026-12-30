@@ -398,7 +398,7 @@ function InlineSearch({ base, signedIn }: { base: string; signedIn: boolean }) {
  */
 function AskThemCard({ recipient, peopleUrl }: { recipient: Recipient | null; peopleUrl: string }) {
     const { t } = useTranslations()
-    const icon = <ToolIcon name="link" className="h-5 w-5" />
+    const icon = <ToolIcon name="link" className="h-6 w-6" flat />
 
     if (recipient !== null && recipient.selfUrl) {
         return (
@@ -1250,7 +1250,7 @@ export default function GiftWizard(props: Props) {
                                 */}
                                 {!card && (
                                     <Link href={tasteHref} className="mt-5 inline-flex items-center gap-2 text-sm text-accent underline">
-                                        <ToolIcon name="taste" className="h-4 w-4" />
+                                        <ToolIcon name="taste" className="h-5 w-5" flat />
                                         {t(own('gift.taste.from_finder'))}
                                     </Link>
                                 )}

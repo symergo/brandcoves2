@@ -234,13 +234,13 @@ export default function PersonProfile({
                                   they left the page as buttons (owner,
                                   2026-10-05), as on My people's row menu.
                                 */}
-                                <MenuItem href={urls.finder} icon={<ToolIcon name="whisperer" className="h-4 w-4" />}>
+                                <MenuItem href={urls.finder} icon={<ToolIcon name="whisperer" className="h-5 w-5" flat />}>
                                     {t('people.find_gift')}
                                 </MenuItem>
-                                <MenuItem href={urls.taste} icon={<ToolIcon name="taste" className="h-4 w-4" />}>
+                                <MenuItem href={urls.taste} icon={<ToolIcon name="taste" className="h-5 w-5" flat />}>
                                     {t('people.taste')}
                                 </MenuItem>
-                                <MenuItem href={urls.ask} icon={<ToolIcon name="board" className="h-4 w-4" />}>
+                                <MenuItem href={urls.ask} icon={<ToolIcon name="board" className="h-5 w-5" flat />}>
                                     {t('people.ask')}
                                 </MenuItem>
                                 <MenuSeparator />
@@ -249,7 +249,7 @@ export default function PersonProfile({
                                         close()
                                         setAboutOpen(true)
                                     }}
-                                    icon={<ToolIcon name="info" className="h-4 w-4" />}
+                                    icon={<ToolIcon name="info" className="h-5 w-5" flat />}
                                 >
                                     {t('people.about', { name: person.name })}
                                 </MenuItem>
@@ -258,7 +258,7 @@ export default function PersonProfile({
                                         close()
                                         setPanel('details')
                                     }}
-                                    icon={<ToolIcon name="edit" className="h-4 w-4" />}
+                                    icon={<ToolIcon name="edit" className="h-5 w-5" flat />}
                                 >
                                     {t('people.edit_details')}
                                 </MenuItem>
@@ -285,7 +285,7 @@ export default function PersonProfile({
                                                 router.delete(`/${market.key}/friends/${profile.friendId}`, { preserveScroll: true })
                                             }
                                         }}
-                                        icon={<ToolIcon name="unfriend" className="h-4 w-4" />}
+                                        icon={<ToolIcon name="unfriend" className="h-5 w-5" flat />}
                                     >
                                         {t('friends.unfriend')}
                                     </MenuItem>
@@ -313,7 +313,7 @@ export default function PersonProfile({
                                             router.delete(urls.recipient, { data: { then: 'people' } })
                                         }
                                     }}
-                                    icon={<ToolIcon name="trash" className="h-4 w-4" />}
+                                    icon={<ToolIcon name="trash" className="h-5 w-5" flat />}
                                 >
                                     {t('people.delete')}
                                 </MenuItem>
@@ -336,7 +336,7 @@ export default function PersonProfile({
                                 onClick={() => toggle('invite')}
                                 className={`${textButton} inline-flex items-center gap-1`}
                             >
-                                <ToolIcon name="friends" className="h-4 w-4" />
+                                <ToolIcon name="friends" className="h-5 w-5" flat />
                                 {t('people.invite_short')}
                             </button>
                         </span>
@@ -410,16 +410,16 @@ export default function PersonProfile({
                             action={
                                 <>
                                     <button type="button" onClick={() => setPanel('about')} className={secondary}>
-                                        <ToolIcon name="edit" className="h-4 w-4" />
+                                        <ToolIcon name="edit" className="h-5 w-5" flat />
                                         {t('people.fill_in_yourself')}
                                     </button>
                                     <button type="button" onClick={editDetails} className={secondary}>
-                                        <ToolIcon name="cake" className="h-4 w-4" />
+                                        <ToolIcon name="cake" className="h-5 w-5" flat />
                                         {t('friends.add_birthday')}
                                     </button>
                                     {urls.selfDescribe !== null && (
                                         <button type="button" aria-expanded={panel === 'link'} onClick={() => toggle('link')} className={secondary}>
-                                            <ToolIcon name="link" className="h-4 w-4" />
+                                            <ToolIcon name="link" className="h-5 w-5" flat />
                                             {t('people.let_them_fill_in', { name: person.name })}
                                         </button>
                                     )}
@@ -443,12 +443,12 @@ export default function PersonProfile({
                                 <dd className="flex min-w-0 flex-1 flex-wrap gap-1.5">
                                     {profile.birthday !== null ? (
                                         <span className="inline-flex items-center rounded-full bg-line/40 px-2.5 py-0.5 text-sm">
-                                            <ToolIcon name="cake" className="mr-1 h-4 w-4 shrink-0" />
+                                            <ToolIcon name="cake" className="mr-1 h-5 w-5 shrink-0" flat />
                                             {formatDay(profile.birthday, market)}
                                         </span>
                                     ) : (
                                         <button type="button" onClick={editDetails} className={`${textButton} inline-flex items-center whitespace-nowrap`}>
-                                            <ToolIcon name="cake" className="mr-1 h-4 w-4 shrink-0" />
+                                            <ToolIcon name="cake" className="mr-1 h-5 w-5 shrink-0" flat />
                                             {t('friends.add_birthday')}
                                         </button>
                                     )}
@@ -474,7 +474,7 @@ export default function PersonProfile({
                         */}
                         <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
                             <button type="button" onClick={() => setPanel('about')} className={`${textButton} inline-flex items-center gap-1`}>
-                                <ToolIcon name="edit" className="h-4 w-4" />
+                                <ToolIcon name="edit" className="h-5 w-5" flat />
                                 {t('people.edit')}
                             </button>
                             {/*
@@ -484,7 +484,7 @@ export default function PersonProfile({
                             */}
                             {urls.selfDescribe !== null && (
                                 <button type="button" aria-expanded={panel === 'link'} onClick={() => toggle('link')} className={`${textButton} inline-flex items-center gap-1`}>
-                                    <ToolIcon name="link" className="h-4 w-4" />
+                                    <ToolIcon name="link" className="h-5 w-5" flat />
                                     {t('people.ask_to_update', { name: person.name })}
                                 </button>
                             )}
@@ -528,7 +528,7 @@ export default function PersonProfile({
                                         close()
                                         router.post(`/${market.key}/lists`, { recipient_id: person.id })
                                     }}
-                                    icon={<ToolIcon name={kindIcons.for_someone} className="h-4 w-4" />}
+                                    icon={<ToolIcon name={kindIcons.for_someone} className="h-5 w-5" flat />}
                                 >
                                     {t('lists.kind_for_someone')}
                                 </MenuItem>
@@ -537,7 +537,7 @@ export default function PersonProfile({
                                         close()
                                         router.post(`/${market.key}/lists`, { recipient_id: person.id, together: true })
                                     }}
-                                    icon={<ToolIcon name={kindIcons.group} className="h-4 w-4" />}
+                                    icon={<ToolIcon name={kindIcons.group} className="h-5 w-5" flat />}
                                 >
                                     {t('lists.kind_group')}
                                 </MenuItem>
@@ -599,7 +599,7 @@ export default function PersonProfile({
                             <li key={`s:${group.id}`}>
                                 <Link href={group.url} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm hover:bg-line/20">
                                     <span className="inline-flex min-w-0 items-center gap-1.5 font-medium">
-                                        <ToolIcon name="santa" className="h-4 w-4 shrink-0 text-accent" />
+                                        <ToolIcon name="santa" className="h-5 w-5 shrink-0" flat />
                                         {group.title}
                                     </span>
                                     <span className="text-xs text-ink-soft">

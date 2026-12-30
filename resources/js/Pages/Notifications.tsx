@@ -221,13 +221,13 @@ export default function Notifications({
                                 */}
                                 <span className="mt-0.5 shrink-0 self-start text-accent">
                                     {notice.kind === 'restock' ? (
-                                        <ToolIcon name="package" className="h-4 w-4" />
+                                        <ToolIcon name="package" className="h-5 w-5" flat />
                                     ) : notice.kind === 'search_match' ? (
-                                        <ToolIcon name="search" className="h-4 w-4" />
+                                        <ToolIcon name="search" className="h-5 w-5" flat />
                                     ) : notice.kind.startsWith('occasion.') ? (
-                                        <ToolIcon name="gift" className="h-4 w-4" />
+                                        <ToolIcon name="gift" className="h-5 w-5" flat />
                                     ) : notice.kind.startsWith('ask.') ? (
-                                        <ToolIcon name="board" className="h-4 w-4" />
+                                        <ToolIcon name="board" className="h-5 w-5" flat />
                                     ) : /*
                                           List activity: somebody shared,
                                           suggested, added, wrote or chipped
@@ -239,9 +239,9 @@ export default function Notifications({
                                           got here.
                                         */
                                     notice.kind.startsWith('list.') ? (
-                                        <ToolIcon name="list" className="h-4 w-4" />
+                                        <ToolIcon name="list" className="h-5 w-5" flat />
                                     ) : (
-                                        <ToolIcon name="vote" className="h-4 w-4 rotate-180" />
+                                        <ToolIcon name="vote" className="h-5 w-5 rotate-180" flat />
                                     )}
                                 </span>
                                 <div className="min-w-0 flex-1">

@@ -1279,7 +1279,7 @@ export function ListToolsBar({
                 aria-label={shareOn ? `${t('lists.share')} — ${t('lists.tool_on')}` : t('lists.share')}
                 className={headerActionClasses(open === 'share' ? 'open' : shareOn ? 'on' : 'idle')}
             >
-                <ToolIcon name="shared" className="h-4 w-4 shrink-0" />
+                <ToolIcon name="shared" className="h-5 w-5 shrink-0" flat />
                 <span className="hidden sm:inline">{t('lists.share')}</span>
             </button>
 
@@ -1303,7 +1303,7 @@ export function ListToolsBar({
                 }
                 className={headerActionClasses(watching ? 'on' : 'idle')}
             >
-                <ToolIcon name="bell" className="h-4 w-4 shrink-0" />
+                <ToolIcon name="bell" className="h-5 w-5 shrink-0" flat />
                 <span className="hidden sm:inline">{t('lists.follow')}</span>
             </button>
 
@@ -1318,7 +1318,7 @@ export function ListToolsBar({
                         {visible.map((tool) => (
                             <MenuItem
                                 key={tool.key}
-                                icon={<ToolIcon name={tool.icon} className="h-4 w-4" />}
+                                icon={<ToolIcon name={tool.icon} className="h-5 w-5" flat />}
                                 onSelect={() => {
                                     close()
                                     onPanel(tool.key)
@@ -1347,7 +1347,7 @@ export function ListToolsBar({
                         {list.kind !== 'mine' && (
                             <MenuItem
                                 href={`${base}/ask?list=${list.id}`}
-                                icon={<ToolIcon name="board" className="h-4 w-4" />}
+                                icon={<ToolIcon name="board" className="h-5 w-5" flat />}
                             >
                                 {t('lists.ask_others')}
                             </MenuItem>
@@ -1356,7 +1356,7 @@ export function ListToolsBar({
                         {personPage !== null && (
                             <MenuItem
                                 href={personPage.href}
-                                icon={<ToolIcon name="people" className="h-4 w-4" />}
+                                icon={<ToolIcon name="people" className="h-5 w-5" flat />}
                             >
                                 {personPage.label}
                             </MenuItem>
@@ -1372,7 +1372,7 @@ export function ListToolsBar({
                         <MenuSeparator />
                         <MenuItem
                             danger
-                            icon={<ToolIcon name="trash" className="h-4 w-4" />}
+                            icon={<ToolIcon name="trash" className="h-5 w-5" flat />}
                             onSelect={async () => {
                                 close()
 

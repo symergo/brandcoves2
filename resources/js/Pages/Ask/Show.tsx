@@ -132,7 +132,7 @@ export default function AskShow({
                 before={
                     question.audience === 'people' ? (
                         <p className="flex items-center gap-1.5 text-sm text-ink-soft">
-                            <ToolIcon name="people" className="h-4 w-4" />
+                            <ToolIcon name="people" className="h-5 w-5" flat />
                             {t('ask.people_only.badge')}
                             <InfoTip>{t('ask.people_only.badge_hint')}</InfoTip>
                         </p>
@@ -149,7 +149,7 @@ export default function AskShow({
                             title={t('ask.share')}
                             className={headerActionClasses(sharing ? 'open' : 'idle', 'shrink-0')}
                         >
-                            <ToolIcon name="shared" className="h-4 w-4 shrink-0" />
+                            <ToolIcon name="shared" className="h-5 w-5 shrink-0" flat />
                             <span className="hidden sm:inline">{t('ask.share')}</span>
                         </button>
                     ) : undefined

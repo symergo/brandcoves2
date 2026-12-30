@@ -415,13 +415,13 @@ export default function Product({ product: stored, offers: storedOffers, giftTag
                         <p className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-soft">
                             {signals.savedBy !== null && (
                                 <span className="inline-flex items-center gap-1.5">
-                                    <ToolIcon name="wishlist" className="h-4 w-4 text-accent" />
+                                    <ToolIcon name="wishlist" className="h-5 w-5" flat />
                                     {t('product.saved_by', { count: n(signals.savedBy) })}
                                 </span>
                             )}
                             {signals.coveCount > 0 && (
                                 <span className="inline-flex items-center gap-1.5">
-                                    <CoveIcon name="all" className="h-4 w-4 text-accent" />
+                                    <CoveIcon name="all" className="h-5 w-5" flat />
                                     {signals.coveCount === 1
                                         ? t('product.found_in_one')
                                         : t('product.found_in', { count: n(signals.coveCount) })}

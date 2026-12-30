@@ -106,7 +106,7 @@ export default function OwnItemMenu({
                               (RenameItem, 2026-11-07).
                             */}
                             <MenuItem
-                                icon={<ToolIcon name="edit" className="h-4 w-4" />}
+                                icon={<ToolIcon name="edit" className="h-5 w-5" flat />}
                                 onSelect={() => {
                                     close()
                                     onEdit()
@@ -117,7 +117,7 @@ export default function OwnItemMenu({
                             {/* Nowhere to copy to is no item, not a dead one. */}
                             {targets.length > 0 && (
                                 <MenuItem
-                                    icon={<ToolIcon name="copy" className="h-4 w-4" />}
+                                    icon={<ToolIcon name="copy" className="h-5 w-5" flat />}
                                     onSelect={() => setView('copy')}
                                 >
                                     <span className="flex items-center justify-between gap-2">
@@ -129,7 +129,7 @@ export default function OwnItemMenu({
                             <MenuSeparator />
                             <MenuItem
                                 danger
-                                icon={<ToolIcon name="trash" className="h-4 w-4" />}
+                                icon={<ToolIcon name="trash" className="h-5 w-5" flat />}
                                 onSelect={() => {
                                     close()
                                     removeWithUndo({ base, listId, listTitle, itemId, groupId, t })

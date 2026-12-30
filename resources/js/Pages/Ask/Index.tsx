@@ -239,7 +239,7 @@ export default function AskIndex({
                         title={t('ask.share')}
                         className="absolute top-3 right-3 z-10 flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-card text-ink-soft hover:border-ink hover:text-ink"
                     >
-                        <ToolIcon name="shared" className="h-4 w-4" />
+                        <ToolIcon name="shared" className="h-5 w-5" flat />
                     </button>
                 )}
                 <Link
@@ -252,7 +252,7 @@ export default function AskIndex({
 
                     {question.audience === 'people' && (
                         <p className="mt-2 flex items-center gap-1.5 text-xs text-ink-soft">
-                            <ToolIcon name="people" className="h-3.5 w-3.5" />
+                            <ToolIcon name="people" className="h-4 w-4" flat />
                             {t('ask.people_only.badge')}
                         </p>
                     )}
@@ -386,7 +386,7 @@ export default function AskIndex({
                                         />
                                         <span className="min-w-0">
                                             <span className="flex items-center gap-2 font-medium">
-                                                <ToolIcon name={value === 'public' ? 'board' : 'people'} className="h-4 w-4 shrink-0" />
+                                                <ToolIcon name={value === 'public' ? 'board' : 'people'} className="h-5 w-5 shrink-0" flat />
                                                 {t(`ask.audience.${value}`)}
                                                 {value === 'people' && <InfoTip>{t('ask.audience.people_info')}</InfoTip>}
                                             </span>

@@ -48,7 +48,7 @@ export function listActionItems({
     onPersonPage?: boolean
 }) {
     const aboutSomebody = list.kind === 'for_someone' || list.kind === 'group'
-    const icon = (name: Parameters<typeof ToolIcon>[0]['name']) => <ToolIcon name={name} className="h-4 w-4" />
+    const icon = (name: Parameters<typeof ToolIcon>[0]['name']) => <ToolIcon name={name} className="h-5 w-5" flat />
 
     return (
         <>

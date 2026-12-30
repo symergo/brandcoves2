@@ -8,8 +8,8 @@ import type { ToolKey } from './ToolIcon'
  * style"). Used through `ToolIcon` and `CoveIcon` with `flat`, never directly.
  *
  * A 48 unit grid, three to eight shapes, the `ill-*` colours and nothing behind
- * them; made to be read at 28 px and up. Below that, and wherever the icon has
- * to take the colour of its button, the line drawing in `ToolIcon` stays. The
+ * them; made to be read at 28 px, still a clear shape at 20. Controls, and
+ * icons that take the colour of their button, stay the line in `ToolIcon`. The
  * rules are in docs/features/design-system.md, "Flat icons".
  */
 export const flatTools: Partial<Record<ToolKey, ReactNode>> = {
@@ -72,6 +72,12 @@ export const flatTools: Partial<Record<ToolKey, ReactNode>> = {
             <rect className="fill-ill-ink" x="3" y="39.5" width="42" height="5.5" rx="2.7"/>
         </>
     ),
+    click: (
+        <>
+            <path className="fill-ill-red" d="M18 17L44 27L33 31.500L28 43Z"/>
+            <path className="fill-none stroke-ill-orange" d="M16 4V9M4 16H9M7.500 7.500L11 11M24.500 7.500L21.500 10.500M7.500 24.500L10.500 21.500" strokeWidth="4" strokeLinecap="round"/>
+        </>
+    ),
     collab: (
         <>
             <path className="fill-ill-red" d="M3 45V32a10 10 0 0 1 20 0V45z"/>
@@ -83,6 +89,26 @@ export const flatTools: Partial<Record<ToolKey, ReactNode>> = {
             <path className="fill-ill-orange" d="M15 32H33V42a3 3 0 0 1-3 3H18a3 3 0 0 1-3-3z"/>
             <rect className="fill-ill-orange" x="13" y="27" width="22" height="6" rx="2"/>
             <path className="fill-ill-ink" d="M22 27h4v18h-4z"/>
+        </>
+    ),
+    copy: (
+        <>
+            <rect className="fill-ill-orange" x="4" y="4" width="28" height="32" rx="4"/>
+            <rect className="fill-ill-red-dark" x="16" y="12" width="28" height="33" rx="4"/>
+            <rect className="fill-ill-red" x="18" y="14" width="26" height="31" rx="3"/>
+            <path className="fill-none stroke-white" d="M24.5 25H37.5M24.5 34H32.5" strokeWidth="4" strokeLinecap="round"/>
+        </>
+    ),
+    edit: (
+        <>
+            <g transform="rotate(45 24 24)">
+                <path className="fill-ill-peach" d="M17 38H31L24 49Z"/>
+                <path className="fill-ill-ink" d="M21.2 44.6H26.8L24 49Z"/>
+                <rect className="fill-ill-orange" x="17" y="8" width="14" height="30"/>
+                <rect className="fill-ill-red" x="26.5" y="8" width="4.5" height="30"/>
+                <path className="fill-ill-red" d="M17 8V3A4 4 0 0 1 21 -1H27A4 4 0 0 1 31 3V8Z"/>
+                <rect className="fill-ill-ink" x="16" y="6" width="16" height="5"/>
+            </g>
         </>
     ),
     friends: (
@@ -169,6 +195,13 @@ export const flatTools: Partial<Record<ToolKey, ReactNode>> = {
             <path className="fill-none stroke-ill-ink" d="M23 18.5H33M23 26.5H33M23 34.5H33" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
         </>
     ),
+    mailAccount: (
+        <>
+            <rect className="fill-ill-red" x="3" y="9" width="42" height="31" rx="4"/>
+            <path className="fill-ill-red-dark" d="M5 38L19 24H29L43 38C42.300 39.300 41 40 40 40H8C6.500 40 5.500 39.200 5 38Z"/>
+            <path className="fill-ill-orange" d="M4 11C4.700 9.700 6 9 7 9H41C42 9 43.300 9.700 44 11L27 27C25.200 28.600 22.800 28.600 21 27Z"/>
+        </>
+    ),
     package: (
         <>
             <path className="fill-ill-skin" d="M4 13L24 23v21.5L5.5 36q-1.5-1-1.5-3z"/>
@@ -193,6 +226,12 @@ export const flatTools: Partial<Record<ToolKey, ReactNode>> = {
             <path className="fill-ill-red" d="M16 7H32L35 13H40A5 5 0 0 1 45 18V37A5 5 0 0 1 40 42H8A5 5 0 0 1 3 37V18A5 5 0 0 1 8 13H13Z"/>
             <circle className="fill-ill-teal stroke-white" cx="24" cy="27" r="9.5" strokeWidth="4"/>
             <rect className="fill-ill-peach" x="36" y="17" width="5" height="4" rx="2"/>
+        </>
+    ),
+    plus: (
+        <>
+            <circle className="fill-ill-teal" cx="24" cy="24" r="21"/>
+            <path className="fill-none stroke-white" d="M24 14V34M14 24H34" strokeWidth="5.500" strokeLinecap="round"/>
         </>
     ),
     quiz: (
@@ -311,6 +350,15 @@ export const flatTools: Partial<Record<ToolKey, ReactNode>> = {
             </g>
         </>
     ),
+    thumbsDown: (
+        <>
+            <g transform="rotate(180 24 24)">
+                <path className="fill-ill-orange" d="M13 21C18 18 20 13 21 7C22 1.5 32 2 32 10V17H40.5A4.5 4.5 0 0 1 43 25.5A4.5 4.5 0 0 1 41.5 34.5A4.7 4.7 0 0 1 37.5 44H13Z"/>
+                <rect className="fill-ill-ink" x="3" y="18" width="13" height="27" rx="3"/>
+                <path className="fill-none stroke-ill-red-dark" d="M33 26H39.5M32 35H38" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"/>
+            </g>
+        </>
+    ),
     thumbsUp: (
         <>
             <path className="fill-ill-orange" d="M13 21C18 18 20 13 21 7C22 1.5 32 2 32 10V17H40.5A4.5 4.5 0 0 1 43 25.5A4.5 4.5 0 0 1 41.5 34.5A4.7 4.7 0 0 1 37.5 44H13Z"/>
@@ -324,6 +372,21 @@ export const flatTools: Partial<Record<ToolKey, ReactNode>> = {
             <rect className="fill-ill-ink" x="4" y="9" width="40" height="7" rx="3"/>
             <path className="fill-none stroke-ill-ink" d="M18 9V5.5H30V9" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
             <path className="fill-none stroke-ill-peach" d="M19 23L20 37M29 23L28 37" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
+        </>
+    ),
+    unfriend: (
+        <>
+            <path className="fill-ill-red" d="M3 44V40C3 31 9 27 17 27S31 31 31 40V44Z"/>
+            <circle className="fill-ill-skin" cx="17" cy="16" r="9"/>
+            <path className="fill-ill-ink" d="M7.5 17C6 7 11 3 17 3S28 7 26.5 17C23 15 21 13 19.5 11C16 15 12 16.500 7.5 17Z"/>
+            <circle className="fill-ill-ink" cx="35.500" cy="33.500" r="10.500"/>
+            <path className="fill-none stroke-white" d="M31 33.500H40" strokeWidth="4" strokeLinecap="round"/>
+        </>
+    ),
+    vote: (
+        <>
+            <circle className="fill-ill-orange" cx="24" cy="24" r="21"/>
+            <path className="fill-none stroke-ill-ink" d="M24 35V14M15 22.500L24 13.500L33 22.500" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"/>
         </>
     ),
     whisperer: (

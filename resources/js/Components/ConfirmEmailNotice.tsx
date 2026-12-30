@@ -81,7 +81,7 @@ export default function ConfirmEmailNotice() {
         // background ... and add icon"): still one thin line, but seen.
         <div role="status" className="border-b border-accent/20 bg-peach text-xs text-ink">
             <div className="mx-auto flex w-full max-w-6xl items-center gap-x-2 px-4 py-1.5">
-                <ToolIcon name="mailAccount" className="h-4 w-4 shrink-0 text-accent" />
+                <ToolIcon name="mailAccount" className="h-5 w-5 shrink-0" flat />
                 <p className="min-w-0 flex-1">
                     {t('auth.confirm_notice')}{' '}
                     {state === 'sent' ? (

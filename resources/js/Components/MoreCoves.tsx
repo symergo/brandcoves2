@@ -58,7 +58,7 @@ export default function MoreCoves({ band, rail = false }: { band: CoveBand | nul
         <section className={rail ? '' : 'mt-12'}>
             <h2 className={`flex items-center gap-2 font-medium ${rail ? 'text-sm' : 'text-lg'}`}>
                 <span aria-hidden className="shrink-0 text-accent">
-                    <CoveIcon name={icons[band.key]} className={rail ? 'h-4 w-4' : 'h-5 w-5'} />
+                    <CoveIcon name={icons[band.key]} className={rail ? 'h-5 w-5' : 'h-6 w-6'} flat />
                 </span>
                 {t(`coves.${band.key}_heading`)}
             </h2>

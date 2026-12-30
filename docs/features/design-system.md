@@ -231,14 +231,14 @@ in the same style" as the new Cove drawings). `ToolIcon` and `CoveIcon` take `fl
 shapes and the `ill-*` colours, from `Components/flatIcons.tsx`. It replaced the duotone of 2026-10-05 (a
 gold or apricot copy behind the line), which looked like another site beside the drawings.
 
-- **Where:** 24 px and up, beside words, where the icon names a thing: the header's three entries, the
-  Discover and account menus, the help and how-it-works lists, the home page's four ways, Find a gift's
-  ways, the Gift Cove and search-landing cards, My Coves' headings and rows, the empty states, the games.
-- **Where not:** inside a button or a chip, in a line of small text, and every control (close, chevron,
-  plus, edit, the bell with a count, the saved heart). Those stay the one-colour line drawing: they take
-  their button's colour and state, and at 16 to 20 px a second colour is a smudge.
+- **Where:** every icon that names a thing, down to 16 px. First only from 24 px up; the owner asked the
+  same day for the pills too ("there are still icons that are not new"), so chips, badges, menu rows,
+  people and list actions followed, one size larger than the line they replaced (16 became 20 px).
+- **Where not:** controls (close, check, chevron, menu, more, search, the info mark, the plus on a
+  button, the search page's filter bar), anything on a red button, and icons whose fill is the state
+  (the vote heart). Those stay the one-colour line drawing and take their button's colour.
 - **How they are drawn:** 48 unit grid, three to eight shapes, one object with at most one helper,
-  readable at 28 px, nothing behind it, white and peach enclosed. Icons of neighbouring tools differ in
+  readable at 28 px and still a clear shape at 20, nothing behind it, white and peach enclosed. Icons of neighbouring tools differ in
   outline: `help` is a life ring because a question mark in a bubble is already `quiz` and `ask`.
 - A new tool gets both: the line in `paths`, and the flat one. Without a flat one the line shows.
 

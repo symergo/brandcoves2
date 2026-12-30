@@ -98,17 +98,17 @@ export default function DiscoverCove({ urls, coves, personas, forWhom, today, da
 
     // One jump link per band that is actually on the page, in page order.
     const jumps: { id: string; label: string; icon: ReactNode }[] = [
-        ...(today ? [{ id: 'today', label: t('home.today_badge'), icon: <CoveIcon name="daily" className="h-4 w-4" /> }] : []),
-        { id: 'taste', label: t('gift.taste.title'), icon: <ToolIcon name="taste" className="h-4 w-4" /> },
-        ...(surprises.length > 0 ? [{ id: 'surprise', label: t('nav.surprise'), icon: <CoveIcon name="surprise" className="h-4 w-4" /> }] : []),
+        ...(today ? [{ id: 'today', label: t('home.today_badge'), icon: <CoveIcon name="daily" className="h-5 w-5" flat /> }] : []),
+        { id: 'taste', label: t('gift.taste.title'), icon: <ToolIcon name="taste" className="h-5 w-5" flat /> },
+        ...(surprises.length > 0 ? [{ id: 'surprise', label: t('nav.surprise'), icon: <CoveIcon name="surprise" className="h-5 w-5" flat /> }] : []),
         ...(personas.length > 0 || forWhom.length > 0
-            ? [{ id: 'gift-ideas', label: t('gift_ideas.title'), icon: <CoveIcon name="persona" className="h-4 w-4" /> }]
+            ? [{ id: 'gift-ideas', label: t('gift_ideas.title'), icon: <CoveIcon name="persona" className="h-5 w-5" flat /> }]
             : []),
-        ...(coves.length > 0 ? [{ id: 'guides', label: t('nav.smart'), icon: <CoveIcon name="idea" className="h-4 w-4" /> }] : []),
+        ...(coves.length > 0 ? [{ id: 'guides', label: t('nav.smart'), icon: <CoveIcon name="idea" className="h-5 w-5" flat /> }] : []),
         // Always: the invitation to ask is there even before anybody has.
-        { id: 'ask', label: t('ask.title'), icon: <CoveIcon name="ask" className="h-4 w-4" /> },
+        { id: 'ask', label: t('ask.title'), icon: <CoveIcon name="ask" className="h-5 w-5" flat /> },
         ...(dailies.length > 0
-            ? [{ id: 'dailies', label: t('discover_cove.dailies_heading'), icon: <CoveIcon name="daily" className="h-4 w-4" /> }]
+            ? [{ id: 'dailies', label: t('discover_cove.dailies_heading'), icon: <CoveIcon name="daily" className="h-5 w-5" flat /> }]
             : []),
     ]
 

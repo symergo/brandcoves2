@@ -389,7 +389,7 @@ function ForYou({ coves, people, base }: { coves: MyCove[]; people: MyPerson[]; 
                                         </span>
                                         {person.next && (
                                             <span className="flex items-center text-sm text-ink-soft">
-                                                {person.next.kind === 'birthday' && <ToolIcon name="cake" className="mr-1 h-4 w-4 shrink-0" />}
+                                                {person.next.kind === 'birthday' && <ToolIcon name="cake" className="mr-1 h-5 w-5 shrink-0" flat />}
                                                 {formatDay(person.next.date, market)}
                                                 {' · '}
                                                 <span className={person.next.days <= 14 ? 'ml-1 font-medium text-ink' : 'ml-1'}>
@@ -462,7 +462,7 @@ function LatestCoveRow({ cove }: { cove: LatestCove }) {
                 </div>
                 <div className="min-w-0">
                     <div className="flex items-center gap-1.5 text-xs font-medium text-ink-soft">
-                        <CoveIcon name={icon} className="h-4 w-4 shrink-0 text-accent" />
+                        <CoveIcon name={icon} className="h-5 w-5 shrink-0" flat />
                         {label}
                     </div>
                     <div className="mt-0.5 line-clamp-1 font-medium group-hover:text-accent">{cove.title}</div>
